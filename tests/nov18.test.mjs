@@ -9,14 +9,14 @@ const app = read("assets/app.js"), css = read("assets/app.css"), D = loadBrowser
 const J = "android-app/android/app/src/main/java/com/simplymadestudio/islameveryday/", R = "android-app/android/app/src/main/res/";
 const QB = loadBrowser("assets/qibla.js").IE_QIBLA;
 
-test("lists shuffle on every open, with a Read section that is saved on the phone", () => {
+test("lists shuffle on every open; read items saved on the phone (no Read section since 29 Nov)", () => {
   assert.match(app, /const OPEN_SEED = \(Math\.random\(\) \* 4294967296\) >>> 0;/, "one order per open, steady while the app is open");
   assert.match(app, /function shuffled\(arr, salt\)/);
   for (const k of ["dua", "hadith", "study"]) assert.match(app, new RegExp(`, "${k}"\\)`), k);
   assert.match(app, /hread: \[\], dread: \[\]/);
   assert.match(app, /case "rdmark":/);
-  for (const l of ["en", "bn"]) for (const k of ["rd_mark", "rd_undo", "rd_sec", "rd_sec_n", "rd_moved", "rd_back"]) assert.ok(D[l][k], l + " " + k);
-  assert.ok(D.en.rd_sec.includes("{n}") && D.bn.rd_sec.includes("{n}"));
+  for (const l of ["en", "bn"]) for (const k of ["rd_mark", "rd_undo", "rd_moved", "rd_back"]) assert.ok(D[l][k], l + " " + k);
+  assert.doesNotMatch(app, /rdSection|rd-sec/, "no Read section any more");
 });
 
 test("hadith and dua cards: a short Arabic preview, then a short meaning, then Read more", () => {

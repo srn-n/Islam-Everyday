@@ -16,7 +16,6 @@ export const PRAYER = {
     h(`${SB} 574`, `${SBb} ৫৭৪`, "https://sunnah.com/bukhari:574", "Whoever prays the two cool prayers (Fajr and Asr) will enter Paradise.", "যে দুই ঠান্ডা সময়ের নামাজ (ফজর ও আসর) পড়বে, সে জান্নাতে যাবে।"),
     h(`${SM} 634`, `${SMb} ৬৩৪`, "https://sunnah.com/muslim:634a", "No one who prays before the sun rises and before it sets will enter the Fire.", "যে সূর্য ওঠার আগে আর সূর্য ডোবার আগে নামাজ পড়ে, সে জাহান্নামে যাবে না।"),
     q(20, 130),
-    h(`${SB} 1142`, `${SBb} ১১৪২`, "https://sunnah.com/bukhari:1142", "When you sleep, Satan ties three knots at the back of your head. If you wake and remember Allah, one knot comes undone; if you make wudu, another; and if you pray, the last one does, and you start the morning lively and in good spirits.", "ঘুমালে শয়তান মাথার পেছনে তিনটা গিঁট দেয়। জেগে উঠে আল্লাহকে স্মরণ করলে একটা গিঁট খুলে যায়, অজু করলে আরেকটা, আর নামাজ পড়লে শেষটাও খুলে যায়; তখন সকালটা শুরু হয় প্রাণবন্ত আর ভালো মনে।"),
     h(`${SB} 554`, `${SBb} ৫৫৪`, "https://sunnah.com/bukhari:554", "Looking at the full moon, the Prophet ﷺ said: “You will see your Lord as you see this moon. So if you can, do not let anything keep you from a prayer before sunrise and a prayer before sunset.”", "পূর্ণিমার চাঁদের দিকে তাকিয়ে নবী ﷺ বললেন: “এই চাঁদকে যেমন দেখছ, তেমনি তোমরা তোমাদের রবকে দেখবে। তাই পারলে সূর্য ওঠার আগের নামাজ আর সূর্য ডোবার আগের নামাজ কোনো কিছুর কারণে ছুটতে দিয়ো না।”"),
     q(52, 49)
   ],
@@ -49,18 +48,19 @@ export const PRAYER = {
     q(30, 17, 18),
     h(`${SB} 1183`, `${SBb} ১১৮৩`, "https://sunnah.com/bukhari:1183", "Pray before Maghrib. He said it three times, and the third time added: “for whoever wishes”, so that people would not take it as a fixed duty.", "মাগরিবের আগে নামাজ পড়ো। তিনি এ কথা তিনবার বললেন, আর তৃতীয়বার যোগ করলেন: “যে চায়”, যাতে মানুষ একে বাধ্যতামূলক নিয়ম মনে না করে।"),
     h("Sunan Abi Dawud 521", "সুনান আবু দাউদ ৫২১", "https://sunnah.com/abudawud:521", "A dua made between the adhan and the iqamah is not turned away.", "আজান আর ইকামতের মাঝে করা দোয়া ফিরিয়ে দেওয়া হয় না।", "Sahih"),
-    q(40, 55)
+    q(40, 55),
+    h(`${SB} 561`, `${SBb} ৫৬১`, "https://sunnah.com/bukhari:561", "Salamah said: We used to pray Maghrib with the Prophet ﷺ as soon as the sun had disappeared below the horizon.", "সালামা বলেন: সূর্য দিগন্তের নিচে হারিয়ে যেতেই আমরা নবী ﷺ-এর সাথে মাগরিব পড়তাম।")
   ],
+  // 29 Nov 2026 (owner): Isha keeps only texts about Isha itself; night-prayer texts moved to NIGHT (the Tahajjud reminder).
   isha: [
     h(`${SM} 656`, `${SMb} ৬৫৬`, "https://sunnah.com/muslim:656a", "Whoever prays Isha in congregation, it is as if he stood in prayer for half the night; and whoever prays Fajr in congregation, it is as if he prayed the whole night.", "যে জামাতে এশার নামাজ পড়ল, সে যেন অর্ধেক রাত নামাজে দাঁড়িয়ে থাকল; আর যে জামাতে ফজর পড়ল, সে যেন সারা রাত নামাজ পড়ল।"),
-    q(76, 26),
     h(`${SB} 657`, `${SBb} ৬৫৭`, "https://sunnah.com/bukhari:657", "No prayer is heavier on the hypocrites than Fajr and Isha. If they knew what is in them, they would come even if they had to crawl.", "মুনাফিকদের কাছে ফজর আর এশার চেয়ে ভারী কোনো নামাজ নেই। এ দুটোতে কী আছে তা যদি তারা জানত, তাহলে হামাগুড়ি দিয়ে হলেও আসত।"),
-    q(17, 79),
-    q(50, 40),
-    h(`${SM} 1163`, `${SMb} ১১৬৩`, "https://sunnah.com/muslim:1163a", "After the obligatory prayers, the best prayer is the prayer in the night.", "ফরজ নামাজের পর সবচেয়ে উত্তম নামাজ হলো রাতের নামাজ।"),
     h(`${SB} 568`, `${SBb} ৫৬৮`, "https://sunnah.com/bukhari:568", "The Prophet ﷺ disliked sleeping before Isha and talking after it.", "নবী ﷺ এশার আগে ঘুমানো আর এশার পরে গল্পগুজব করা অপছন্দ করতেন।"),
-    q(32, 16),
-    q(73, 6)
+    h(`${SB} 572`, `${SBb} ৫৭২`, "https://sunnah.com/bukhari:572", "The Prophet ﷺ delayed Isha until midnight, then prayed and said: “People have prayed and gone to sleep, but you have been in prayer for as long as you waited for it.”", "নবী ﷺ এশা মাঝরাত পর্যন্ত দেরি করে পড়লেন, তারপর বললেন: “লোকেরা নামাজ পড়ে ঘুমিয়ে গেছে, কিন্তু তোমরা যতক্ষণ নামাজের অপেক্ষায় ছিলে, ততক্ষণ নামাজের মধ্যেই ছিলে।”"),
+    q(11, 114),
+    h(`${SB} 569`, `${SBb} ৫৬৯`, "https://sunnah.com/bukhari:569", "The Prophet ﷺ used to pray Isha between the fading of the twilight and the end of the first third of the night.", "নবী ﷺ এশার নামাজ পড়তেন সন্ধ্যার লালিমা মিলিয়ে যাওয়ার পর থেকে রাতের প্রথম তৃতীয়াংশ শেষ হওয়ার মধ্যে।"),
+    h(`${SM} 647`, `${SMb} ৬৪৭`, "https://sunnah.com/muslim:647c", "The Prophet ﷺ would put off Isha until about a third of the night had passed, and he disliked sleeping before it and talking after it.", "নবী ﷺ এশা রাতের প্রায় এক-তৃতীয়াংশ পর্যন্ত দেরি করে পড়তেন, আর এশার আগে ঘুমানো ও পরে গল্প করা অপছন্দ করতেন।"),
+    h(`${SB} 247`, `${SBb} ২৪৭`, "https://sunnah.com/bukhari:247", "Before you go to bed, make wudu as you do for prayer, lie on your right side and hand yourself over to Allah in dua. If you die that night, you die upon your faith.", "ঘুমাতে যাওয়ার আগে নামাজের মতো অজু করো, ডান কাতে শোও, আর দোয়ায় নিজেকে আল্লাহর হাতে সঁপে দাও। সেই রাতে মারা গেলে ঈমানের ওপরই মারা যাবে।")
   ],
   jumuah: [
     q(62, 9),
@@ -76,6 +76,25 @@ export const PRAYER = {
 };
 
 // Hadith page hero: learning hadith and passing it on (the "forty hadith" narration is graded weak, so it is not used).
+// 29 Nov 2026 (owner): texts for the voluntary-prayer reminders, in assets/remind.js (loaded only when those reminders
+// are on, so the first screen does not carry them). NIGHT: Tahajjud, at the start of the night's last third.
+export const NIGHT = [
+    q(17, 79),
+    h(`${SB} 1145`, `${SBb} ১১৪৫`, "https://sunnah.com/bukhari:1145", "Every night, when the last third of the night remains, our Lord comes down to the nearest heaven and says: “Who is calling on Me, so that I may answer? Who is asking of Me, so that I may give? Who is seeking My forgiveness, so that I may forgive?”", "প্রতি রাতে, রাতের শেষ তৃতীয়াংশ বাকি থাকতে আমাদের রব দুনিয়ার আসমানে নেমে আসেন আর বলেন: “কে আমাকে ডাকছে, আমি সাড়া দেব? কে আমার কাছে চাইছে, আমি দেব? কে ক্ষমা চাইছে, আমি ক্ষমা করব?”"),
+    q(73, 6),
+    h(`${SM} 1163`, `${SMb} ১১৬৩`, "https://sunnah.com/muslim:1163a", "After the obligatory prayers, the best prayer is the prayer in the night.", "ফরজ নামাজের পর সবচেয়ে উত্তম নামাজ হলো রাতের নামাজ।"),
+    q(32, 16),
+    h(`${SM} 757`, `${SMb} ৭৫৭`, "https://sunnah.com/muslim:757a", "There is an hour in every night in which no Muslim asks Allah for any good of this world or the next without Allah giving it to him.", "প্রতি রাতে এমন একটা সময় আছে, তখন কোনো মুসলিম দুনিয়া বা আখিরাতের যেকোনো কল্যাণ আল্লাহর কাছে চাইলে আল্লাহ তা দিয়ে দেন।"),
+    q(51, 17, 18),
+    q(76, 26),
+    h(`${SB} 1142`, `${SBb} ১১৪২`, "https://sunnah.com/bukhari:1142", "When you sleep, Satan ties three knots at the back of your head. If you wake and remember Allah, one knot comes undone; if you make wudu, another; and if you pray, the last one does, and you start the morning lively and in good spirits.", "ঘুমালে শয়তান মাথার পেছনে তিনটা গিঁট দেয়। জেগে উঠে আল্লাহকে স্মরণ করলে একটা গিঁট খুলে যায়, অজু করলে আরেকটা, আর নামাজ পড়লে শেষটাও খুলে যায়; তখন সকালটা শুরু হয় প্রাণবন্ত আর ভালো মনে।")
+];
+// DUHA: the forenoon prayer, halfway from sunrise to Dhuhr.
+export const DUHA = [
+    h(`${SM} 720`, `${SMb} ৭২০`, "https://sunnah.com/muslim:720", "Each morning, every joint of your body owes a charity. Every “SubhanAllah” is a charity, every “Alhamdulillah” is a charity, enjoining good is a charity; and two rak'ahs prayed in the forenoon are enough for all of it.", "প্রতিদিন সকালে তোমাদের শরীরের প্রতিটি জোড়ার জন্য একটা করে সদকা দেওয়ার আছে। প্রতিটি “সুবহানাল্লাহ” সদকা, প্রতিটি “আলহামদুলিল্লাহ” সদকা, ভালো কাজের কথা বলাও সদকা; আর দুহার দুই রাকাত নামাজ এর সবকিছুর জন্য যথেষ্ট।"),
+    h(`${SB} 1178`, `${SBb} ১১৭৮`, "https://sunnah.com/bukhari:1178", "Abu Hurairah said: My dear friend (the Prophet ﷺ) advised me to keep three things until I die: fasting three days every month, the Duha prayer, and praying Witr before I sleep.", "আবু হুরায়রা বলেন: আমার প্রিয় বন্ধু (নবী ﷺ) আমাকে তিনটি কাজের উপদেশ দিয়েছেন, মৃত্যু পর্যন্ত ছাড়ব না: প্রতি মাসে তিন দিন রোজা, দুহার নামাজ, আর ঘুমানোর আগে বিতর।"),
+    h(`${SM} 748`, `${SMb} ৭৪৮`, "https://sunnah.com/muslim:748a", "The prayer of those who keep turning back to Allah is when the young camels feel the heat of the sun (the Duha prayer, once the morning has warmed up).", "আল্লাহর দিকে বারবার ফিরে আসা মানুষদের নামাজ হলো যখন উটের বাচ্চারা রোদের তাপ টের পায় (অর্থাৎ সকাল ভালোভাবে গরম হলে দুহার নামাজ)।")
+];
 export const HADITH_HERO = h("Sunan Abi Dawud 3660", "সুনান আবু দাউদ ৩৬৬০", "https://sunnah.com/abudawud:3660",
   "May Allah brighten the face of a person who hears a hadith from us, memorises it and passes it on to others. Many a carrier of knowledge takes it to someone who understands it better than he does.",
   "আল্লাহ সেই মানুষের চেহারা উজ্জ্বল করুন, যে আমাদের কাছ থেকে একটা হাদিস শুনল, তা মুখস্থ রাখল, তারপর অন্যের কাছে পৌঁছে দিল। অনেক সময় জ্ঞান বহনকারী তা এমন কারও কাছে পৌঁছে দেয়, যে তার চেয়ে ভালো বোঝে।", "Sahih").h;

@@ -31,7 +31,8 @@ test("notification sounds: phone default or one of three app sounds, each on its
 test("voluntary prayer reminders: Tahajjud at the last third of the night, Duha mid-morning", () => {
   assert.match(app, /at = fj - \(fj - mg\) \/ 3/); assert.match(app, /sr \+ \(dh - sr\) \/ 2/);
   for (const k of ["nf_tahajjud", "nf_duha", "nf_tahajjud_b", "nf_duha_b", "nf_nafl"]) assert.ok(I18N.en[k] && I18N.bn[k], k);
-  assert.match(I18N.en.nf_tahajjud_b, /Sahih al-Bukhari 1145/); assert.match(I18N.en.nf_duha_b, /Sahih Muslim 720/);
+  // 29 Nov 2026: a different verse or hadith each day from assets/remind.js (NIGHT, DUHA), after a short line
+  assert.match(app, /body: t\("nf_tahajjud_b"\)\.replace\("\{f\}", clock\(D1\.tm\.fajr\)\) \+ nfNafl\("NIGHT", n\)/); assert.match(app, /nfNafl\("DUHA", n\)/);
 });
 
 test("scenes: nine, a daily rotation with the mosque on Fridays", () => {

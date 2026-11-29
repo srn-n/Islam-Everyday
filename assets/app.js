@@ -9,7 +9,7 @@ const LOC = window.IE_LOCALE, VE = window.IE_VOTD_EN, DV = window.IE_DAYVIZ;
 /* Phone speed (Oct 2026): page data that the Today screen does not need is loaded only when its page opens, so a phone
    downloads about a third of the scripts before the first screen appears. LAZY lists each group's files in load order;
    bindLazy() picks up the globals they define. The service worker still precaches all of them for offline use. */
-const LAZY = { names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], zakat: ["zakat"], desk: ["desk-today"], share: ["share", "share-img"] };
+const LAZY = { remind: ["remind"], names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], zakat: ["zakat"], desk: ["desk-today"], share: ["share", "share-img"] };
 let NM, NAMES = [], GD, HD, NW, SD, ST, LG = null, WM = null, HCOLL = {}, NW_N = 0;
 const lazyDone = new Set(), lazyP = {}, lazyFiles = new Set();
 /* Phones (touch screen) get the on-demand loading; computers with a mouse keep the previous behaviour: everything is
@@ -27,7 +27,7 @@ function bindLazy() {
   NW_N = NW ? NW.HADITH.length : 0;
 }
 bindLazy();
-for (const g in LAZY) if ({ names: NM && window.IE_NAME_STORIES, guide: NM && GD, hadith: HD && NW, study: SD, stories: ST, legal: LG, women: WM, qibla: window.IE_QIBLA }[g]) lazyDone.add(g); // already on the page
+for (const g in LAZY) if ({ names: NM && window.IE_NAME_STORIES, guide: NM && GD, hadith: HD && NW, study: SD, stories: ST, legal: LG, women: WM, qibla: window.IE_QIBLA, remind: window.IE_REMIND }[g]) lazyDone.add(g); // already on the page
 function need(g) {
   if (!g || lazyDone.has(g)) return Promise.resolve();
   if (!lazyP[g]) lazyP[g] = LAZY[g].reduce((p, n) => p.then(() => lazyFiles.has(n) ? 0 : new Promise((ok, no) => {
@@ -57,7 +57,7 @@ const KEY = "dinsathi.web.v1";
 const NF_SND = ["default", "drop", "ripple", "bubble"]; // Nov 2026: "tap" and "breeze" were replaced
 const NF_OLD = ["tap", "breeze"]; // their channels are removed from the phone
 const DEF = { lang: "en", loc: "en-IN", mode: "system", lightTheme: "sandstone", darkTheme: "jade", glass: "balanced", motion: "subtle", scene: "landscape", sceneAuto: false, heroKind: "anim", photo: "mosque", city: "syd", gps: null, method: "MWL", asr: 1, hadj: 0, ar: 1, tl: true,
-  school: null, vib: "light", snd: true, sndK: "soft", vol: 60, nfSnd: "default", nf: { pray: false, forb: false, thu: false, tahajjud: false, duha: false }, nfAsk: false, pray: null, log: {}, xlog: {}, women: 0, pd: {}, wnf: true, fplan: {}, gloss: false, last: null, read: [], bm: [], fav: [], tab: "today", hcol: "general", nwread: [], hread: [], dread: [],
+  school: null, vib: "light", snd: true, sndK: "soft", vol: 60, nfSnd: "default", nf: { pray: false, forb: false, thu: false, tahajjud: false, duha: false }, nfAsk: false, pray: null, log: {}, xlog: {}, women: 0, pd: {}, wnf: true, fplan: {}, gloss: false, last: null, read: [], bm: [], fav: [], tab: "today", hcol: "general", nwread: [], hread: [], dread: [], rdAt: {},
   zk: { cur: "AUD", basis: "silver", w: "tola", price: "", v: {} } };
 let st = JSON.parse(JSON.stringify(DEF));
 try {
@@ -85,6 +85,8 @@ try {
   // 18 Nov 2026: hadith (by id) and duas (by position) marked as read; checked again once their data has loaded.
   st.hread = Array.isArray(st.hread) ? [...new Set(st.hread.filter(x => typeof x === "string" && /^[\w-]{1,40}$/.test(x)))] : [];
   st.dread = Array.isArray(st.dread) ? [...new Set(st.dread.filter(n => Number.isInteger(n) && n >= 0 && n < 1000))] : [];
+  // 29 Nov 2026: when each was marked ("q:36", "h:<id>", "d:5"), so a fresh mark sits low in the list for three days.
+  st.rdAt = st.rdAt && typeof st.rdAt === "object" && !Array.isArray(st.rdAt) ? Object.fromEntries(Object.entries(st.rdAt).filter(([k, v]) => /^[qhd]:[\w-]{1,40}$/.test(k) && Number.isFinite(v)).slice(-600)) : {};
   st.nwread = Array.isArray(st.nwread) ? [...new Set(st.nwread.filter(n => Number.isInteger(n) && n >= 1 && n <= 42))] : [];
 } catch (e) {}
 let saveT = 0;
@@ -690,6 +692,7 @@ function render(anim, viaVT) {
   const fa = !anim && document.activeElement, fd = fa && $("view").contains(fa) && fa.dataset && fa.dataset.act ? fa.dataset : null;
   applyTheme(); header(); nav(); side(); widgetSync();
   const v = $("view"); post = []; heroAnim = !!anim;
+  if (window.IE_QIBLA && window.IE_QIBLA.stop && !(R.tab === "more" && R.sub === "qibla")) window.IE_QIBLA.stop(); // compass off once the page is left
   // 16 Nov 2026: a quiet redraw while the page is still rising after the opening keeps the rise running.
   const keep = !anim && performance.now() < landEnd ? [...v.classList].filter(c => c === "door" || c === "enter").map(c => " " + c).join("") : "";
   v.className = "view v-" + (R.tab === "more" ? (R.sub || "more") : R.tab) + keep;
@@ -1325,7 +1328,7 @@ function aaSheet() {
 }
 
 /* ---------------- QUR'AN STUDY (Face 7) ----------------
-   A curated learning collection (assets/study.js): Juz 'Amma and eight other widely studied surahs. The notes are
+   A curated learning collection (assets/study.js): Juz 'Amma, Juz 28–29 and other widely studied surahs. The notes are
    draft editorial study aids, labelled as such; the Qur'an text itself is read in the full reader, which keeps the
    existing progress (st.read), last position (st.last) and bookmarks (st.bm) unchanged. */
 let stQuery = "", stGroup = "all", stTheme = "all";
@@ -1337,8 +1340,7 @@ function studyRows(sel) {
   const l = stList();
   const row = x => { const m = QM.meta[x.n - 1], done = st.read.includes(x.n); return `<li class="st-li"><button type="button" class="rowlink" data-act="study" data-s="${x.n}"${sel === x.n ? ' aria-current="true"' : ""}><span class="no"><span>${num(x.n)}</span></span><span class="nm">${esc(stName(x.n))}<small>${num(m[3])} ${t("verses")} · ${t(m[4])}${st.read.includes(x.n) ? ` · <span class="done">✓ ${t("readmark")}</span>` : ""}</small>${window.IE_STUDY_NOTES && IE_STUDY_NOTES.get(x.n) ? `<small class="st-short">${esc(IE_STUDY_NOTES.get(x.n).short[st.lang] || IE_STUDY_NOTES.get(x.n).short.en)}</small>` : ""}<small class="st-th">${x.themes.map(stThemeName).map(esc).join(" · ")}</small></span><span class="an" lang="ar">${m[0]}</span></button>${rdBtn("q", x.n, done)}</li>`; };
   // 18 Nov 2026: a new order at each opening (not while searching); the surahs marked as read in a section under the list
-  const unread = l.filter(x => !st.read.includes(x.n)), read = l.filter(x => st.read.includes(x.n));
-  return l.length ? (stQuery.trim() ? unread : shuffled(unread, "study")).map(row).join("") + (read.length ? `<li class="rd-li">${rdSection("q", read.length, read.map(row).join(""), x => `<ul class="rd-list">${x}</ul>`)}</li>` : "")
+  return l.length ? rdOrder(stQuery.trim() ? l : shuffled(l, "study"), "q", x => x.n, x => st.read.includes(x.n)).map(row).join("")
     : `<li class="note" style="padding:16px 0">${t("none")}</li>`;
 }
 function studyList(sel) {
@@ -1479,8 +1481,12 @@ const rdBtn = (k, id, done) => k === "q"
   // a surah row is narrow: a round check button, its words for screen readers and as a tooltip
   ? `<button type="button" class="rd-btn rd-ic${done ? " soft" : ""}" data-act="rdmark" data-k="q" data-id="${id}" aria-pressed="${done}" aria-label="${esc(t(done ? "rd_undo" : "rd_mark") + ": " + stName(id))}" title="${esc(t(done ? "rd_undo" : "rd_mark"))}"><svg viewBox="0 0 24 24" aria-hidden="true">${done ? '<path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-2"/>' : '<path d="M5 12.5l4.5 4.5L19 7.5"/>'}</svg></button>`
   : `<button type="button" class="btn ghost sm rd-btn${done ? " soft" : ""}" data-act="rdmark" data-k="${k}" data-id="${id}" aria-pressed="${done}">${done ? t("rd_undo") : t("rd_mark")}</button>`;
-const rdSection = (k, n, inner, wrap) => !n ? "" : `<details class="rd-sec" data-k="${k}"${rdOpen.has(k) ? " open" : ""}><summary>${t("rd_sec").replace("{n}", num(n))}</summary><p class="note">${t("rd_sec_n")}</p>${wrap ? wrap(inner) : inner}</details>`;
-const rdOpen = new Set();
+/* 29 Nov 2026 (owner): "read" only guides the order. Nothing moves when it is tapped; at the next opening the items
+   marked in the last three days come last (so never in the top three while others are left), and after three days
+   they are shuffled in with the rest again. */
+const RD_MS = 3 * 864e5;
+const rdFresh = (k, id) => { const at = st.rdAt[k + ":" + id]; return !!at && Date.now() - at < RD_MS; };
+const rdOrder = (list, k, idOf, isRead) => list.filter(x => !(isRead(x) && rdFresh(k, idOf(x)))).concat(list.filter(x => isRead(x) && rdFresh(k, idOf(x))));
 
 /* ---------------- DUAS ---------------- */
 let dQuery = "", dCat = "all";
@@ -1495,9 +1501,8 @@ function duaList() {
   if (!list.length) return `<p class="note">${dCat === "fav" ? t("nofav") : t("none")}</p>`;
   const card = ([d, i]) => { const fav = st.fav.includes(i), open = dOpen.has(i), done = st.dread.includes(i); return `<article class="card dua${open ? " open" : ""}${done ? " is-read" : ""}" data-i="${i}"><div class="dua-head"><h3>${esc(bn() ? d.tb : d.te)}${d.k ? `<span class="badge dk dk-${d.k}">${t(d.k === "quran" ? "dk_quran" : "dk_decl")}</span>` : ""}</h3><button type="button" class="mini" data-act="fav" data-i="${i}" aria-pressed="${fav}" aria-label="${esc(t("save"))}">${ic("heart")}</button><button type="button" class="mini" data-act="copydua" data-i="${i}" aria-label="${esc(t("sh_copyof").replace("{t}", bn() ? d.tb : d.te))}">${ic("copy")}</button><button type="button" class="mini" data-act="share" data-k="dua" data-key="${i}" aria-haspopup="dialog" aria-label="${esc(t("sh_shareof").replace("{t}", bn() ? d.tb : d.te))}">${ic("share")}</button></div><div class="dua-body" id="dua-b-${i}"><p class="ar pv" lang="ar">${d.ar}</p>${st.tl ? `<p class="tl">${esc(bn() ? d.bt : d.tl)}</p>` : ""}<p class="pv">${esc(bn() ? d.bn : d.en)}</p></div><button type="button" class="linkish dua-more" data-act="duamore" data-i="${i}" aria-expanded="${open}" aria-controls="dua-b-${i}">${t(open ? "readless" : "readmore")}</button><p class="ref">${esc(bn() ? d.rb : d.re)}</p>${duaExtra(d)}<div class="rd-foot">${rdBtn("d", i, done)}</div></article>`; };
   // core remembrance first, then the rest in this opening's order; the read ones under them
-  const unread = list.filter(([, i]) => !st.dread.includes(i)), read = list.filter(([, i]) => st.dread.includes(i));
-  const order = q ? unread : unread.filter(([d]) => d.c === "core").concat(shuffled(unread.filter(([d]) => d.c !== "core"), "dua"));
-  return order.map(card).join("") + rdSection("d", read.length, read.map(card).join(""), x => `<div class="rd-list">${x}</div>`);
+  const order = q ? list : list.filter(([d]) => d.c === "core").concat(shuffled(list.filter(([d]) => d.c !== "core"), "dua"));
+  return rdOrder(order, "d", ([, i]) => i, ([, i]) => st.dread.includes(i)).map(card).join("");
 }
 /* Face 7 core remembrance: a short sourced note, links to the sources, and (for a Qur'an verse) the way to read it in
    the reader with the translator's notes; marked as not yet reviewed by a qualified scholar. */
@@ -1559,8 +1564,7 @@ function hadithList() {
     </article>`;
   };
   if (!list.length) return `<p class="note">${t("none")}</p>`;
-  const unread = shuffled(list.filter(h => !st.hread.includes(h.id)), "hadith"), read = list.filter(h => st.hread.includes(h.id));
-  return unread.map(card).join("") + rdSection("h", read.length, read.map(card).join(""), x => `<div class="hd-list rd-list">${x}</div>`);
+  return rdOrder(shuffled(list, "hadith"), "h", h => h.id, h => st.hread.includes(h.id)).map(card).join("");
 }
 /* An-Nawawi's Forty (Phase 5.3): a separate collection in assets/nawawi.js, numbered 1–42 as an-Nawawi numbered it.
    Numbers 15 and 36 are the same HadeethEnc entries as two general records, so their text is read from there. */
@@ -1667,7 +1671,7 @@ function vWomen() {
 /* Qibla compass (18 Nov 2026, Notion): Android app only, in More. The page, its compass and its words are in
    assets/qibla.js, loaded when the page is opened, so the first screen does not carry them. */
 let QB = null;
-const vQibla = () => (QB || (QB = window.IE_QIBLA({ t, num, esc, city, cname, back, buzz, reduce, post: fn => post.push(fn), route: () => R, $ }))).page();
+const vQibla = () => (QB || (QB = window.IE_QIBLA({ t, num, esc, city, cname, back, buzz, reduce, post: fn => post.push(fn), route: () => R, $, native: NATIVE, nat, natQ, natOn: (p, e, f) => window.Capacitor.addListener(p, e, f) }))).page();
 /* Share the prayer tracker as an image (16 Nov 2026, Notion): the last seven days, the streak, and a line at the
    bottom for Simply Made Studio (simplymadestudio.net). Period days show only as "Excused", never named. */
 async function trkShare() {
@@ -2426,6 +2430,8 @@ const NF_DAYS = 10;
 const nfAny = () => !!(st.nf.pray || st.nf.forb || st.nf.thu || st.nf.tahajjud || st.nf.duha);
 const nfCan = () => { try { return NATIVE || "Notification" in window; } catch (e) { return false; } };
 const nfGranted = () => { try { return "Notification" in window && Notification.permission === "granted"; } catch (e) { return false; } };
+/* 29 Nov 2026 (owner): a different verse or hadith about Tahajjud or Duha each day (assets/remind.js). */
+const nfNafl = (k, n) => { const x = window.IE_REMIND && window.IE_REMIND.pick(k, n); return x ? " " + heroNote(x) : ""; };
 function nfPlan(days) {
   if (!HR) return [];
   const c = city(), now = Date.now(), p = zoneParts(c.zone, new Date(now)), out = [];
@@ -2447,8 +2453,8 @@ function nfPlan(days) {
     /* Voluntary prayers (Nov 2026). Tahajjud: when the last third of the night begins (Isha's night from this
        Maghrib to the next Fajr). Duha: halfway from sunrise to Dhuhr, when the sun is well up. */
     if (st.nf.tahajjud) { const D1 = dayTimes(c, ...shiftDay(y, m, d, 1)); if (timesOk(D1)) { const mg = D.abs("maghrib"), fj = D1.abs("fajr"), at = fj - (fj - mg) / 3;
-      out.push({ id: n * 16 + 11, at, ch: "nafl", title: t("nf_tahajjud_t"), body: t("nf_tahajjud_b").replace("{f}", clock(D1.tm.fajr)) }); } }
-    if (st.nf.duha) { const sr = D.abs("sunrise"), dh = D.abs("dhuhr"); out.push({ id: n * 16 + 12, at: sr + (dh - sr) / 2, ch: "nafl", title: t("nf_duha_t"), body: t("nf_duha_b").replace("{e}", clock(tm.dhuhr - 0.17)) }); }
+      out.push({ id: n * 16 + 11, at, ch: "nafl", title: t("nf_tahajjud_t"), body: t("nf_tahajjud_b").replace("{f}", clock(D1.tm.fajr)) + nfNafl("NIGHT", n) }); } }
+    if (st.nf.duha) { const sr = D.abs("sunrise"), dh = D.abs("dhuhr"); out.push({ id: n * 16 + 12, at: sr + (dh - sr) / 2, ch: "nafl", title: t("nf_duha_t"), body: (window.IE_REMIND ? nfNafl("DUHA", n).slice(1) + " " : "") + t("nf_duha_b").replace("{e}", clock(tm.dhuhr - 0.17)) }); }
   }
   return out.filter(x => x.at > now + 5000).sort((a, b) => a.at - b.at);
 }
@@ -2494,7 +2500,9 @@ const nfExactAsk = () => { if (NATIVE) nat("LocalNotifications", "checkExactNoti
 /* Work that can wait (reminders, widget data) waits while the opening plays, so it cannot make it stutter. */
 const afterSplash = fn => () => { if ($("splash") || performance.now() < landEnd) { setTimeout(afterSplash(fn), 400); return; } fn(); };
 // For women: the texts of the gentle reminders are loaded first when a period day is marked (assets/women.js).
-const nfGo = () => womenOn() && Object.keys(st.pd || {}).length && !lazyDone.has("women") ? need("women").then(nfRun, nfRun) : nfRun();
+// 29 Nov 2026: the Tahajjud and Duha texts (assets/remind.js) likewise, when those reminders are on.
+const nfGo = () => { const g = [womenOn() && Object.keys(st.pd || {}).length && "women", (st.nf.tahajjud || st.nf.duha) && "remind"].filter(x => x && !lazyDone.has(x));
+  return g.length ? Promise.all(g.map(need)).then(nfRun, nfRun) : nfRun(); };
 const nfSync = () => { clearTimeout(nfT); nfT = setTimeout(afterSplash(nfGo), 500); };
 function nfRun() {
   if (!NATIVE) { webPlan = nfAny() && nfGranted() ? nfPlan(2) : []; return; }
@@ -2557,9 +2565,6 @@ function nfSet(k, on, b) {
 const SELF_FX = new Set(["trk", "xw", "markread", "nwread", "setvib", "snd", "sndk", "nfsnd"]);
 
 /* ---------------- events ---------------- */
-// The Read sections (18 Nov 2026) stay open or closed while their list is redrawn; opened, their cards are measured.
-document.addEventListener("toggle", e => { const d = e.target; if (!d.classList || !d.classList.contains("rd-sec")) return;
-  if (d.open) { rdOpen.add(d.dataset.k); if (d.dataset.k === "d") fitDuas(); else fitClamps(); } else rdOpen.delete(d.dataset.k); }, true);
 document.addEventListener("click", e => {
   if (NATIVE) { const a = e.target.closest('a[target="_blank"]'); if (a && /^https?:/.test(a.href)) { const u = new URL(a.href); e.preventDefault(); location.href = u.origin !== location.origin ? a.href : WEB + u.pathname.replace(/^\//, "") + u.search; return; } } // opens in the phone's browser
   const b = e.target.closest("[data-act]"); if (!b) { return; }
@@ -2684,10 +2689,12 @@ function act(a, d, b) {
     case "nwgo": nwGo(+d.n); break;
     case "rdmark": {
       const k = d.k, key = k === "h" ? d.id : +d.id, L = k === "q" ? "read" : k === "h" ? "hread" : "dread", was = st[L].includes(key);
-      st[L] = was ? st[L].filter(x => x !== key) : st[L].concat(key); save(); buzz(10);
-      toast(t(was ? "rd_back" : "rd_moved"));
-      if (k === "q") refreshStudy();
-      else { const host = $(k === "h" ? "hadith-list" : "dua-list"); if (host) { host.innerHTML = k === "h" ? hadithList() : duaList(); if (k === "d") fitDuas(); else fitClamps(); } }
+      st[L] = was ? st[L].filter(x => x !== key) : st[L].concat(key);
+      if (was) delete st.rdAt[k + ":" + key]; else st.rdAt[k + ":" + key] = Date.now();
+      save(); buzz(10); toast(t(was ? "rd_back" : "rd_moved"));
+      // 29 Nov 2026: it stays where it is; only its button (and the card's look) change now
+      b.outerHTML = rdBtn(k, key, !was);
+      document.querySelectorAll(k === "h" ? `#hd-${key}` : k === "d" ? `.card.dua[data-i="${key}"]` : "_").forEach(c => c.classList.toggle("is-read", !was));
       break;
     }
     case "nwread": { const n = +d.n, was = st.nwread.includes(n); st.nwread = was ? st.nwread.filter(x => x !== n) : st.nwread.concat(n); save();

@@ -13,7 +13,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Raise versionCode by 1 for every upload to Play; versionName is what people see.
-        versionCode 3 // 1 = first AAB to Play (build #25), 2 = build #27 (closed test, 19 Nov 2026)
+        versionCode 4 // on Play: 1 = build #25, 2 = build #27, 3 = build #28 (1.0.0, 29 Nov 2026)
         versionName "1.0.1" // 29 Nov 2026: goes up with every Play upload too (1.0.0 = builds #25 and #27)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

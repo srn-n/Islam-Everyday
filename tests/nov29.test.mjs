@@ -75,6 +75,6 @@ test("Qur'an study: 70 surahs, all of Juz 28 and 29 in their own group", () => {
 
 test("version: the name people see goes up with each Play upload, and the feedback email reports the same one", () => {
   const g = read("android-app/android/app/build.gradle"), v = g.match(/versionName "([\d.]+)"/)[1];
-  assert.equal(v, "1.0.1"); assert.match(g, /versionCode 3\b/);
+  assert.equal(v, "1.0.1"); assert.match(g, /versionCode 4\b/, "code 3 is already on Play (build #28)");
   assert.match(read("assets/app.js"), new RegExp(`const APPV = "${v.replace(/\./g, "\\.")}"`));
 });

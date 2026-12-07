@@ -9,7 +9,7 @@ const LOC = window.IE_LOCALE, VE = window.IE_VOTD_EN, DV = window.IE_DAYVIZ;
 /* Phone speed (Oct 2026): page data that the Today screen does not need is loaded only when its page opens, so a phone
    downloads about a third of the scripts before the first screen appears. LAZY lists each group's files in load order;
    bindLazy() picks up the globals they define. The service worker still precaches all of them for offline use. */
-const LAZY = { remind: ["remind"], names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], zakat: ["zakat"], desk: ["desk-today"], share: ["share", "share-img"] };
+const LAZY = { remind: ["remind"], names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], farewell: ["farewell"], zakat: ["zakat"], desk: ["desk-today"], share: ["share", "share-img"] };
 let NM, NAMES = [], GD, HD, NW, SD, ST, LG = null, WM = null, HCOLL = {}, NW_N = 0;
 const lazyDone = new Set(), lazyP = {}, lazyFiles = new Set();
 /* Phones (touch screen) get the on-demand loading; computers with a mouse keep the previous behaviour: everything is
@@ -27,7 +27,7 @@ function bindLazy() {
   NW_N = NW ? NW.HADITH.length : 0;
 }
 bindLazy();
-for (const g in LAZY) if ({ names: NM && window.IE_NAME_STORIES, guide: NM && GD, hadith: HD && NW, study: SD, stories: ST, legal: LG, women: WM, qibla: window.IE_QIBLA, remind: window.IE_REMIND }[g]) lazyDone.add(g); // already on the page
+for (const g in LAZY) if ({ names: NM && window.IE_NAME_STORIES, guide: NM && GD, hadith: HD && NW, study: SD, stories: ST, legal: LG, women: WM, qibla: window.IE_QIBLA, remind: window.IE_REMIND, farewell: window.IE_FAREWELL }[g]) lazyDone.add(g); // already on the page
 function need(g) {
   if (!g || lazyDone.has(g)) return Promise.resolve();
   if (!lazyP[g]) lazyP[g] = LAZY[g].reduce((p, n) => p.then(() => lazyFiles.has(n) ? 0 : new Promise((ok, no) => {
@@ -38,7 +38,7 @@ function need(g) {
 }
 /* Which group a route or a shared link needs (null: nothing extra). */
 const routeGroup = r => r.tab === "quran" ? (r.sub === "stories" ? "stories" : (r.sub === "all" || r.surah) ? null : "study")
-  : r.tab === "hadith" ? "hadith" : r.tab === "more" ? ({ names: "names", guide: "guide", about: "legal", terms: "legal", privacy: "legal", dev: "legal", women: "women", qibla: "qibla" }[r.sub] || null) : null;
+  : r.tab === "hadith" ? "hadith" : r.tab === "more" ? ({ names: "names", guide: "guide", about: "legal", terms: "legal", privacy: "legal", dev: "legal", women: "women", qibla: "qibla", farewell: "farewell" }[r.sub] || null) : null;
 const hashGroup = h => /^story\//.test(h) ? "stories" : /^name\//.test(h) ? "names" : /^(hadith|nawawi)\//.test(h) ? "hadith" : null;
 const PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha"], ROWS = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
 const TABS = ["today", "quran", "hadith", "more"]; // Nov 2026: Hadith is a tab; Duas moved into More
@@ -140,6 +140,7 @@ const P = {
   msg: '<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 10h8M8 13h5"/>',
   more: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  farewell: '<path d="M2.5 19.5h19"/><path d="M4.5 19.5l5.5-9 3 4.2 2.2-3 4.3 7.8"/><path d="M10 10.5V5.5l3.5 1.6-3.5 1.6"/>',
   qibla: '<circle cx="12" cy="12" r="8.5"/><path d="M12 6.2l2.3 5.8L12 17.8 9.7 12z"/><path d="M12 2v1.6M12 20.4V22M2 12h1.6M20.4 12H22"/>',
   gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
   names: '<path d="' + STAR(12, 9.5, 6.6) + '"/>',
@@ -525,7 +526,7 @@ function vExtra(s) {
 /* ---------------- routing ---------------- */
 let R = { tab: TABS.includes(st.tab) ? st.tab : "today", sub: null, surah: 0, ayah: 0 };
 /* Face 7: zakat removed from the UI (route, nav, More, About). st.zk and assets/zakat.js are kept untouched; old #more/zakat links fall back to More. */
-const SUBS = ["duas", "names", "guide", "calendar", "dev", "settings", "about", "terms", "privacy", "feedback"];
+const SUBS = ["duas", "names", "guide", "farewell", "calendar", "dev", "settings", "about", "terms", "privacy", "feedback"];
 /* Links from before Nov 2026: #duas now lives under More, #more/hadith is the Hadith tab. */
 const oldHash = h => h === "duas" ? "more/duas" : h === "more/hadith" ? "hadith" : h;
 const hashSub = h => SUBS.includes(h) ? h : (h.startsWith("more/") && SUBS.includes(h.slice(5)) ? h.slice(5) : null);
@@ -561,7 +562,8 @@ function go(r, push = true) {
   }
   R = next; st.tab = R.tab; save();
   if (push) { try { history.pushState(R, ""); depth++; } catch (e) {} }
-  paint(prev, () => { if (!R.ayah) window.scrollTo(0, 0); });
+  const tgt = next.ayah; // 7 Dec: read before paint; the reader clears R.ayah, which sent "Read" back to the top
+  paint(prev, () => { if (!tgt) window.scrollTo(0, 0); });
 }
 /* Section changes on a phone (and in the app): the page slides a little and cross-fades, the header and tab bar stay
    still. A tap during a slide finishes it at once rather than queueing slides. Desktop, reduced motion and Motion: off
@@ -702,7 +704,7 @@ function render(anim, viaVT) {
   else if (R.tab === "quran" && R.sub === "stories") f = R.story ? vStory : vStories; // Face 7.1 Qur'an Stories
   else if (R.tab === "quran") f = R.sub === "all" || R.surah ? (desk() ? vQuranDesk : (R.surah ? vReader : vQuran)) : (desk() ? vStudyDesk : (R.study ? vStudyDetail : vStudy));
   else if (R.tab === "hadith") f = vHadith;
-  else f = { duas: vDuas, dev: vDev, guide: vGuide, women: vWomen, qibla: () => NATIVE ? vQibla() : vMore(), names: vNames, calendar: vCalendar, settings: vSettings, about: vAbout, terms: () => vLegal("terms"), privacy: () => vLegal("privacy"), feedback: vFeedback }[R.sub] || vMore;
+  else f = { duas: vDuas, dev: vDev, guide: vGuide, women: vWomen, qibla: () => NATIVE ? vQibla() : vMore(), farewell: vFarewell, names: vNames, calendar: vCalendar, settings: vSettings, about: vAbout, terms: () => vLegal("terms"), privacy: () => vLegal("privacy"), feedback: vFeedback }[R.sub] || vMore;
   const g = routeGroup(R);
   if (g && !lazyDone.has(g)) { // page data not loaded yet: show a short loading state, then draw the page
     v.dataset.pg = ""; todayTpl = null;
@@ -1295,6 +1297,13 @@ function vQuran() {
   <ul id="surah-list">${listRows()}</ul>`;
 }
 let obs = null;
+/* 7 Dec: jump to a verse under the header, then re-check as the page settles (not once the reader scrolls). */
+function ayahTo(a) {
+  const pos = () => { const el = $("a-" + a); return el ? Math.max(0, el.getBoundingClientRect().top + scrollY - 130) : -1; };
+  let last = pos(); if (last < 0) return; scrollTo(0, last); last = scrollY;
+  const fix = () => { if (Math.abs(scrollY - last) > 4 || !R.surah) return; const w = pos(); if (w >= 0 && Math.abs(w - scrollY) > 4) scrollTo(0, w); last = scrollY; };
+  [0, 150, 400, 900].forEach(ms => setTimeout(fix, ms)); document.fonts && document.fonts.ready.then(fix);
+}
 function vReader() {
   const i = R.surah, m = QM.meta[i - 1], tl = TL[i] && TL[i][st.lang], isRead = st.read.includes(i);
   let body;
@@ -1307,7 +1316,7 @@ function vReader() {
       <p class="note credit">${esc(trCredit())}${bn() && QS["bnt:" + i] ? " · " + esc(t("tf_credit")) : ""} · <button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("sources")}</button></p>
       <div class="row" style="gap:10px;padding-block:8px 4px"><button type="button" class="btn grow${isRead ? " soft" : ""}" data-act="markread">${isRead ? "✓ " + t("readmark") : t("markread")}</button>${i < 114 ? `<button type="button" class="btn ghost" data-act="surah" data-s="${i + 1}">${t("next2")} ${ic("chev")}</button>` : ""}</div>`;
     post.push(() => {
-      if (R.ayah) { const el = $("a-" + R.ayah); if (el) { if (R.keepOff != null) { const a = R.ayah; holdPos(() => $("a-" + a), R.keepOff); } else { el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }); el.classList.add("mark"); } } R.ayah = 0; R.keepOff = null; }
+      if (R.ayah) { const el = $("a-" + R.ayah); if (el) { if (R.keepOff != null) { const a = R.ayah; holdPos(() => $("a-" + a), R.keepOff); } else { ayahTo(R.ayah); el.classList.add("mark"); } } R.ayah = 0; R.keepOff = null; }
       if ("IntersectionObserver" in window) {
         if (obs) obs.disconnect();
         obs = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { st.last = { s: i, a: +e.target.dataset.a }; save(); } }, { rootMargin: "-35% 0px -60% 0px" });
@@ -1633,9 +1642,9 @@ function nwGo(n) {
 function vMore() {
   const s = snap || snapshot(), hj = hijriNow(s);
   // Nov 2026 order: Duas, 99 Names, Prayer guide, Calendar, Developer message, then the rest as before.
-  const items = [["duas", "duas", t("duas_s")], ["names", "names", t("names_s")], ["guide", "guide", t("guide_s")], ["women", "women", t("women_s")], ...(NATIVE ? [["qibla", "qibla", t("qb_s")]] : []), ["calendar", "calendar", hText(hj)], ["dev", "msg", t("dev_s")], ["settings", "gear", t("settings_s")], ["about", "info", t("about_s")], ["feedback", "mail", t("feedback_s")], ["privacy", "lock", t("privacy_s")], ["terms", "doc", t("terms_s")]];
+  const items = [["duas", "duas", t("duas_s")], ["names", "names", t("names_s")], ["guide", "guide", t("guide_s")], ["women", "women", t("women_s")], ...(NATIVE ? [["qibla", "qibla", t("qb_s")]] : []), ["farewell", "farewell", t("fsm_s")], ["calendar", "calendar", hText(hj)], ["dev", "msg", t("dev_s")], ["settings", "gear", t("settings_s")], ["about", "info", t("about_s")], ["feedback", "mail", t("feedback_s")], ["privacy", "lock", t("privacy_s")], ["terms", "doc", t("terms_s")]];
   return `<div class="page-head"><h2>${t("more")}</h2></div>${installCard()}
-  <ul class="card menu">${items.map(([k, icn, sub]) => `<li><button type="button" data-act="go" data-tab="more" data-sub="${k}"><span class="ic">${ic(icn)}</span><span class="grow"><b>${t(k === "names" ? "names99" : k === "qibla" ? "qb_title" : k)}</b><small>${esc(sub)}</small></span>${ic("chev", "chev")}</button></li>`).join("")}</ul>`;
+  <ul class="card menu">${items.map(([k, icn, sub]) => `<li><button type="button" data-act="go" data-tab="more" data-sub="${k}"><span class="ic">${ic(icn)}</span><span class="grow"><b>${t(k === "names" ? "names99" : k === "qibla" ? "qb_title" : k === "farewell" ? "fsm_title" : k)}</b><small>${esc(sub)}</small></span>${ic("chev", "chev")}</button></li>`).join("")}</ul>`;
 }
 /* For women (16 Nov 2026, Notion). Shown only here in More (not in Settings). Confirming turns on the period-day option
    in the prayer tracker and the gentle reminders on those days; it then shows a verse on the worth of women (3:195),
@@ -1685,6 +1694,8 @@ async function trkShare() {
   setTimeout(() => URL.revokeObjectURL(u), 5000); toast(t("sh_saved"));
 }
 /* Developer message (19 Nov 2026): the owner's note, kept in assets/legal.js (LG.DEV) so it loads with that page. */
+// 7 Dec: The Farewell Sermon, drawn by its lazy file
+const vFarewell = () => window.IE_FAREWELL ? window.IE_FAREWELL.view({ t, esc, back, bn: bn(), lang: st.lang }) : vMore();
 function vDev() {
   const d = LG && LG.DEV && LG.DEV[st.lang === "bn" ? "bn" : "en"];
   return `<div class="page-head">${back()}<h2>${t("dev")}</h2></div>${d ? `<section class="card pad legal"><h3 class="sec-title">${esc(d.title)}</h3>
@@ -2259,7 +2270,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.0.1", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.0.2", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";

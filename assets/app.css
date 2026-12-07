@@ -1759,3 +1759,12 @@ html.sp-quick .sp-in{animation:sp-quick-in .4s cubic-bezier(.22,1,.36,1) backwar
 /* 18 Nov 2026 (Notion): room under the "I'm a woman" confirm box on For the believing women */
 .w-intro{margin-bottom:22px}.w-intro .row{margin-top:14px}.w-intro .row+.note{margin-top:12px;margin-bottom:6px}
 .qb-help .note+.note{margin-top:10px}
+/* 7 Dec 2026: The Farewell Sermon page */
+.v-farewell .fw-part,.v-farewell .fw-sch,.v-farewell .fw-pop,.v-farewell .fw-intro{margin-bottom:14px}
+.fw-h{margin:10px 0 4px;font-size:.92rem}
+.fw-pts{margin:0;padding-inline-start:1.2em;list-style:disc;display:grid;gap:8px;line-height:1.65}
+.fw-text{margin:8px 0;padding:10px 14px;border-inline-start:3px solid var(--accent);border-radius:10px;background:var(--surface-2);line-height:1.75}
+.fw-full>div p{margin:0;white-space:pre-line}
+.fw-full mark{background:color-mix(in srgb,var(--accent) 18%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.fw-sec{margin:22px 4px 10px;font-size:1.05rem}
+.fw-rev{margin:6px 4px 24px}

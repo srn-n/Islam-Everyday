@@ -35,8 +35,8 @@ public class VerseWidget extends AppWidgetProvider {
         JSONObject vs = WidgetData.verseNow(d, now);
         String pic = WidgetData.picAt(d, now, picSet());
         for (int id : ids) m.updateAppWidget(id, build(c, m, id, d, vs, pic));
-        // the next verse at 00:01, on time when the app may set exact alarms; with pictures changing on their own,
-        // also at each prayer time
+        // the next verse at 00:01, on time when the app may set exact alarms; with pictures on, also at midnight,
+        // when the picture changes (11 Dec 2026: once a day)
         long next = WidgetData.nextVerse(d, now), pc = WidgetData.nextPicChange(d, now);
         boolean pcFirst = pc > 0 && (next <= 0 || pc < next);
         WidgetData.scheduleNext(c, getClass(), alarmCode(), pcFirst ? pc : next, true);

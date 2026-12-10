@@ -84,8 +84,9 @@ final class WidgetData {
 
     /**
      * The picture behind one kind of widget now ("prayer", "verse" or "large"), or null for the theme colour.
-     * 16 Nov 2026: each kind has its own seven (bg.sets in the app's data), so two widgets never show the same picture;
-     * it moves one step at each prayer time: day number × 5 + prayers begun that day, one after another.
+     * 16 Nov 2026: each kind has its own seven (bg.sets in the app's data), so two widgets never show the same picture.
+     * 11 Dec 2026 (owner): the picture changes once a day, at midnight, not at each prayer time. The day number comes
+     * from the phone's own date (as wgDayNo in the app), so it also stays put when the app's saved days run out.
      * Data saved by an older version (one list for all, or a chosen picture) still works until the app is opened.
      */
     static String picAt(JSONObject d, long now, String kind) {
@@ -94,21 +95,26 @@ final class WidgetData {
         JSONObject sets = bg.optJSONObject("sets");
         JSONArray list = sets != null ? sets.optJSONArray(kind) : bg.optJSONArray("list");
         if (!"auto".equals(bg.optString("mode")) || list == null || list.length() == 0) return bg.optString("pic", null);
-        JSONObject day = dayAt(d, now);
-        if (day == null) return list.optString(0, null);
-        int n = 0; JSONArray p = day.optJSONArray("p");
-        if (p != null) for (int k = 0; k < p.length(); k++) { JSONArray r = p.optJSONArray(k); if (r != null && r.optLong(2) <= now) n++; }
-        long i = (day.optLong("dn") * 5 + n) % list.length();
+        long i = dayNo(now) % list.length();
         return list.optString((int) (i < 0 ? i + list.length() : i), null);
     }
 
-    /** The next moment the "auto" picture changes (the next prayer time today, else midnight), or 0. */
+    /** Days since 1 Jan 1970 for the phone's local date at that moment (the app's wgDayNo). */
+    static long dayNo(long now) {
+        java.util.Calendar l = java.util.Calendar.getInstance(); l.setTimeInMillis(now);
+        java.util.Calendar u = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")); u.clear();
+        u.set(l.get(java.util.Calendar.YEAR), l.get(java.util.Calendar.MONTH), l.get(java.util.Calendar.DAY_OF_MONTH));
+        return Math.floorDiv(u.getTimeInMillis(), 86400000L);
+    }
+
+    /** The next moment the "auto" picture changes: the coming local midnight, or 0 when pictures are off. */
     static long nextPicChange(JSONObject d, long now) {
-        JSONObject bg = d == null ? null : d.optJSONObject("bg"), day = dayAt(d, now);
-        if (bg == null || !"auto".equals(bg.optString("mode")) || day == null) return 0;
-        JSONArray p = day.optJSONArray("p");
-        if (p != null) for (int k = 0; k < p.length(); k++) { JSONArray r = p.optJSONArray(k); if (r != null && r.optLong(2) > now) return r.optLong(2); }
-        return day.optLong("to");
+        JSONObject bg = d == null ? null : d.optJSONObject("bg");
+        if (bg == null || !"auto".equals(bg.optString("mode"))) return 0;
+        java.util.Calendar c = java.util.Calendar.getInstance(); c.setTimeInMillis(now);
+        c.set(java.util.Calendar.HOUR_OF_DAY, 0); c.set(java.util.Calendar.MINUTE, 0); c.set(java.util.Calendar.SECOND, 0); c.set(java.util.Calendar.MILLISECOND, 0);
+        c.add(java.util.Calendar.DAY_OF_MONTH, 1);
+        return c.getTimeInMillis();
     }
 
     /**

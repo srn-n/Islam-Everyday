@@ -6,7 +6,7 @@
  * are already playing on their own (they keep playing while the scripts run). On the website they are added at once.
  * Same files, same order (async = false keeps the order). */
 (function () {
-  var L = ["assets/quran-meta.js", "assets/data.js", "assets/votd.js", "assets/votd-en.js", "assets/votd-day.js", "assets/en-rwwad.js", "assets/locale.js", "assets/dayviz.js", "assets/bnfix.js", "assets/xtrack.js", "assets/glossary.js", "assets/heroes.js", "assets/sound.js", "assets/app.js"];
+  var L = ["assets/quran-meta.js", "assets/data.js", "assets/votd.js", "assets/votd-day.js", "assets/en-rwwad.js", "assets/locale.js", "assets/dayviz.js", "assets/bnfix.js", "assets/xtrack.js", "assets/glossary.js", "assets/heroes.js", "assets/sound.js", "assets/app.js"];
   var add = function () {
     for (var i = 0; i < L.length; i++) { var s = document.createElement("script"); s.src = L[i]; s.async = false; document.body.appendChild(s); }
   };

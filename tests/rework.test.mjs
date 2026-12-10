@@ -30,7 +30,7 @@ test("hero Qur'an text is published text, unchanged: Arabic and Bangla from the 
   // the hero and reminders leave out only Rowwad's footnote numbers (no notes are shown there), never words
   assert.match(app, /const heroTr = x => st\.lang === "en" && x\.enSrc === "rw" \? x\.en\.map\(v => v\.replace\(\/\\s\*\\\[\\d\+\\\]\/g, ""\)\)/);
   assert.match(app, /const heroPlain = x => x\.k === "q" \? "“" \+ heroTr\(x\)/);
-  assert.equal(RW.META.version, "1.0.21");
+  assert.equal(RW.META.version, "1.0.22"); // 11 Dec 2026: QuranEnc released 1.0.22
 });
 
 test("hero hadiths carry a reference in both languages, a sunnah.com link and both texts; the weak forty-hadith narration is not used", () => {

@@ -33,12 +33,12 @@ export const PRAYER = {
   asr: [
     q(2, 238),
     h(`${SB} 553`, `${SBb} ৫৫৩`, "https://sunnah.com/bukhari:553", "Whoever leaves the Asr prayer, his deeds are lost.", "যে আসরের নামাজ ছেড়ে দেয়, তার আমল নষ্ট হয়ে যায়।"),
-    q(103, 1, 3),
+    h(`${SM} 608`, `${SMb} ৬০৮`, "https://sunnah.com/muslim:608a", "Whoever catches one rak'ah of the Asr prayer before the sun sets has caught the Asr prayer.", "যে সূর্য ডোবার আগে আসরের এক রাকাত পেয়ে গেল, সে আসরের নামাজ পেয়ে গেল।"),
     h(`${SB} 552`, `${SBb} ৫৫২`, "https://sunnah.com/bukhari:552", "Whoever misses the Asr prayer, it is as if he has lost his family and his wealth.", "যার আসরের নামাজ ছুটে গেল, সে যেন তার পরিবার আর সম্পদ সব হারিয়ে ফেলল।"),
     h(`${SB} 555`, `${SBb} ৫৫৫`, "https://sunnah.com/bukhari:555", "Angels of the night and angels of the day come to you in turns, and they meet at the Fajr prayer and the Asr prayer.", "রাতের ফেরেশতা আর দিনের ফেরেশতারা পালা করে তোমাদের কাছে আসেন, আর ফজর ও আসরের নামাজে তাঁরা একসাথে হন।"),
     q(50, 39),
     q(2, 153),
-    h(`${SM} 251`, `${SMb} ২৫১`, "https://sunnah.com/muslim:251a", "Shall I tell you what Allah wipes out sins with and raises ranks by? Making wudu well when it is hard, taking many steps to the mosque, and waiting for the next prayer after a prayer. That is standing guard.", "আমি কি বলব না, কী দিয়ে আল্লাহ গুনাহ মুছে দেন আর মর্যাদা বাড়িয়ে দেন? কষ্টের সময়েও ভালো করে অজু করা, মসজিদের দিকে বেশি কদম ফেলা, আর এক নামাজের পর পরের নামাজের অপেক্ষা করা। এটাই হলো পাহারায় থাকা।")
+    h(`${SB} 574`, `${SBb} ৫৭৪`, "https://sunnah.com/bukhari:574", "Whoever prays the two cool prayers (Fajr and Asr) will enter Paradise.", "যে দুই ঠান্ডা সময়ের নামাজ (ফজর ও আসর) পড়বে, সে জান্নাতে যাবে।"),
   ],
   maghrib: [
     q(11, 114),
@@ -60,7 +60,7 @@ export const PRAYER = {
     q(11, 114),
     h(`${SB} 569`, `${SBb} ৫৬৯`, "https://sunnah.com/bukhari:569", "The Prophet ﷺ used to pray Isha between the fading of the twilight and the end of the first third of the night.", "নবী ﷺ এশার নামাজ পড়তেন সন্ধ্যার লালিমা মিলিয়ে যাওয়ার পর থেকে রাতের প্রথম তৃতীয়াংশ শেষ হওয়ার মধ্যে।"),
     h(`${SM} 647`, `${SMb} ৬৪৭`, "https://sunnah.com/muslim:647c", "The Prophet ﷺ would put off Isha until about a third of the night had passed, and he disliked sleeping before it and talking after it.", "নবী ﷺ এশা রাতের প্রায় এক-তৃতীয়াংশ পর্যন্ত দেরি করে পড়তেন, আর এশার আগে ঘুমানো ও পরে গল্প করা অপছন্দ করতেন।"),
-    h(`${SB} 247`, `${SBb} ২৪৭`, "https://sunnah.com/bukhari:247", "Before you go to bed, make wudu as you do for prayer, lie on your right side and hand yourself over to Allah in dua. If you die that night, you die upon your faith.", "ঘুমাতে যাওয়ার আগে নামাজের মতো অজু করো, ডান কাতে শোও, আর দোয়ায় নিজেকে আল্লাহর হাতে সঁপে দাও। সেই রাতে মারা গেলে ঈমানের ওপরই মারা যাবে।")
+    h("Sunan Abi Dawud 421", "সুনান আবু দাউদ ৪২১", "https://sunnah.com/abudawud:421", "Pray this prayer (Isha) once it is dark, for by it you have been honoured above all other nations; no nation before you prayed it.", "এই নামাজ (ইশা) অন্ধকার হলে পড়ো, কারণ এর মাধ্যমে তোমাদের অন্য সব জাতির ওপর মর্যাদা দেওয়া হয়েছে; তোমাদের আগে কোনো জাতি এই নামাজ পড়েনি।", "Sahih (Al-Albani)"),
   ],
   jumuah: [
     q(62, 9),
@@ -95,6 +95,9 @@ export const DUHA = [
     h(`${SB} 1178`, `${SBb} ১১৭৮`, "https://sunnah.com/bukhari:1178", "Abu Hurairah said: My dear friend (the Prophet ﷺ) advised me to keep three things until I die: fasting three days every month, the Duha prayer, and praying Witr before I sleep.", "আবু হুরায়রা বলেন: আমার প্রিয় বন্ধু (নবী ﷺ) আমাকে তিনটি কাজের উপদেশ দিয়েছেন, মৃত্যু পর্যন্ত ছাড়ব না: প্রতি মাসে তিন দিন রোজা, দুহার নামাজ, আর ঘুমানোর আগে বিতর।"),
     h(`${SM} 748`, `${SMb} ৭৪৮`, "https://sunnah.com/muslim:748a", "The prayer of those who keep turning back to Allah is when the young camels feel the heat of the sun (the Duha prayer, once the morning has warmed up).", "আল্লাহর দিকে বারবার ফিরে আসা মানুষদের নামাজ হলো যখন উটের বাচ্চারা রোদের তাপ টের পায় (অর্থাৎ সকাল ভালোভাবে গরম হলে দুহার নামাজ)।")
 ];
+// 11 Dec 2026 (owner, ChatGPT review): between sunrise and Dhuhr no prayer is current, and the Today hero showed
+// Dhuhr's line all morning. It now shows these forenoon lines: the Duha hadiths and Ad-Duha's oath by the forenoon.
+export const FORENOON = [q(93, 1, 2), ...DUHA];
 export const HADITH_HERO = h("Sunan Abi Dawud 3660", "সুনান আবু দাউদ ৩৬৬০", "https://sunnah.com/abudawud:3660",
   "May Allah brighten the face of a person who hears a hadith from us, memorises it and passes it on to others. Many a carrier of knowledge takes it to someone who understands it better than he does.",
   "আল্লাহ সেই মানুষের চেহারা উজ্জ্বল করুন, যে আমাদের কাছ থেকে একটা হাদিস শুনল, তা মুখস্থ রাখল, তারপর অন্যের কাছে পৌঁছে দিল। অনেক সময় জ্ঞান বহনকারী তা এমন কারও কাছে পৌঁছে দেয়, যে তার চেয়ে ভালো বোঝে।", "Sahih").h;

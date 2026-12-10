@@ -23,7 +23,7 @@ test("Farewell Sermon: in More after the Qibla compass, its own lazy file, offli
   assert.match(app, /farewell: "farewell" \}\[r\.sub\]/);
   assert.match(app, /const SUBS = \[[^\]]*"farewell"/);
   assert.match(app, /farewell: vFarewell,/);
-  assert.match(app, /farewell: window\.IE_FAREWELL \}\[g\]/);
+  assert.match(app, /farewell: window\.IE_FAREWELL[,}]/);
   assert.match(sw, /"assets\/farewell\.js"/);
   assert.doesNotMatch(read("index.html"), /farewell\.js/, "not on the first screen");
   for (const l of ["en", "bn"]) for (const k of ["fsm_title", "fsm_s"]) assert.ok(D[l][k], `${l}.${k}`);
@@ -70,8 +70,8 @@ test("Farewell Sermon: English and Bangla for every summary, two scholars, no Ar
   assert.match(F.POPULAR.body.en, /Book of Allah/); // Sahih Muslim's wording, kept apart from the Muwatta/Sirah wording
 });
 
-test("version 1.0.2 (code 5) for this Play upload; the feedback email reports the same", () => {
+test("version: code at least 5 (1.0.2 went to Play); the feedback email reports the version name", () => {
   const g = read("android-app/android/app/build.gradle");
-  assert.match(g, /versionCode 5\b/); assert.match(g, /versionName "1\.0\.2"/);
-  assert.match(app, /const APPV = "1\.0\.2"/);
+  assert.ok(+g.match(/versionCode (\d+)/)[1] >= 5); // exact values: the newest dated test (dec11)
+  assert.match(app, new RegExp(`const APPV = "${g.match(/versionName "([\d.]+)"/)[1].replace(/\./g, "\\.")}"`));
 });

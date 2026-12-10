@@ -89,13 +89,15 @@ test("widget pictures (16 Nov): each widget its own seven local WebP files, othe
   assert.match(read(".gitattributes"), /\*\.webp binary/);
 });
 
-test("widget pictures: each widget reads its own set, one step on at each prayer time", () => {
+test("widget pictures: each widget reads its own set, one a day (11 Dec 2026: by the phone's date, at midnight)", () => {
   assert.match(app, /days\.push\(\{ from: D\.base, to: N\.base, dn: wgDayNo\(y, m, d\),/);
   const wd = read(J + "WidgetData.java");
   assert.match(wd, /static String picAt\(JSONObject d, long now, String kind\)/);
   assert.match(wd, /JSONArray list = sets != null \? sets\.optJSONArray\(kind\) : bg\.optJSONArray\("list"\);/);
-  assert.match(wd, /long i = \(day\.optLong\("dn"\) \* 5 \+ n\) % list\.length\(\);/);
-  assert.match(wd, /r\.optLong\(2\) <= now\) n\+\+/);
+  assert.match(wd, /long i = dayNo\(now\) % list\.length\(\);/);
+  assert.doesNotMatch(wd, /\* 5 \+ n/, "no longer a step at each prayer time");
+  assert.match(wd, /static long dayNo\(long now\)/);
+  assert.match(read(J + "PrayerWidget.java"), /long pc = WidgetData\.nextPicChange\(d, now\);/);
   assert.match(read(J + "PrayerWidget.java"), /WidgetData\.picAt\(d, now, "prayer"\)/);
   assert.match(read(J + "VerseWidget.java"), /WidgetData\.picAt\(d, now, picSet\(\)\)/);
   assert.match(read(J + "VerseWidget.java"), /protected String picSet\(\) \{ return "verse"; \}/);

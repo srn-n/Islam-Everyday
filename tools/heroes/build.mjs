@@ -1,6 +1,6 @@
 // Builds assets/heroes.js from tools/heroes/source.mjs and data/quran. Run: node tools/heroes/build.mjs
 import { readFileSync, writeFileSync } from "node:fs";
-import { PRAYER, HADITH_HERO, QURAN, NIGHT, DUHA } from "./source.mjs";
+import { PRAYER, HADITH_HERO, QURAN, NIGHT, DUHA, FORENOON } from "./source.mjs";
 const root = new URL("../../", import.meta.url);
 // English Qur'an text (14 Nov 2026): the Rowwad Translation Center's plain modern English (QuranEnc), from
 // assets/en-rwwad.js (run tools/import-rwwad-subset.py first), copied unchanged with its footnote markers.
@@ -12,7 +12,7 @@ const item = x => {
   const rw = []; for (let k = a; k <= b; k++) { const v = RW.get(s, k); if (!v) throw new Error(`Rowwad missing ${s}:${k}: re-run tools/import-rwwad-subset.py`); rw.push(v[0]); }
   return { k: "q", s, a, b, ar: pick(ar), en: rw, bn: pick(bn), enSrc: "rw" };
 };
-const out = { PRAYER: Object.fromEntries(Object.entries(PRAYER).map(([k, v]) => [k, v.map(item)])), HADITH_HERO: item({ h: HADITH_HERO }), QURAN: QURAN.map(item) };
+const out = { PRAYER: Object.fromEntries(Object.entries(PRAYER).map(([k, v]) => [k, v.map(item)]).concat([["forenoon", FORENOON.map(item)]])), HADITH_HERO: item({ h: HADITH_HERO }), QURAN: QURAN.map(item) };
 for (const [k, v] of Object.entries(out.PRAYER)) if (v.length < 3) throw new Error(`${k}: ${v.length} entries (at least 3 wanted)`); // Nov 2026: the upper limit of 7 was lifted
 if (out.QURAN.length < 15) throw new Error("Qur'an hero needs at least 15");
 const js = `/* Islam Everyday — verses and hadiths for the Today, Hadith and Qur'an heroes and the reminders (Nov 2026).

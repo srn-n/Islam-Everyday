@@ -14,9 +14,11 @@ const app = read("assets/app.js"), css = read("assets/app.css");
 
 /* ---------- Daily Ayah English explanations ---------- */
 test("every Daily Ayah entry has an English explanation for every verse it shows", () => {
-  assert.equal(V.SCHEDULE.length, 180);
+  // 11 Dec 2026: QuranEnc no longer publishes the English Mukhtasar, so only the 180 Phase 5 passages ("checked") have it
+  const old = V.SCHEDULE.filter(e => e.review === "checked");
+  assert.equal(old.length, 180);
   let verses = 0;
-  for (const e of V.SCHEDULE) {
+  for (const e of old) {
     const ex = E.forPassage(e.s, e.a, e.b);
     assert.ok(ex.length >= 1, `${e.id}: explanation`);
     const covered = ex.flatMap(x => x.verses);
@@ -66,7 +68,7 @@ test("sensitive explanations carry an editorial note and point at schedule verse
 
 test("the English explanation is a separate layer: shown for English only, never mixed into the translation", () => {
   const f = app.slice(app.indexOf("function votdExpl"), app.indexOf("function fitClamps"));
-  assert.match(f, /if \(bn\(\) \|\| !VE\) return ""/);
+  assert.match(f, /if \(bn\(\)\) return "";\n  if \(!VE\) \{ need\("votden"\)/);
   assert.match(f, /class="tafsir en-ex clamp/);
   assert.match(app, /\$\{votdExpl\(e, many\)\}/);
   // The translation line still comes only from the translation data.
@@ -218,5 +220,7 @@ test("day chart: computed from solar position, sunrise/sunset as events, text sc
 
 test("new scripts are loaded before app.js and precached", () => {
   const html = pageHtml(), sw = read("sw.js");
-  for (const f of ["assets/votd-en.js", "assets/locale.js"]) { assert.ok(html.indexOf(f) > 0 && html.indexOf(f) < html.indexOf("assets/app.js"), f); assert.ok(sw.includes(`"${f}"`), f); }
+  for (const f of ["assets/locale.js"]) { assert.ok(html.indexOf(f) > 0 && html.indexOf(f) < html.indexOf("assets/app.js"), f); assert.ok(sw.includes(`"${f}"`), f); }
+  // 11 Dec 2026: the English explanations load when an English verse card needs them (LAZY.votden), still precached
+  assert.equal(html.indexOf("assets/votd-en.js"), -1); assert.ok(sw.includes('"assets/votd-en.js"'));
 });

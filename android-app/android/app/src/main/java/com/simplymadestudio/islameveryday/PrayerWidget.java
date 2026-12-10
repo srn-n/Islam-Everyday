@@ -45,6 +45,9 @@ public class PrayerWidget extends AppWidgetProvider {
             long notice = WidgetData.nextForbiddenNotice(d, now);
             if (notice > 0) next = Math.min(next, notice);
         }
+        // 11 Dec 2026: also at midnight, when the picture changes (after Isha the next prayer is tomorrow's Fajr)
+        long pc = WidgetData.nextPicChange(d, now);
+        if (pc > 0 && (next <= 0 || pc < next)) next = pc;
         WidgetData.scheduleNext(c, PrayerWidget.class, 1, next, true);
     }
 

@@ -5,11 +5,13 @@ const QM = window.QURAN_META, X = window.DINSATHI;
 const { I18N, TL, DUAS, DUA_CATS, CITIES, COUNTRIES, REGIONS, METHODS, EVENTS, HM, CURRENCIES } = X;
 const VOTD = window.DINSATHI_VOTD;
 const FIX = window.IE_BNFIX || { repair: s => s }, XT = window.IE_XTRACK, GL = window.IE_GLOSS;
-const LOC = window.IE_LOCALE, VE = window.IE_VOTD_EN, DV = window.IE_DAYVIZ;
+const LOC = window.IE_LOCALE, DV = window.IE_DAYVIZ;
+// 11 Dec 2026: the English explanations (votd-en) and the daily hadith texts (votd-hadith) load when a card needs them.
+let VE = window.IE_VOTD_EN || null;
 /* Phone speed (Oct 2026): page data that the Today screen does not need is loaded only when its page opens, so a phone
    downloads about a third of the scripts before the first screen appears. LAZY lists each group's files in load order;
    bindLazy() picks up the globals they define. The service worker still precaches all of them for offline use. */
-const LAZY = { remind: ["remind"], names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], farewell: ["farewell"], zakat: ["zakat"], desk: ["desk-today"], share: ["share", "share-img"] };
+const LAZY = { remind: ["remind"], names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], farewell: ["farewell"], votden: ["votd-en"], votdh: ["votd-hadith"], zakat: ["zakat"], desk: ["desk-today"], share: ["share", "share-img"] };
 let NM, NAMES = [], GD, HD, NW, SD, ST, LG = null, WM = null, HCOLL = {}, NW_N = 0;
 const lazyDone = new Set(), lazyP = {}, lazyFiles = new Set();
 /* Phones (touch screen) get the on-demand loading; computers with a mouse keep the previous behaviour: everything is
@@ -17,7 +19,7 @@ const lazyDone = new Set(), lazyP = {}, lazyFiles = new Set();
 const phone = () => { try { return matchMedia("(pointer: coarse)").matches; } catch (e) { return false; } };
 function bindLazy() {
   NM = window.DINSATHI_NAMES; NAMES = NM ? NM.names : []; GD = window.IE_GUIDE; HD = window.IE_HADITH; NW = window.IE_NAWAWI;
-  SD = window.IE_STUDY; ST = window.IE_STORIES; LG = window.IE_LEGAL || null; WM = window.IE_WOMEN || null;
+  VE = window.IE_VOTD_EN || VE; SD = window.IE_STUDY; ST = window.IE_STORIES; LG = window.IE_LEGAL || null; WM = window.IE_WOMEN || null;
   if (window.IE_DESK_TODAY && !DT) todayGrid(); // the desktop Today layout, as soon as its file arrives
   if (GD && GD.I18N && !GD._in) { GD._in = 1; for (const l in GD.I18N) if (I18N[l]) Object.assign(I18N[l], GD.I18N[l]); } // the Prayer guide's words (assets/guide.js)
   if (window.IE_QIBLA && window.IE_QIBLA.I18N && !window.IE_QIBLA._in) { const Q = window.IE_QIBLA; Q._in = 1; for (const l in Q.I18N) if (I18N[l]) Object.assign(I18N[l], Q.I18N[l]); }
@@ -27,7 +29,7 @@ function bindLazy() {
   NW_N = NW ? NW.HADITH.length : 0;
 }
 bindLazy();
-for (const g in LAZY) if ({ names: NM && window.IE_NAME_STORIES, guide: NM && GD, hadith: HD && NW, study: SD, stories: ST, legal: LG, women: WM, qibla: window.IE_QIBLA, remind: window.IE_REMIND, farewell: window.IE_FAREWELL }[g]) lazyDone.add(g); // already on the page
+for (const g in LAZY) if ({ names: NM && window.IE_NAME_STORIES, guide: NM && GD, hadith: HD && NW, study: SD, stories: ST, legal: LG, women: WM, qibla: window.IE_QIBLA, remind: window.IE_REMIND, farewell: window.IE_FAREWELL, votden: window.IE_VOTD_EN, votdh: window.IE_VOTD_HADITH }[g]) lazyDone.add(g); // already on the page
 function need(g) {
   if (!g || lazyDone.has(g)) return Promise.resolve();
   if (!lazyP[g]) lazyP[g] = LAZY[g].reduce((p, n) => p.then(() => lazyFiles.has(n) ? 0 : new Promise((ok, no) => {
@@ -195,14 +197,14 @@ const SCENES = ["landscape", "sky", "mosque", "dunes", "mountains", "sea", "fore
 const PHOTOS = ["mosque", "dunes", "lake", "paddy", "coast", "pines", "tea", "canyon", "meadow", "mangrove", "village", "falls"]; // the mosque is Friday's picture when it changes daily
 /* The pictures behind the Android widgets (assets/widgets-img/<k>.webp, 960 px; generated for this app with Picsart's AI
    image generator, tools/widget-pictures.py; other scenes than the hero's). 16 Nov 2026 (owner): nothing to choose any
-   more; each kind of widget has its own seven and moves to the next at each prayer time, in this order, so two widgets
+   more; each kind of widget has its own seven and moves to the next each day at midnight, in this order, so two widgets
    on one home screen never show the same picture. The Verse (large) keeps the first seven (14 Nov). */
 const WG_SETS = {
   prayer: ["orchard", "fjord", "oasis", "heather", "terraces", "birch", "lagoon"],
   verse: ["maple", "cliffs", "savanna", "tulips", "river", "bluebell", "starry"],
   large: ["lavender", "bamboo", "glacier", "olive", "aurora", "valley", "blossom"]
 };
-/* Which one shows: WidgetData.picAt on the phone, one step on at each prayer time (day number × 5 + prayers begun). */
+/* Which one shows: WidgetData.picAt on the phone, one a day (11 Dec 2026: day number from the phone's date, at midnight). */
 const wgDayNo = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5);
 (() => {
   const old = st.theme, raw = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } })();
@@ -896,7 +898,8 @@ const heroHtml = x => x.k === "q" ? "“" + heroTr(x).map(v => esc(v).replace(/\
 const heroRefEl = x => x.k === "q" ? `<button type="button" class="linkish" data-act="surah" data-s="${x.s}" data-a="${x.a}">${esc(heroRef(x))}</button>`
   : `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(heroRef(x))}</a>`;
 function skyQuote(cur, nx) {
-  const p = cur || nx, x = p && heroFor(p.k, p.D); if (!x) return "";
+  // 11 Dec 2026: from sunrise to Dhuhr no prayer is current; show the forenoon lines, not the coming Dhuhr's
+  const p = cur || nx, x = !cur && nx && nx.k === "dhuhr" && HR && HR.PRAYER.forenoon ? HR.forPrayer("forenoon", dayNoD(nx.D)) : p && heroFor(p.k, p.D); if (!x) return "";
   return `<figure class="sky-quote" id="sky-quote"><blockquote lang="${st.lang}">${heroHtml(x)}</blockquote><figcaption>${heroRefEl(x)}${x.k === "h" ? ` <span class="hq-m">· ${t("hq_meaning")}</span>` : ""}<button type="button" class="hq-i" data-act="heroinfo" aria-label="${esc(t("hq_about"))}">${ic("info")}</button></figcaption></figure>`;
 }
 function hadithHero() {
@@ -974,7 +977,7 @@ function vToday() {
   </section>
 
   <section class="card verse a-verse" aria-labelledby="votd-h">
-    <h3 class="sec-title" id="votd-h">${t("votd")}</h3>
+    <h3 class="sec-title" id="votd-h">${t(v.k === "h" ? "hdotd" : "votd")}</h3>
     ${votdBody(v)}
   </section>
 
@@ -1075,6 +1078,7 @@ function votdFor(y, m, d) {
    shows (Rowwad in English, the Bangla translation in Bangla), word for word; only the footnote marks are left out,
    since the notes themselves are not shown there. */
 function votdPlain(e) {
+  if (e.k === "h") { const x = window.IE_VOTD_HADITH && IE_VOTD_HADITH.get(e.he); return x ? { t: unPUA(x[st.lang] || x.en), r: x.att[st.lang] || x.att.en } : null; }
   const i = e.s, ks = []; for (let k = e.a; k <= e.b; k++) ks.push(k);
   const RW = window.IE_RWWAD, rw = !bn() && RW && ks.every(k => RW.get(i, k)) ? ks.map(k => RW.get(i, k)[0]) : null, tr = QS[st.lang + ":" + i];
   if (!rw && !tr) return null;
@@ -1084,8 +1088,26 @@ function votdPlain(e) {
 }
 const COUNTS = QM.meta.map(m => m[3]);
 /* Verse for today: whole ayah (never truncated) in Arabic and the selected translation. */
+/* Only the verse card is redrawn when a file it waits for arrives: a whole-page redraw landed on the opening animation. */
+function votdRedraw(e) {
+  if (R.tab !== "today" || R.sub) return; const c = document.querySelector("#view .a-verse"); if (!c) { render(false); return; }
+  c.innerHTML = `<h3 class="sec-title" id="votd-h">${t(e.k === "h" ? "hdotd" : "votd")}</h3>${votdBody(e)}`; fitClamps();
+}
+/* 11 Dec 2026 (owner): about a hundred days of the year are a hadith instead of a verse. The texts are HadeethEnc's,
+   unchanged (assets/votd-hadith.js, loaded when such a day comes up), with its attribution and grade. */
+function votdHadith(e, head) {
+  const x = window.IE_VOTD_HADITH && IE_VOTD_HADITH.get(e.he), L = o => o[st.lang] || o.en;
+  if (!x) { votdP = need("votdh").then(() => votdRedraw(e), () => {}); return `${head}<p class="note" aria-busy="true">${t("loading")}</p>`; }
+  return `${head}
+    <p class="ar verse-ar" lang="ar" dir="rtl">${esc(unPUA(x.ar))}</p>
+    <p class="verse-tr" lang="${st.lang}">${escS(unPUA(L(x)))}</p>
+    <p class="note">${esc(L(x.att))} · ${esc(L(x.grade))} · <a href="${x.url}" target="_blank" rel="noopener noreferrer">HadeethEnc.com</a></p>
+    <p class="note">${t("vd_h_src")}</p>
+    ${shActs("vhadith", e.id, L(x.att))}`;
+}
 function votdBody(e) {
-  // e: one entry of the 180-day schedule (assets/votd.js). The texts come from the Qur'an data files for its verses.
+  // e: one entry of the yearly schedule (assets/votd.js). Verse texts come from the Qur'an data files for its verses.
+  if (e.k === "h") return votdHadith(e, `<p class="votd-day">${t("vd_day").replace("{n}", num(e.seq)).replace("{t}", num(VOTD.CYCLE))} · ${esc(VOTD.themeOf(e)[st.lang])}</p>`);
   const i = e.s, ks = []; for (let k = e.a; k <= e.b; k++) ks.push(k);
   const th = VOTD.themeOf(e), range = e.b > e.a ? `${num(e.a)}–${num(e.b)}` : num(e.a);
   const head = e.day != null ? `<p class="votd-day">${t(e.day === 5 ? "vd_fri" : "vd_thu")} · ${esc(th[st.lang])}</p><p class="note votd-daynote">${t("vd_daynote")}</p>`
@@ -1096,7 +1118,7 @@ function votdBody(e) {
     if (qFailed(i)) return `${head}<p class="note">${t("fail")}</p><div><button type="button" class="btn" data-act="retry">${t("retry")}</button></div>${foot}`;
     // Only the verse card is redrawn when the file arrives: a whole-page redraw here landed on the opening animation.
     votdP = qEnsure(i).catch(() => {}).then(() => { if (R.tab !== "today" || R.sub) return; const c = document.querySelector("#view .a-verse");
-      if (!c || !qReady(i)) { render(false); return; } c.innerHTML = `<h3 class="sec-title" id="votd-h">${t("votd")}</h3>${votdBody(e)}`; fitClamps(); });
+      if (!c || !qReady(i)) { render(false); return; } votdRedraw(e); });
     return `${head}<p class="note" aria-busy="true">${t("loading")}</p>${foot}`;
   }
   const tr = QS[st.lang + ":" + i], ar = QS["ar:" + i], many = ks.length > 1;
@@ -1127,7 +1149,8 @@ function votdBody(e) {
    own heading so it is never mistaken for the translation. Long explanations open in place with "Read more". */
 let vxOpen = null;
 function votdExpl(e, many) {
-  if (bn() || !VE) return "";
+  if (bn()) return "";
+  if (!VE) { need("votden").then(() => { if (VE && VE.forPassage(e.s, e.a, e.b).length) votdRedraw(e); }, () => {}); return ""; }
   const ex = VE.forPassage(e.s, e.a, e.b); if (!ex.length) return "";
   const open = vxOpen === e.id, fl = VE.flagsFor(e.s, e.a, e.b);
   const vr = v => v.length > 1 ? `${e.s}:${v[0]}–${v[v.length - 1]}` : `${e.s}:${v[0]}`;
@@ -1794,6 +1817,8 @@ function shItem(kind, key) {
     return { kind, title: hRef(refs[0] || h.refs[0]), ar: h.ar, body: [h[st.lang]], ref: (refs.length ? refs : h.refs).map(hRef).join(" · ") + " · " + h.grade.he[st.lang], hash: "hadith/" + h.id, pdf: true }; }
   if (kind === "nawawi") { const r0 = NW && NW.HADITH.find(z => z.n === +key); if (!r0) return null; const r = nwRec(r0);
     return { kind, title: t("nw_title") + " · " + t("nw_no").replace("{n}", num(r.n)).replace("{t}", num(NW_N)), ar: unPUA(r.ar), body: [r[st.lang]], ref: [hRef({ c: "nawawi40", n: String(r.n) })].concat(r.refs.map(hRef)).join(" · ") + " · " + r.grade[st.lang], hash: "nawawi/" + r.n, pdf: true }; }
+  if (kind === "vhadith") { const e = VOTD.SCHEDULE.find(z => z.id === key), x = e && window.IE_VOTD_HADITH && IE_VOTD_HADITH.get(e.he); if (!x) return null; const L = o => o[st.lang] || o.en;
+    return { kind, title: t("hdotd") + " · " + L(x.att), ar: unPUA(x.ar), body: [unPUA(L(x))], ref: L(x.att) + " · " + L(x.grade) + " · HadeethEnc.com", hash: "today", img: true }; }
   if (kind === "verse") { const m = String(key).match(/^(\d+):(\d+)-(\d+)$/); if (!m) return null; const i = +m[1], a = +m[2], b2 = +m[3];
     if (!qReady(i)) return null; const ks = []; for (let k = a; k <= b2; k++) ks.push(k); const many = ks.length > 1;
     const RW = window.IE_RWWAD, rw = !bn() && RW && ks.every(k => RW.get(i, k)), tr = QS[st.lang + ":" + i], ar = QS["ar:" + i];
@@ -2221,7 +2246,7 @@ function vAbout() {
   const E = bn() ? [
     ["আরবি পাঠ", "উসমানি লিপি, নোবেল কুরআন এনসাইক্লোপিডিয়া (quranenc.com), quran-json প্যাকেজের মাধ্যমে (CC BY-SA 4.0)।"],
     ["বাংলা অনুবাদ", "ড. আবু বকর মুহাম্মাদ যাকারিয়া, সংস্করণ ১.১.১ (২২ মে ২০২১), প্রকাশক QuranEnc.com। অনুবাদ ও টীকা অপরিবর্তিতভাবে দেওয়া হয়েছে। QuranEnc-এর শর্ত: বিষয়বস্তুতে কোনো পরিবর্তন নয়; প্রকাশক ও উৎস উল্লেখ; সংস্করণ নম্বর উল্লেখ; সর্বশেষ সংস্করণে আপডেট; অনুপযুক্ত বিজ্ঞাপন নয়।"],
-    ["ইংরেজি অনুবাদ (আজকের আয়াত, আয়াতুল কুরসি)", "রুওয়াদ ট্রান্সলেশন সেন্টার (রাবওয়াহ দাওয়াহ অ্যাসোসিয়েশন, ইসলামিক কনটেন্ট সার্ভিস অ্যাসোসিয়েশন ইন ল্যাঙ্গুয়েজেস ও IslamHouse.com-এর সহযোগিতায়), ইংরেজি অনুবাদ, সংস্করণ ১.০.২০, প্রকাশক QuranEnc.com। সহজ আধুনিক ইংরেজি; আজকের আয়াত ও আয়াতুল কুরসিতে ব্যবহৃত, পাঠ ও অনুবাদকের টীকা QuranEnc-এর শর্ত অনুযায়ী অপরিবর্তিত। কুরআন পাঠকে পিকথল ব্যবহৃত হয়।"],
+    ["ইংরেজি অনুবাদ (আজকের আয়াত, আয়াতুল কুরসি)", "রুওয়াদ ট্রান্সলেশন সেন্টার (রাবওয়াহ দাওয়াহ অ্যাসোসিয়েশন, ইসলামিক কনটেন্ট সার্ভিস অ্যাসোসিয়েশন ইন ল্যাঙ্গুয়েজেস ও IslamHouse.com-এর সহযোগিতায়), ইংরেজি অনুবাদ, সংস্করণ ১.০.২২, প্রকাশক QuranEnc.com। সহজ আধুনিক ইংরেজি; আজকের আয়াত ও আয়াতুল কুরসিতে ব্যবহৃত, পাঠ ও অনুবাদকের টীকা QuranEnc-এর শর্ত অনুযায়ী অপরিবর্তিত। কুরআন পাঠকে পিকথল ব্যবহৃত হয়।"],
     ["কুরআন শিখি ও কুরআনের কাহিনি", "এআই সহকারীর সাহায্যে এই অ্যাপের জন্য লেখা খসড়া টীকা ও পুনর্কথন, যে আয়াত থেকে এসেছে তার সঙ্গে যুক্ত; মাক্কি/মাদানি শ্রেণিবিন্যাস Tanzil Quran Metadata 1.0 (CC BY 3.0) থেকে; কাহিনির হাদিস সহিহ বুখারি ও সহিহ মুসলিম থেকে, sunnah.com-এ যাচাই করা। প্রতিটি কাহিনির শুরুর পূর্ণ পুনর্কথন শুধু উল্লিখিত অংশগুলো জুড়ে দেয়। এখনো কোনো যোগ্য আলেম যাচাই করেননি।"],
     ["৯৯ নাম — গল্প", "প্রতিটি নামের জন্য একটি দৈনন্দিন গল্প, এআই সহকারীর সাহায্যে এই অ্যাপের জন্য শেখানোর উদাহরণ হিসেবে লেখা। প্রতিটি গল্প নামটির সূত্রভিত্তিক ব্যাখ্যা অনুসরণ করে এবং উদাহরণ হিসেবে চিহ্নিত, কোনো সূত্র বা ফতোয়া নয়। এখনো কোনো যোগ্য আলেম যাচাই করেননি।"],
     ["আরও দোয়া (Face 7.2)", "বারোটি ছোট দোয়া যোগ করা হয়েছে; আরবি পাঠ ও রেফারেন্স sunnah.com-এ যাচাই করা (দুই সহিহের বাইরের সংকলনের মান দেখানো হয়েছে)। অর্থ ও উচ্চারণ এই অ্যাপের জন্য লেখা।"],
@@ -2242,7 +2267,7 @@ function vAbout() {
     ["Arabic text", "Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), via the quran-json package (CC BY-SA 4.0)."],
     ["Bangla translation", "Dr. Abu Bakr Muhammad Zakaria, version 1.1.1 (22 May 2021), published by QuranEnc.com. Translation and footnotes are included unchanged. QuranEnc's terms: no change to the content; credit the publisher and source; state the version; update to the latest version; no inappropriate advertising."],
     ["English translation", "Marmaduke Pickthall, The Meaning of the Glorious Koran, 1930 first edition, public domain. Digital base text from Tanzil (tanzil.net) via fawazahmed0/quran-api; 393 verses are restored to the 1930 wording, checked against three copies of the first edition (data/quran/en-corrections.json, docs/translation-audit.md). Modern spellings and the digital text's punctuation are kept. Older words can be explained with Settings → Explain older English words; the explanations are not part of the translation."],
-    ["English translation (Verse for today, verses on Today, reminders, Ayat al-Kursi)", "Rowwad Translation Center (with the Rabwah Dawah Association, the Islamic Content Service Association in Languages and IslamHouse.com), English Translation, version 1.0.21, published by QuranEnc.com (quranenc.com/en/browse/english_rwwad). Plain modern English, used for the Verse for today, the verses at the top of Today and the Qur'an page, prayer reminders, widgets and Ayat al-Kursi; text and translators' notes shown unchanged under QuranEnc's terms. The Qur'an reader uses Pickthall."],
+    ["English translation (Verse for today, verses on Today, reminders, Ayat al-Kursi)", "Rowwad Translation Center (with the Rabwah Dawah Association, the Islamic Content Service Association in Languages and IslamHouse.com), English Translation, version 1.0.22, published by QuranEnc.com (quranenc.com/en/browse/english_rwwad). Plain modern English, used for the Verse for today, the verses at the top of Today and the Qur'an page, prayer reminders, widgets and Ayat al-Kursi; text and translators' notes shown unchanged under QuranEnc's terms. The Qur'an reader uses Pickthall."],
     ["Qur'an study and Qur'an Stories", "Draft notes and retellings written for this app with an AI assistant, tied to the verses they come from; Meccan/Medinan from Tanzil Quran Metadata 1.0 (CC BY 3.0); story narrations from Sahih al-Bukhari and Sahih Muslim, checked on sunnah.com. The complete retelling at the top of each story only joins its referenced parts. Not yet reviewed by a qualified scholar."],
     ["99 Names — stories", "One everyday story for each name, written for this app with an AI assistant as a teaching example. Each follows the sourced explanation of its name and is labelled as an illustration, not a source or a ruling. Not yet reviewed by a qualified scholar."],
     ["More duas (Face 7.2)", "Twelve short duas added with their Arabic and references checked on sunnah.com (gradings shown for collections outside the two Sahihs). Meanings and transliterations were written for this app."],
@@ -2270,7 +2295,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.0.2", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.0.3", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2485,7 +2510,7 @@ async function widgetData() {
     const [y, m, d] = shiftDay(p.year, p.month, p.day, i), D = dayTimes(c, y, m, d), N = dayTimes(c, ...shiftDay(y, m, d, 1)), Y = dayTimes(c, ...shiftDay(y, m, d, -1));
     if (!timesOk(D)) continue;
     const e = votdFor(y, m, d); let v = null;
-    try { await qEnsure(e.s); v = votdPlain(e); } catch (x) {}
+    try { if (e.k === "h") await need("votdh"); else await qEnsure(e.s); v = votdPlain(e); } catch (x) {}
     // the three sun-based avoided times (as on Today): [from, to, line while on, line in the minutes before]
     const at = ms => clock(hOf(ms, D)), A = k => D.abs(k), mi = 6e4;
     const f = [[A("sunrise"), A("sunrise") + 15 * mi], [A("dhuhr") - 10 * mi, A("dhuhr")], [A("maghrib") - 15 * mi, A("maghrib")]]

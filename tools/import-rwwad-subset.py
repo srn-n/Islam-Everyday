@@ -24,7 +24,7 @@ out.push([2,255]);console.log(JSON.stringify(out));"""
 pairs = json.loads(subprocess.check_output(['node', '-e', js, ROOT]))
 hjs = r"""
 import(process.argv[1]+'/tools/heroes/source.mjs').then(m=>{const o=[];const add=x=>{if(x&&x.q)for(let a=x.q[1];a<=x.q[2];a++)o.push([x.q[0],a]);};
-Object.values(m.PRAYER).forEach(L=>L.forEach(add));m.QURAN.forEach(add);console.log(JSON.stringify(o));});"""
+Object.values(m.PRAYER).forEach(L=>L.forEach(add));m.QURAN.forEach(add);(m.FORENOON||[]).forEach(add);(m.NIGHT||[]).forEach(add);(m.DUHA||[]).forEach(add);console.log(JSON.stringify(o));});"""
 pairs += json.loads(subprocess.check_output(['node', '--input-type=module', '-e', hjs, ROOT]))
 # 16 Nov 2026: the verses of the For women page and the period-day reminders (tools/women/source.mjs)
 wjs = r"""
@@ -44,7 +44,7 @@ src = f"""/* Islam Everyday — plain modern English for the Verse for today (Fa
  *
  * Translation: English Translation - Rowwad Translation Center (translated by the team of the Rowwad Translation
  * Center, in cooperation with the Rabwah Dawah Association, the Islamic Content Service Association in Languages,
- * and the IslamHouse.com website). Version {ver} (QuranEnc list API; checked 14 November 2026 for 1.0.21). Published by the Encyclopedia of the Noble Qur'an, QuranEnc.com:
+ * and the IslamHouse.com website). Version {ver} (QuranEnc list API; checked 11 December 2026 for 1.0.22). Published by the Encyclopedia of the Noble Qur'an, QuranEnc.com:
  * https://quranenc.com/en/browse/english_rwwad
  * Source file: english_rwwad.sqlite from https://quranenc.com/downloads/sqlite/english_rwwad.zip
  * (sha256 {sha}).

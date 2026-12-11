@@ -191,7 +191,7 @@ const ic = (n, cls) => `<svg viewBox="0 0 24 24" aria-hidden="true"${cls ? ` cla
 /* Appearance (Face 7): the mode (System, Light, Dark) picks the appearance; each remembers its own theme
    (st.lightTheme, st.darkTheme). Older settings (st.theme, st.palette, removed themes and "playful" motion) are migrated
    here without being deleted, by the same rules as assets/theme-boot.js. History: AGENTS.md. */
-const MODES = ["system", "light", "dark"], LIGHT_TH = ["classic", "sky", "sandstone", "sage", "rose"], DARK_TH = ["jade", "indigo", "teal", "ember", "violet"]; // 17 Nov 2026: Sage, Rose, Ember, Violet added
+const MODES = ["system", "light", "dark"], LIGHT_TH = ["sandstone", "sage", "sky"], DARK_TH = ["jade", "indigo", "teal"]; // 11 Dec 2026 (owner): six themes; THEME_MOVED maps the removed ones
 const GLASS = ["subtle", "balanced", "high", "solid"], MOTION = ["off", "subtle", "fade"];
 const SCENES = ["landscape", "sky", "mosque", "dunes", "mountains", "sea", "forest", "fields", "canyon"];
 /* Nov 2026 (13th): pictures, as an alternative to the drawn scenes (st.heroKind "photo"). Generated for this app with
@@ -212,10 +212,11 @@ const wgDayNo = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5);
   const old = st.theme, raw = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } })();
   if (!MODES.includes(raw.mode) || !MODES.includes(st.mode)) st.mode = old === "light" || old === "dark" ? old : old === "emerald" ? "light" : old === "indigo" ? "dark" : MODES.includes(raw.mode) ? raw.mode : "system";
   const pal = raw.palette || (old === "emerald" || old === "indigo" ? old : "classic");
-  if (raw.lightTheme === "emerald") st.lightTheme = "sky";
-  else if (!LIGHT_TH.includes(raw.lightTheme)) st.lightTheme = pal === "emerald" ? "sky" : pal === "sandstone" ? pal : (raw.palette || raw.theme) ? "classic" : "sandstone"; // new installs: Sandstone Teal
-  if (raw.darkTheme === "plum") st.darkTheme = "teal";
-  else if (!DARK_TH.includes(raw.darkTheme)) st.darkTheme = pal === "indigo" ? "indigo" : pal === "burgundy" ? "teal" : "jade";
+  // 11 Dec 2026: Classic Teal and Dusty Rose → Sandstone Teal; Ember → Kiswah Black (warm dark); Violet → Midnight Navy.
+  const THEME_MOVED = { emerald: "sky", classic: "sandstone", rose: "sandstone", plum: "teal", burgundy: "teal", ember: "teal", violet: "indigo" };
+  const lt0 = THEME_MOVED[raw.lightTheme] || raw.lightTheme, dt0 = THEME_MOVED[raw.darkTheme] || raw.darkTheme;
+  st.lightTheme = LIGHT_TH.includes(lt0) ? lt0 : pal === "emerald" ? "sky" : "sandstone"; // new installs: Sandstone Teal
+  st.darkTheme = DARK_TH.includes(dt0) ? dt0 : pal === "indigo" ? "indigo" : pal === "burgundy" ? "teal" : "jade";
   if (!GLASS.includes(st.glass)) st.glass = "balanced";
   if (!MOTION.includes(st.motion)) st.motion = "subtle"; // includes the removed "playful"
   if (!SCENES.includes(st.scene)) st.scene = "landscape";
@@ -236,7 +237,7 @@ function applyTheme() {
   r.lang = bn() ? "bn" : LOC.variant(st.loc);
   r.style.setProperty("--ar-scale", st.ar);
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.content = getComputedStyle(r).getPropertyValue("--ground").trim() || "#F3F1E7";
+  if (m) m.content = getComputedStyle(r).getPropertyValue("--ground").trim() || "#F3EADB";
   const cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.content = sc;
   // Android: the launch screen of the next start follows the app's own choice (Appearance plugin): the mode and, since
   // 14 Nov 2026, the light and dark theme, so the app opens on exactly this ground colour with no shift.
@@ -2197,7 +2198,7 @@ function vZakat() {
 }
 /* Face 7 settings previews. Theme cards draw a miniature of the real tokens (ground, card, ink, accent, gold);
    the selected card is marked with a check and the word "Chosen", not colour alone. */
-const TH_PREV = { classic: ["#F3F1E7", "#FFFDF7", "#15302A", "#22604A", "#86601A"], sky: ["#ECF0EE", "#FBFCFB", "#1C2A2A", "#3A6461", "#82601E"], sandstone: ["#F2E9DA", "#FFF9EF", "#2E2219", "#6E4A2E", "#85561A"], jade: ["#0E1A15", "#15231C", "#EAF0E8", "#86BFA0", "#D4B474"], indigo: ["#0E1622", "#152030", "#E7ECF3", "#A7B9D1", "#D7BA7A"], teal: ["#121110", "#1B1916", "#F1EADB", "#D3B56F", "#D3B56F"], sage: ["#EFEEE3", "#FBFAF3", "#252A1B", "#4F5D36", "#82601A"], rose: ["#F4EAE2", "#FFF8F2", "#33221C", "#874533", "#82561A"], ember: ["#1B1410", "#251C16", "#F3E8DA", "#CDA06A", "#E2B970"], violet: ["#16170F", "#1F2116", "#ECECDC", "#B2BF82", "#CFB26C"] };
+const TH_PREV = { sandstone: ["#F3EADB", "#FCF7EE", "#2A2118", "#0F5C66", "#874C12"], sage: ["#EDF0E6", "#FAFBF6", "#1D2519", "#42652A", "#85560F"], sky: ["#EDF3FA", "#FFFFFF", "#0F1E33", "#1D5FAE", "#8A5A0E"], jade: ["#08120F", "#101C18", "#F1EADB", "#5DCAAE", "#E6BA62"], indigo: ["#0B1320", "#121C2C", "#E8EDF5", "#7FA7D9", "#E0BC6C"], teal: ["#121110", "#1B1916", "#F1EADB", "#D3B56F", "#D3B56F"] };
 const CHECK = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function themeCards() {
   const now = themeNow();
@@ -2335,7 +2336,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.0.8", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.0.9", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";

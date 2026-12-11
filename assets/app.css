@@ -1,10 +1,10 @@
 /* Layout: one phone-width column, sticky compact header, fixed five-tab bar with a sliding indicator.
    The time-of-day sky card is the one loud element; everything else stays quiet on white cards. */
 :root{
-  --ground:#F3F1E7; --surface:#FFFDF7; --surface-2:#F5F2E8; --ink:#15302A; --muted:#53645D; --line:#E2DED0;
-  --accent:#22604A; --accent-2:#E2ECE2; --on-accent:#FFFFFF; --gold:#86601A; --gold-soft:#F5EBD3;
-  --danger:#A83F33; --ok:#2D6E4E;
-  --r-night:#26403A; --r-twi:#D49A58; --r-day:#9CC7B4; --r-day2:#C3DCCD; --r-late:#E6C77E;
+  --ground:#EEF3F1; --surface:#FFFFFF; --surface-2:#F4F8F6; --ink:#0F2420; --muted:#5A6E69; --line:#DCE6E2;
+  --accent:#0E6B5C; --accent-2:#E2F0EC; --on-accent:#FFFFFF; --gold:#996010; --gold-soft:#FAEED6;
+  --danger:#B4483A; --ok:#2E7D5B;
+  --r-night:#27454C; --r-twi:#D99A4E; --r-day:#8CCBD0; --r-day2:#B5DDD3; --r-late:#EBC873;
   --shadow:0 1px 2px rgba(15,36,32,.05),0 8px 24px rgba(15,36,32,.06); --shadow-up:0 2px 4px rgba(15,36,32,.07),0 14px 32px rgba(15,36,32,.13);
   --sky-ink:#FFFFFF;
   --display:'DS Display','DS Sans',Georgia,'Times New Roman',serif;
@@ -13,50 +13,51 @@
   --ar-scale:1; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme]){
-  --ground:#0E1A15; --surface:#15231C; --surface-2:#1B2C24; --ink:#EAF0E8; --muted:#A7B5AA; --line:#2A3D33;
-  --accent:#86BFA0; --accent-2:#1E382C; --on-accent:#0C1712; --gold:#D4B474; --gold-soft:#2C2A1C;
-  --danger:#EE9483; --ok:#79C99B;
-  --r-night:#1C302A; --r-twi:#B07A40; --r-day:#4E7F69; --r-day2:#436E5C; --r-late:#B19446;
+  --ground:#08120F; --surface:#101C18; --surface-2:#16251F; --ink:#F1EADB; --muted:#A9B1A4; --line:#24382F;
+  --accent:#5DCAAE; --accent-2:#173A31; --on-accent:#04201A; --gold:#E6BA62; --gold-soft:#2F2819;
+  --danger:#EE9483; --ok:#6CCDA0;
+  --r-night:#1B3238; --r-twi:#B97B36; --r-day:#3F8F97; --r-day2:#3A8072; --r-late:#B8943F;
   --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.25); --shadow-up:0 2px 6px rgba(0,0,0,.45),0 16px 36px rgba(0,0,0,.42);
   color-scheme:dark}}
-/* 11 Dec 2026 (owner): natural colours only, nothing neon. Theme ids are unchanged so saved choices carry over:
-   classic = Madinah Green (base light tokens), jade = Night Garden (base dark tokens); names in data.js pl_*.
+/* 11 Dec 2026 (owner, second pass): six themes. Light: Sandstone Teal (primary), Sage Green, Sky Blue (as before).
+   Dark: Midnight Jade (base dark tokens), Midnight Navy (id indigo), Kiswah Black (id teal). Removed: Classic Teal
+   (its tokens stay as the :root base, never offered), Dusty Rose, Ember, Violet (migrated in theme-boot.js / app.js).
    Face 7 themes. Five themes for each appearance (three until 17 Nov 2026); the mode (System, Light, Dark) picks the appearance and each
    appearance remembers its own theme (st.lightTheme, st.darkTheme). Classic Teal (light) and Midnight Jade (dark)
    are the base tokens: :root and :root[data-theme="dark"]. The others set data-palette, and only ever in their own
    appearance, so there is no low-contrast light/dark crossover (e.g. no light Burgundy, no dark Sandstone). */
 :root[data-theme="dark"]{
-  --ground:#0E1A15; --surface:#15231C; --surface-2:#1B2C24; --ink:#EAF0E8; --muted:#A7B5AA; --line:#2A3D33;
-  --accent:#86BFA0; --accent-2:#1E382C; --on-accent:#0C1712; --gold:#D4B474; --gold-soft:#2C2A1C;
-  --danger:#EE9483; --ok:#79C99B;
-  --r-night:#1C302A; --r-twi:#B07A40; --r-day:#4E7F69; --r-day2:#436E5C; --r-late:#B19446;
+  --ground:#08120F; --surface:#101C18; --surface-2:#16251F; --ink:#F1EADB; --muted:#A9B1A4; --line:#24382F;
+  --accent:#5DCAAE; --accent-2:#173A31; --on-accent:#04201A; --gold:#E6BA62; --gold-soft:#2F2819;
+  --danger:#EE9483; --ok:#6CCDA0;
+  --r-night:#1B3238; --r-twi:#B97B36; --r-day:#3F8F97; --r-day2:#3A8072; --r-late:#B8943F;
   --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.25); --shadow-up:0 2px 6px rgba(0,0,0,.45),0 16px 36px rgba(0,0,0,.42);
   color-scheme:dark}
-/* Zamzam Stone (light, id "sky"; Dec 2026, replaces Sky Blue): cool stone, quiet slate-teal accent, warm gold */
+/* Sky Blue (light): clear morning blue on cool white, warm gold kept for focus */
 :root[data-palette="sky"]{
-  --ground:#ECF0EE; --surface:#FBFCFB; --surface-2:#F1F4F2; --ink:#1C2A2A; --muted:#54625F; --line:#DBE2DF;
-  --accent:#3A6461; --accent-2:#DFEAE8; --on-accent:#FFFFFF; --gold:#82601E; --gold-soft:#F2E8D2;
-  --danger:#A63C31; --ok:#2C6B4C;
-  --r-night:#2A3B3E; --r-twi:#CF9660; --r-day:#9DBFBD; --r-day2:#C4D8D5; --r-late:#E3C681;
+  --ground:#EDF3FA; --surface:#FFFFFF; --surface-2:#F2F7FC; --ink:#0F1E33; --muted:#526379; --line:#D6E2EF;
+  --accent:#1D5FAE; --accent-2:#E0EBF8; --on-accent:#FFFFFF; --gold:#8A5A0E; --gold-soft:#F6EAD2;
+  --danger:#B03A32; --ok:#2B7652;
+  --r-night:#22385A; --r-twi:#D8925C; --r-day:#8FC2E9; --r-day2:#B8D8F0; --r-late:#ECC679;
   --shadow:0 1px 2px rgba(15,30,51,.05),0 8px 24px rgba(15,30,51,.07); --shadow-up:0 2px 4px rgba(15,30,51,.08),0 14px 32px rgba(15,30,51,.14);
   color-scheme:light}
-/* Desert Sand (light, id "sandstone"; Dec 2026, was Sandstone Teal): warm sand paper, date-brown accent. New installs start here. */
+/* Sandstone Teal (light): the primary theme; new installs start here */
 :root[data-palette="sandstone"]{
-  --ground:#F2E9DA; --surface:#FFF9EF; --surface-2:#F1E7D6; --ink:#2E2219; --muted:#66564A; --line:#E4D7C2;
-  --accent:#6E4A2E; --accent-2:#F0E3D2; --on-accent:#FFFFFF; --gold:#85561A; --gold-soft:#F5E7CD;
+  --ground:#F3EADB; --surface:#FCF7EE; --surface-2:#EEE3D0; --ink:#2A2118; --muted:#665746; --line:#E0D3BD;
+  --accent:#0F5C66; --accent-2:#D8EBEC; --on-accent:#FFFFFF; --gold:#874C12; --gold-soft:#F3E2C8;
   --danger:#A33B2C; --ok:#2C6E4E;
-  --r-night:#3A3328; --r-twi:#D4925A; --r-day:#C9B48F; --r-day2:#DDCCAE; --r-late:#E7C27E;
+  --r-night:#2A3E44; --r-twi:#D49052; --r-day:#8FC4C6; --r-day2:#B9D7D2; --r-late:#E5C27A;
   --shadow:0 1px 2px rgba(20,20,30,.05),0 8px 24px rgba(20,20,30,.07); --shadow-up:0 2px 4px rgba(20,20,30,.08),0 14px 32px rgba(20,20,30,.14);
   color-scheme:light}
-/* Isha Sky (dark, id "indigo"; Dec 2026, was Indigo Moon): ink-navy night, moonlight-silver accent, restrained gold */
+/* Midnight Navy (dark, id "indigo"; 11 Dec 2026): deep navy night, calm sky-blue accent, warm gold — the dark partner of Sky Blue */
 :root[data-palette="indigo"][data-theme="dark"]{
-  --ground:#0E1622; --surface:#152030; --surface-2:#1B283B; --ink:#E7ECF3; --muted:#A6B0BF; --line:#29364A;
-  --accent:#A7B9D1; --accent-2:#223149; --on-accent:#0D1520; --gold:#D7BA7A; --gold-soft:#2A2923;
+  --ground:#0B1320; --surface:#121C2C; --surface-2:#18243A; --ink:#E8EDF5; --muted:#A3AFC2; --line:#26334A;
+  --accent:#7FA7D9; --accent-2:#1D2D47; --on-accent:#0A1220; --gold:#E0BC6C; --gold-soft:#2B2A24;
   --danger:#F09A8A; --ok:#7FCB9E;
-  --r-night:#1A2638; --r-twi:#AD7F45; --r-day:#4C6484; --r-day2:#425672; --r-late:#B19446;
+  --r-night:#172338; --r-twi:#B07E42; --r-day:#3E6A9A; --r-day2:#36597F; --r-late:#B39446;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); --shadow-up:0 2px 6px rgba(0,0,0,.5),0 16px 36px rgba(0,0,0,.45);
   color-scheme:dark}
-/* Kiswah (dark, id "teal"; Dec 2026, was Deep Teal): near-black like the Kaaba's cover, antique-gold accent */
+/* Kiswah Black (dark, id "teal"; 11 Dec 2026): near-black like the Kaaba's cover, antique-gold accent */
 :root[data-palette="teal"][data-theme="dark"]{
   --ground:#121110; --surface:#1B1916; --surface-2:#23201C; --ink:#F1EADB; --muted:#B4AA95; --line:#35302A;
   --accent:#D3B56F; --accent-2:#382F20; --on-accent:#15120D; --gold:#D3B56F; --gold-soft:#2F291B;
@@ -66,39 +67,14 @@
   color-scheme:dark}
 
 /* 17 Nov 2026 (owner, Notion: "add four new themes, two each for light and dark"). */
-/* Olive Grove (light, id "sage"; Dec 2026, was Sage Green): natural stone, muted olive accent */
+/* Sage Green (light): soft green-grey paper, deep olive-green accent, warm gold */
 :root[data-palette="sage"]{
-  --ground:#EFEEE3; --surface:#FBFAF3; --surface-2:#F0EFE3; --ink:#252A1B; --muted:#585D46; --line:#DFDDCB;
-  --accent:#4F5D36; --accent-2:#E5E9D6; --on-accent:#FFFFFF; --gold:#82601A; --gold-soft:#F2E8CF;
+  --ground:#EDF0E6; --surface:#FAFBF6; --surface-2:#E8EDDF; --ink:#1D2519; --muted:#566250; --line:#D8E0CD;
+  --accent:#42652A; --accent-2:#E1EBD3; --on-accent:#FFFFFF; --gold:#85560F; --gold-soft:#F1E5CB;
   --danger:#A8392E; --ok:#2E6C47;
-  --r-night:#2F3627; --r-twi:#CF9055; --r-day:#AFBF92; --r-day2:#CBD5B4; --r-late:#E4C47C;
+  --r-night:#2C3B2E; --r-twi:#CF8F55; --r-day:#9CC3A4; --r-day2:#C1D8BC; --r-late:#E4C47C;
   --shadow:0 1px 2px rgba(25,35,20,.05),0 8px 24px rgba(25,35,20,.07); --shadow-up:0 2px 4px rgba(25,35,20,.08),0 14px 32px rgba(25,35,20,.14);
   color-scheme:light}
-/* Terracotta Clay (light, id "rose"; Dec 2026, was Dusty Rose): warm clay paper, burnt-clay accent */
-:root[data-palette="rose"]{
-  --ground:#F4EAE2; --surface:#FFF8F2; --surface-2:#F3E6DC; --ink:#33221C; --muted:#6A5348; --line:#E8D6CA;
-  --accent:#874533; --accent-2:#F5E1D6; --on-accent:#FFFFFF; --gold:#82561A; --gold-soft:#F4E5CC;
-  --danger:#A4372B; --ok:#2E6C47;
-  --r-night:#3E2C26; --r-twi:#D58A5C; --r-day:#D2AE94; --r-day2:#E3CBB8; --r-late:#E8C27F;
-  --shadow:0 1px 2px rgba(45,25,30,.05),0 8px 24px rgba(45,25,30,.07); --shadow-up:0 2px 4px rgba(45,25,30,.08),0 14px 32px rgba(45,25,30,.14);
-  color-scheme:light}
-/* Date Palm (dark, id "ember"; Dec 2026, was Ember Night): dark date-brown, amber accent */
-:root[data-palette="ember"][data-theme="dark"]{
-  --ground:#1B1410; --surface:#251C16; --surface-2:#2E231B; --ink:#F3E8DA; --muted:#BCA996; --line:#3C2E24;
-  --accent:#CDA06A; --accent-2:#41301F; --on-accent:#1C130C; --gold:#E2B970; --gold-soft:#33271A;
-  --danger:#F09A8A; --ok:#7FCB9E;
-  --r-night:#2A2019; --r-twi:#B4773A; --r-day:#8A6A4B; --r-day2:#6F5640; --r-late:#B9963F;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); --shadow-up:0 2px 6px rgba(0,0,0,.5),0 16px 36px rgba(0,0,0,.45);
-  color-scheme:dark}
-/* Olive Night (dark, id "violet"; Dec 2026, was Violet Night): dark olive, olive-gold accent */
-:root[data-palette="violet"][data-theme="dark"]{
-  --ground:#16170F; --surface:#1F2116; --surface-2:#27291C; --ink:#ECECDC; --muted:#B1B39A; --line:#353827;
-  --accent:#B2BF82; --accent-2:#30361E; --on-accent:#15170E; --gold:#CFB26C; --gold-soft:#2D2A1A;
-  --danger:#F09A8A; --ok:#86CB98;
-  --r-night:#22251A; --r-twi:#AA7C3E; --r-day:#6E7A4F; --r-day2:#5C6643; --r-late:#B39642;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); --shadow-up:0 2px 6px rgba(0,0,0,.5),0 16px 36px rgba(0,0,0,.45);
-  color-scheme:dark}
-
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;padding-inline:16px;overscroll-behavior-y:none}
@@ -1674,8 +1650,7 @@ html.sp-quick .sp-in{animation:sp-quick-in .4s cubic-bezier(.22,1,.36,1) backwar
 :root[data-theme="dark"]{--pd:#E68AB0}
 :root[data-palette="indigo"][data-theme="dark"]{--pd:#F094C4}
 :root[data-palette="teal"][data-theme="dark"]{--pd:#F29AA3}
-:root[data-palette="sage"]{--pd:#A44A6A}:root[data-palette="rose"]{--pd:#8E3B7A}
-:root[data-palette="ember"][data-theme="dark"]{--pd:#F29AB4}:root[data-palette="violet"][data-theme="dark"]{--pd:#F59AC6}
+:root[data-palette="sage"]{--pd:#A44A6A}
 .tick.ex[aria-pressed="false"] i{border:1.8px solid var(--pd);background:radial-gradient(circle,var(--pd) 0 3.5px,transparent 4px)}
 .fg-c.ex,.fg-c.ex.sel{border:1.6px solid var(--pd);background:radial-gradient(circle,var(--pd) 0 2.4px,transparent 2.8px)}
 .fg-key .fg-c.ex{background:radial-gradient(circle,var(--pd) 0 2px,transparent 2.4px)}
@@ -1786,7 +1761,10 @@ svg .ph{fill:currentColor;stroke:none}
 .menu .ic-duas{--tc:#3F6B57}.menu .ic-names{--tc:#9A7A3E}.menu .ic-guide{--tc:#6E4A2E}.menu .ic-women{--tc:#8A5048}.menu .ic-qibla{--tc:#2F5E5B}
 .menu .ic-farewell{--tc:#A0683A}.menu .ic-calendar{--tc:#4E6079}.menu .ic-dev{--tc:#5E6B3A}.menu .ic-settings{--tc:#5D6267}.menu .ic-about{--tc:#7A5232}
 .menu .ic-feedback{--tc:#3F6765}.menu .ic-privacy{--tc:#2F6B4F}.menu .ic-terms{--tc:#6E6656}
-.menu .ic-fb-mistake{--tc:#8A4E3A}.menu .ic-fb-problem{--tc:#5D6267}.menu .ic-fb-idea{--tc:#9A7A3E}.menu .ic-fb-other{--tc:#3F6765}
+/* Feedback rows (owner, 11 Dec 2026: the coloured tiles there looked off): no coloured tile, just the theme's quiet
+   icon, so the page reads as one list of choices. */
+.menu.fb-menu .ic{background:var(--accent-2);box-shadow:none;color:var(--accent)}
+.menu.fb-menu .ic svg{stroke:var(--accent);color:var(--accent);stroke-width:1.8;filter:none}
 :root[data-theme="dark"] .menu .ic{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 1px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.35)}
 @media (prefers-color-scheme:dark){:root:not([data-theme]) .menu .ic{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 1px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.35)}}
 @media (prefers-contrast:more){.menu .ic{background:var(--tc);box-shadow:none}}
@@ -1846,3 +1824,6 @@ svg .ph{fill:currentColor;stroke:none}
   :is(.top,nav.tabs){background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   :is(.top,nav.tabs)::after{content:none!important}
 }
+/* Theme cards (11 Dec 2026): the miniature stays inside its card at every width (it used to spill past the edges). */
+.th-grid{align-items:start}.th-card{grid-template-columns:minmax(0,1fr);overflow:hidden}
+.th-prev{width:100%;min-width:0;box-sizing:border-box}

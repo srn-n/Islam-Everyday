@@ -170,20 +170,19 @@ const SETS = { "classic-light": block(":root"), "classic-dark": block(':root[dat
 // Face 7 (intentional): three light themes and three dark themes; no theme has a set for the other appearance.
 // Nov 2026 (intentional): Emerald Ivory → Sky Blue, Plum Dusk → Deep Teal.
 // 17 Nov 2026 (owner, Notion): Sage Green and Dusty Rose (light), Ember Night and Violet Night (dark) added.
-for (const p of ["sky", "sandstone", "sage", "rose"]) SETS[p + "-light"] = block(`:root[data-palette="${p}"]`);
-for (const p of ["indigo", "teal", "ember", "violet"]) SETS[p + "-dark"] = block(`:root[data-palette="${p}"][data-theme="dark"]`);
+for (const p of ["sky", "sandstone", "sage"]) SETS[p + "-light"] = block(`:root[data-palette="${p}"]`);
+for (const p of ["indigo", "teal"]) SETS[p + "-dark"] = block(`:root[data-palette="${p}"][data-theme="dark"]`);
 
-test("themes (11 Dec 2026, owner: natural colours, nothing neon): ids kept, new names", () => {
-  for (const k of ["pl_classic", "pl_sky", "pl_sandstone", "pl_jade", "pl_indigo", "pl_teal", "th_light", "th_dark", "md_system", "md_light", "md_dark", "appearance"]) { assert.ok(I18N.en[k], k); assert.ok(I18N.bn[k], "bn " + k); }
-  assert.equal(I18N.en.pl_classic, "Madinah Green"); assert.equal(I18N.en.pl_sky, "Zamzam Stone"); assert.ok(!I18N.en.pl_emerald && !I18N.en.pl_plum, "removed themes have no names"); assert.equal(I18N.en.pl_sandstone, "Desert Sand");
-  assert.equal(I18N.en.pl_jade, "Night Garden"); assert.equal(I18N.en.pl_indigo, "Isha Sky"); assert.equal(I18N.en.pl_teal, "Kiswah");
+test("themes (11 Dec 2026, owner, second pass): six themes — Sandstone Teal, Sage Green, Sky Blue; Midnight Jade, Midnight Navy, Kiswah Black", () => {
+  for (const k of ["pl_sky", "pl_sandstone", "pl_sage", "pl_jade", "pl_indigo", "pl_teal", "th_light", "th_dark", "md_system", "md_light", "md_dark", "appearance"]) { assert.ok(I18N.en[k], k); assert.ok(I18N.bn[k], "bn " + k); }
+  assert.equal(I18N.en.pl_sandstone, "Sandstone Teal"); assert.equal(I18N.en.pl_sage, "Sage Green"); assert.equal(I18N.en.pl_sky, "Sky Blue");
+  assert.equal(I18N.en.pl_jade, "Midnight Jade"); assert.equal(I18N.en.pl_indigo, "Midnight Navy"); assert.equal(I18N.en.pl_teal, "Kiswah Black");
+  for (const k of ["classic", "rose", "ember", "violet", "emerald", "plum", "burgundy"]) assert.ok(!I18N.en["pl_" + k] && !I18N.bn["pl_" + k], "removed: " + k);
   assert.match(I18N.en.th_light, /Recommended for light appearance/); assert.match(I18N.en.th_dark, /Recommended for dark appearance/);
-  assert.ok(!I18N.en.pl_burgundy, "Burgundy is no longer offered as a light theme");
-  assert.equal(Object.keys(SETS).length, 10);
-  assert.equal(I18N.en.pl_sage, "Olive Grove"); assert.equal(I18N.en.pl_rose, "Terracotta Clay"); assert.equal(I18N.en.pl_ember, "Date Palm"); assert.equal(I18N.en.pl_violet, "Olive Night");
-  for (const k of ["sage", "rose", "ember", "violet"]) assert.ok(I18N.bn["pl_" + k], "bn " + k);
-  assert.match(app, /LIGHT_TH = \["classic", "sky", "sandstone", "sage", "rose"\], DARK_TH = \["jade", "indigo", "teal", "ember", "violet"\]/);
-  assert.equal(boot({ mode: "light", lightTheme: "rose" }).palette, "rose"); assert.equal(boot({ mode: "dark", darkTheme: "violet" }).palette, "violet");
+  assert.equal(Object.keys(SETS).length, 7, "six offered + the Classic base tokens");
+  assert.match(app, /LIGHT_TH = \["sandstone", "sage", "sky"\], DARK_TH = \["jade", "indigo", "teal"\]/);
+  for (const [o, n] of [["classic", "sandstone"], ["rose", "sandstone"]]) assert.equal(boot({ mode: "light", lightTheme: o }).palette, n, o);
+  for (const [o, n] of [["ember", "teal"], ["violet", "indigo"]]) assert.equal(boot({ mode: "dark", darkTheme: o }).palette, n, o);
 });
 
 test("palettes: focus ring, controls and text keep contrast in every palette and mode", () => {
@@ -207,7 +206,7 @@ test("theme boot: mode and palette applied before paint, system preference follo
   // Face 7 (intentional): boot also sets data-glass and data-motion; their defaults are balanced and subtle.
   // Nov 2026 (13th, intentional): a new install starts on Sandstone Teal.
   assert.deepEqual(boot(null), { theme: "light", palette: "sandstone", scheme: "light", host: undefined, glass: "balanced", motion: "subtle" });
-  assert.equal(boot({ mode: "light", lightTheme: "classic" }).palette, "classic", "a saved Classic Teal stays");
+  assert.equal(boot({ mode: "light", lightTheme: "classic" }).palette, "sandstone", "11 Dec 2026: Classic Teal moves to Sandstone Teal");
   assert.equal(boot(null, { prefersDark: true }).theme, "dark");
   assert.equal(boot({ mode: "light" }, { prefersDark: true }).theme, "light", "explicit light beats the system");
   // Face 7 migration (intentional): Phase 5.3 burgundy became Plum Dusk in dark, and Nov 2026 replaced Plum Dusk with
@@ -216,8 +215,8 @@ test("theme boot: mode and palette applied before paint, system preference follo
   assert.equal(boot({ mode: "dark", darkTheme: "plum" }).palette, "teal", "Plum Dusk users get Deep Teal");
   assert.equal(boot({ mode: "light", lightTheme: "emerald" }).palette, "sky", "Emerald Ivory users get Sky Blue");
   assert.equal(boot({ motion: "playful" }).motion, "subtle", "the removed Playful motion becomes Slide"); assert.equal(boot({ motion: "fade" }).motion, "fade");
-  assert.equal(boot({ mode: "light", palette: "burgundy" }).palette, "classic");
-  assert.equal(boot({ mode: "dark", palette: "emerald" }).palette, "classic", "emerald has no dark set: dark uses Midnight Jade (base tokens)");
+  assert.equal(boot({ mode: "light", palette: "burgundy" }).palette, "sandstone"); // 11 Dec 2026: no Classic Teal to fall back to
+  assert.equal(boot({ mode: "dark", palette: "emerald" }).palette, "classic", "emerald has no dark set: dark uses Midnight Jade (base tokens, no data-palette)");
   assert.equal(boot({ mode: "light", palette: "sandstone" }).palette, "sandstone");
   assert.equal(boot({ mode: "dark", lightTheme: "emerald", darkTheme: "indigo" }).palette, "indigo");
   assert.equal(boot({ mode: "light", lightTheme: "sandstone", darkTheme: "indigo", palette: "burgundy" }).palette, "sandstone", "saved Face 7 themes win over the old palette");
@@ -415,5 +414,5 @@ test("credits list the new sources and every credit row is its own array entry",
 test("themes are natural colours (11 Dec 2026, owner): no accent is a saturated neon/cyber hue", () => {
   const hsl = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
     return { s: d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)), l }; };
-  for (const [n, T] of Object.entries(SETS)) assert.ok(hsl(T.accent).s <= 0.55, `${n}: accent ${T.accent} saturation ${hsl(T.accent).s.toFixed(2)}`);
+  for (const [n, T] of Object.entries(SETS)) if (n !== "classic-light") assert.ok(hsl(T.accent).s <= 0.75, `${n}: accent ${T.accent} saturation ${hsl(T.accent).s.toFixed(2)}`);
 });

@@ -13,12 +13,13 @@
   if (mode !== "system" && mode !== "light" && mode !== "dark") mode = old === "light" || old === "dark" ? old : old === "emerald" ? "light" : old === "indigo" ? "dark" : "system";
   if (!pal) pal = old === "emerald" || old === "indigo" ? old : "classic";
   var lt = st.lightTheme, dt = st.darkTheme;
-  // Nov 2026: Emerald Ivory → Sky Blue, Plum Dusk (and the older Burgundy) → Deep Teal.
-  if (lt === "emerald") lt = "sky";
-  // Nov 2026 (13th): a new install starts on Sandstone Teal; settings saved before keep their light theme.
-  else if (["classic", "sky", "sandstone", "sage", "rose"].indexOf(lt) < 0) lt = pal === "emerald" ? "sky" : pal === "sandstone" ? pal : (st.palette || old) ? "classic" : "sandstone";
-  if (dt === "plum") dt = "teal";
-  else if (["jade", "indigo", "teal", "ember", "violet"].indexOf(dt) < 0) dt = pal === "indigo" ? "indigo" : pal === "burgundy" ? "teal" : "jade";
+  // 11 Dec 2026 (owner): six themes. Removed ones move to the nearest kept one (same table as app.js): Emerald → Sky Blue,
+  // Classic Teal and Dusty Rose → Sandstone Teal, Plum/Burgundy/Ember → Kiswah Black, Violet → Midnight Navy.
+  var MOVED = { emerald: "sky", classic: "sandstone", rose: "sandstone", plum: "teal", burgundy: "teal", ember: "teal", violet: "indigo" };
+  lt = MOVED[lt] || lt; dt = MOVED[dt] || dt;
+  // A new install starts on Sandstone Teal.
+  if (["sandstone", "sage", "sky"].indexOf(lt) < 0) lt = pal === "emerald" ? "sky" : "sandstone";
+  if (["jade", "indigo", "teal"].indexOf(dt) < 0) dt = pal === "indigo" ? "indigo" : pal === "burgundy" ? "teal" : "jade";
   // A host app (the Android wrapper) may set data-theme before this runs; keep it as the "system" answer.
   var host = r.getAttribute("data-host-theme") || r.getAttribute("data-theme");
   if (host) r.setAttribute("data-host-theme", host);

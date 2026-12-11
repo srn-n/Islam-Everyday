@@ -25,11 +25,12 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "Appearance")
 public class AppearancePlugin extends Plugin {
     static final String PREFS = "ie_appearance", KEY = "mode", LT = "light", DT = "dark";
-    // 17 Nov 2026: five themes for each appearance (Sage, Rose, Ember and Violet added).
-    static final String[] LIGHT = { "classic", "sky", "sandstone", "sage", "rose" }, DARK = { "jade", "indigo", "teal", "ember", "violet" };
-    // Ground colours of the ten themes, the same as assets/app.css (tools/launch-themes.mjs; tests/launch.test.mjs).
-    static final int[] LIGHT_GROUND = { 0xFFF3F1E7, 0xFFECF0EE, 0xFFF2E9DA, 0xFFEFEEE3, 0xFFF4EAE2 },
-        DARK_GROUND = { 0xFF0E1A15, 0xFF0E1622, 0xFF121110, 0xFF1B1410, 0xFF16170F };
+    // 11 Dec 2026 (owner): three themes for each appearance. Removed ids (classic, rose, ember, violet) are moved by the
+    // app (THEME_MOVED in app.js) and fall back to the defaults here until the app saves again.
+    static final String[] LIGHT = { "sandstone", "sage", "sky" }, DARK = { "jade", "indigo", "teal" };
+    // Ground colours of the six themes, the same as assets/app.css (tools/launch-themes.mjs; tests/launch.test.mjs).
+    static final int[] LIGHT_GROUND = { 0xFFF3EADB, 0xFFEDF0E6, 0xFFEDF3FA },
+        DARK_GROUND = { 0xFF08120F, 0xFF0B1320, 0xFF121110 };
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
@@ -40,7 +41,7 @@ public class AppearancePlugin extends Plugin {
 
     private static int idx(String[] list, String v, int dflt) { for (int i = 0; i < list.length; i++) if (list[i].equals(v)) return i; return dflt; }
     /** The light and dark theme last chosen (defaults: Sandstone and Jade, as a new install). */
-    static int lightTheme(Context c) { try { return idx(LIGHT, prefs(c).getString(LT, "sandstone"), 2); } catch (Exception e) { return 2; } }
+    static int lightTheme(Context c) { try { return idx(LIGHT, prefs(c).getString(LT, "sandstone"), 0); } catch (Exception e) { return 0; } }
     static int darkTheme(Context c) { try { return idx(DARK, prefs(c).getString(DT, "jade"), 0); } catch (Exception e) { return 0; } }
 
     /** Whether this start shows the dark appearance (the app's choice, or the phone's with "system"). */
@@ -55,13 +56,11 @@ public class AppearancePlugin extends Plugin {
     static int ground(Context c) { return isDark(c) ? DARK_GROUND[darkTheme(c)] : LIGHT_GROUND[lightTheme(c)]; }
 
     /** The launch theme of the chosen light/dark pair (res/values-v31/launch_themes.xml). */
-    // Named directly (not looked up by name), so the build keeps all 25. Rows: light theme; columns: dark theme.
+    // Named directly (not looked up by name), so the build keeps all 9. Rows: light theme; columns: dark theme.
     static final int[][] LAUNCH = {
-        { R.style.Launch_Classic_Jade, R.style.Launch_Classic_Indigo, R.style.Launch_Classic_Teal, R.style.Launch_Classic_Ember, R.style.Launch_Classic_Violet },
-        { R.style.Launch_Sky_Jade, R.style.Launch_Sky_Indigo, R.style.Launch_Sky_Teal, R.style.Launch_Sky_Ember, R.style.Launch_Sky_Violet },
-        { R.style.Launch_Sandstone_Jade, R.style.Launch_Sandstone_Indigo, R.style.Launch_Sandstone_Teal, R.style.Launch_Sandstone_Ember, R.style.Launch_Sandstone_Violet },
-        { R.style.Launch_Sage_Jade, R.style.Launch_Sage_Indigo, R.style.Launch_Sage_Teal, R.style.Launch_Sage_Ember, R.style.Launch_Sage_Violet },
-        { R.style.Launch_Rose_Jade, R.style.Launch_Rose_Indigo, R.style.Launch_Rose_Teal, R.style.Launch_Rose_Ember, R.style.Launch_Rose_Violet } };
+        { R.style.Launch_Sandstone_Jade, R.style.Launch_Sandstone_Indigo, R.style.Launch_Sandstone_Teal },
+        { R.style.Launch_Sage_Jade, R.style.Launch_Sage_Indigo, R.style.Launch_Sage_Teal },
+        { R.style.Launch_Sky_Jade, R.style.Launch_Sky_Indigo, R.style.Launch_Sky_Teal } };
     static int splashTheme(Context c) { return LAUNCH[lightTheme(c)][darkTheme(c)]; }
 
     /** Android 13+: the next start's launch screen uses the chosen themes' colours. Kept by Android between starts. */

@@ -7,7 +7,7 @@ import { read, p, exists, pageHtml } from "./helpers.mjs";
 
 const app = read("assets/app.js"), css = read("assets/app.css"), boot = read("assets/theme-boot.js"), html = read("index.html");
 const J = "android-app/android/app/src/main/java/com/simplymadestudio/islameveryday/", R = "android-app/android/app/src/main/res/";
-const LIGHT = ["classic", "sky", "sandstone", "sage", "rose"], DARK = ["jade", "indigo", "teal", "ember", "violet"]; // 17 Nov 2026: five each
+const LIGHT = ["sandstone", "sage", "sky"], DARK = ["jade", "indigo", "teal"]; // 11 Dec 2026 (owner): three each
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
 test("launch colours: generated from app.css, one launch theme per light/dark pair, the same table in Java", () => {

@@ -60,7 +60,7 @@ test("tracker: a period day keeps the streak without adding to it; excused praye
   assert.match(app, /<i class="fg-c\$\{on \? " on" : isPd\(k\) \? " ex" : ""\}/);
   assert.match(css, /\.tick\.ex\[aria-pressed="false"\] i\{border:1\.8px solid var\(--pd\);background:radial-gradient/, "a ring with a dot, not filled");
   for (const sel of [':root{--pd:', ':root[data-palette="sky"]{--pd:', ':root[data-palette="sandstone"]{--pd:', ':root[data-theme="dark"]{--pd:', ':root[data-palette="indigo"][data-theme="dark"]{--pd:', ':root[data-palette="teal"][data-theme="dark"]{--pd:',
-    ':root[data-palette="sage"]{--pd:', ':root[data-palette="rose"]{--pd:', ':root[data-palette="ember"][data-theme="dark"]{--pd:', ':root[data-palette="violet"][data-theme="dark"]{--pd:'])
+    ':root[data-palette="sage"]{--pd:']) // 11 Dec 2026: Rose, Ember, Violet removed
     assert.ok(css.includes(sel), "a period-day colour for " + sel);
 });
 

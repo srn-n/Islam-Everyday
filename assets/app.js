@@ -169,7 +169,7 @@ const P = {
   hadith: '<path d="M5.08 1.75H18.92a2.56 2.56 0 0 1 2.56 2.56V19.94a2.31 2.31 0 0 1 -2.31 2.31H5.08a2.56 2.56 0 0 1 -2.56 -2.56V4.31a2.56 2.56 0 0 1 2.56 -2.56Z"/><path d="M2.52 17.64H19.18a2.31 2.31 0 0 1 2.31 2.31"/><path d="M8 4.98V11.13"/><path d="M10.97 11.13V9.28"/><path d="M13.95 11.13V8.98a1.95 1.95 0 0 1 3.9 0V11.13H7.7C6.77 11.13 6.16 11.85 6.16 12.77C6.16 13.69 6.77 14.41 7.7 14.41H17.74"/>', // Islamicons: hadith-book
   more: '<g class="ph" transform="scale(.09375)"><path d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z" opacity="0.2"/><path d="M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z"/></g>', // Phosphor duotone: squares-four
   duas: '<path d="M3.8 7.52V5.34A1.15 1.15 0 0 1 6.11 5.34V3.8A1.15 1.15 0 0 1 8.41 3.8V4.83A1.15 1.15 0 0 1 10.72 4.83V16.87A4.48 4.48 0 0 1 1.75 16.87V10.85A1.02 1.02 0 0 1 3.8 10.85V13.67C5.15 13.67 6.26 15.5 6.26 17"/><path d="M6.11 5.34V9.57"/><path d="M8.41 4.83V9.57"/><path d="M20.2 7.52V5.34A1.15 1.15 0 0 0 17.89 5.34V3.8A1.15 1.15 0 0 0 15.59 3.8V4.83A1.15 1.15 0 0 0 13.28 4.83V16.87A4.48 4.48 0 0 0 22.25 16.87V10.85A1.02 1.02 0 0 0 20.2 10.85V13.67C18.85 13.67 17.74 15.5 17.74 17"/><path d="M17.89 5.34V9.57"/><path d="M15.59 4.83V9.57"/>', // Islamicons: dua
-  names: '<path d="M12 1.85L14.97 4.83H19.18v4.2l2.97 2.97l-2.97 2.97V19.18h-4.2L12 22.15L9.03 19.18H4.83v-4.2L1.85 12L4.83 9.03V4.83h4.2Z"/><circle cx="12" cy="12" r="3.08"/>', // Islamicons: rub-el-hizb-star
+  names: '<rect x="4.4" y="4.4" width="15.2" height="15.2" rx=".8"/><path d="M12 1.25 22.75 12 12 22.75 1.25 12Z"/>', // drawn here: two overlapping squares, the eight-pointed Rub el Hizb star
   guide: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8.5 18v-7c0 -1.6 1.6 -2.8 3.5 -5c1.9 2.2 3.5 3.4 3.5 5v7Z"/><path d="M6 1.75V3"/><path d="M9 1.75V3"/><path d="M12 1.75V3"/><path d="M15 1.75V3"/><path d="M18 1.75V3"/><path d="M6 21v1.25"/><path d="M9 21v1.25"/><path d="M12 21v1.25"/><path d="M15 21v1.25"/><path d="M18 21v1.25"/>', // Islamicons: prayer-mat
   women: '<path d="M3.19 17.12C5.03 16.3 5.95 14.97 5.95 12.51V8.11a6.05 6.05 0 0 1 12.1 0v4.41c0 2.46 0.92 3.79 2.77 4.61"/><path d="M3.19 17.12C5.95 18.97 8.82 19.89 12 19.89s6.05 -0.92 8.81 -2.77"/><path d="M3.19 17.12c-0.92 0.41 -1.33 1.23 -1.33 2.46V22.25h20.3v-2.67c0 -1.23 -0.41 -2.05 -1.33 -2.46"/><path d="M7.39 9.54Q12 7.08 16.61 9.54C16.61 13.85 14.66 16.71 12 16.71s-4.61 -2.87 -4.61 -7.17Z"/><path d="M7.39 9.54Q12 3.6 16.61 9.54"/>', // Islamicons: user-hijab
   farewell: '<path d="M1.75 21.23h20.5"/><path d="M2.77 21.23l3.28 -4.92l2.15 -0.92L10.56 13.03h2.87l2.25 2.25l2.36 1.02l3.18 4.92"/><path d="M10.97 13.03V5.34a1.02 1.02 0 0 1 2.05 0V13.03"/><path d="m6.67 21.23l1.74 -2.46"/><path d="m16.61 21.23l-1.23 -2.05"/>', // Islamicons: arafat
@@ -632,6 +632,24 @@ function header() {
    settles with a spring; the new icon pops. Rebuilt only when the language changes. */
 const moving = () => !reduce && st.motion !== "off";
 let navLang = "";
+/* The tab drop's path (12 Dec 2026): a damped spring (stiffness 300, damping 21: about 6% overshoot and one small
+   rebound) sampled at 60 fps from one tab's position to another's (in % of a tab's width). The drop's shape follows
+   its speed: up to 42% wider and 22% flatter at full speed. When it first reaches the tab it jiggles like water — a
+   wobble of width against height (12%, five times a second) that dies away in about half a second. */
+function dropPath(from, to) {
+  const k = 300, c = 21, dt = 1 / 60, out = []; let x = from, v = 0, ta = -1;
+  const vmax = Math.abs(to - from) * Math.sqrt(k) * .6 || 1, side = Math.sign(to - from);
+  for (let n = 0; n < 110; n++) {
+    const s = Math.min(.42, Math.abs(v) / vmax * .42), dir = Math.sign(v) * side, tt = n * dt;
+    if (ta < 0 && (x - to) * side >= 0) ta = tt;
+    const w = ta < 0 ? 0 : .12 * Math.exp(-(tt - ta) * 7) * Math.sin((tt - ta) * Math.PI * 2 * 5);
+    out.push({ x, sx: 1 + (dir >= 0 ? s : -s * .5) + w, sy: 1 - (dir >= 0 ? s * .52 : -s * .35) - w * .8 });
+    if (ta >= 0 && tt - ta > .55 && Math.abs(x - to) < .25 && Math.abs(v) < 4) break;
+    v += (-k * (x - to) - c * v) * dt; x += v * dt;
+  }
+  out.push({ x: to, sx: 1, sy: 1 });
+  return Object.assign(out, { ms: Math.round((out.length - 1) * dt * 1000) });
+}
 function nav() {
   const box = $("tabs"), i = TABS.indexOf(R.tab);
   if (navLang !== st.lang || !box.querySelector(".ind")) { navLang = st.lang;
@@ -640,9 +658,13 @@ function nav() {
   ind.style.transform = `translateX(${Math.max(0, i) * 100}%)`; ind.dataset.i = i;
   box.querySelectorAll("button").forEach(b => { if (b.dataset.tab === R.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (was >= 0 && i >= 0 && was !== i && moving() && ind.firstChild.animate) {
-    const far = Math.min(3, Math.abs(i - was)), pill = ind.firstChild, ico = box.querySelector(`button[data-tab="${R.tab}"] svg`);
-    pill.getAnimations().forEach(x => x.cancel());
-    pill.animate([{ transform: "none" }, { transform: `scaleX(${(1 + 0.2 * far).toFixed(2)}) scaleY(.86)`, offset: 0.32 }, { transform: "scaleX(.94) scaleY(1.06)", offset: 0.66 }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(.25,.8,.3,1)" });
+    /* 12 Dec 2026 (owner: "bouncy like a water drop, jiggling"): the marker travels on a spring and the drop inside
+       deforms with its speed — stretched along the way it moves, squashed as it brakes — then wobbles to rest as the
+       spring overshoots and settles. Worked out once per tap (dropPath), played as two linear keyframe animations. */
+    const pill = ind.firstChild, ico = box.querySelector(`button[data-tab="${R.tab}"] svg`), f = dropPath(was * 100, i * 100);
+    ind.getAnimations().forEach(x => x.cancel()); pill.getAnimations().forEach(x => x.cancel());
+    ind.animate(f.map(z => ({ transform: `translateX(${z.x.toFixed(2)}%)` })), { duration: f.ms, easing: "linear" });
+    pill.animate(f.map(z => ({ transform: `scale(${z.sx.toFixed(3)},${z.sy.toFixed(3)})` })), { duration: f.ms, easing: "linear" });
     if (ico) { ico.getAnimations().forEach(x => x.cancel()); ico.animate([{ transform: "scale(.78)" }, { transform: "translateY(-3px) scale(1.18)", offset: 0.45 }, { transform: "translateY(-1px) scale(1.08)" }], { duration: 520, easing: "cubic-bezier(.3,1.4,.5,1)" }); }
   }
 }
@@ -1856,9 +1878,9 @@ function shItem(kind, key) {
   if (kind === "name") { const x = NAMES[+key]; if (!x) return null;
     return { kind, title: `${num(x.n)}. ${bn() ? x.bt : x.tl}`, ar: x.ar, mean: bn() ? x.bn : x.en, body: [L(x.expl)], ref: t("basedon") + ": " + x.expl.src.map(id => cite(id).label).join("; "), hash: "name/" + x.n, img: true }; }
   if (kind === "hadith") { const h = HD.HADITH.find(z => z.id === key); if (!h) return null; const refs = h.refs.filter(x => x.wording !== "similar");
-    return { kind, title: hRef(refs[0] || h.refs[0]), ar: h.ar, body: [h[st.lang]], ref: (refs.length ? refs : h.refs).map(hRef).join(" · ") + " · " + h.grade.he[st.lang], hash: "hadith/" + h.id, pdf: true }; }
+    return { kind, title: hRef(refs[0] || h.refs[0]), ar: h.ar, body: [h[st.lang]], ref: (refs.length ? refs : h.refs).map(hRef).join(" · ") + " · " + h.grade.he[st.lang], hash: "hadith/" + h.id, pdf: true, img: true }; }
   if (kind === "nawawi") { const r0 = NW && NW.HADITH.find(z => z.n === +key); if (!r0) return null; const r = nwRec(r0);
-    return { kind, title: t("nw_title") + " · " + t("nw_no").replace("{n}", num(r.n)).replace("{t}", num(NW_N)), ar: unPUA(r.ar), body: [r[st.lang]], ref: [hRef({ c: "nawawi40", n: String(r.n) })].concat(r.refs.map(hRef)).join(" · ") + " · " + r.grade[st.lang], hash: "nawawi/" + r.n, pdf: true }; }
+    return { kind, title: t("nw_title") + " · " + t("nw_no").replace("{n}", num(r.n)).replace("{t}", num(NW_N)), ar: unPUA(r.ar), body: [r[st.lang]], ref: [hRef({ c: "nawawi40", n: String(r.n) })].concat(r.refs.map(hRef)).join(" · ") + " · " + r.grade[st.lang], hash: "nawawi/" + r.n, pdf: true, img: true }; }
   if (kind === "vhadith") { const e = VOTD.SCHEDULE.find(z => z.id === key), x = e && window.IE_VOTD_HADITH && IE_VOTD_HADITH.get(e.he); if (!x) return null; const L = o => o[st.lang] || o.en;
     return { kind, title: t("hdotd") + " · " + L(x.att), ar: unPUA(x.ar), body: [unPUA(L(x))], ref: L(x.att) + " · " + L(x.grade) + " · HadeethEnc.com", hash: "today", img: true }; }
   if (kind === "verse") { const m = String(key).match(/^(\d+):(\d+)-(\d+)$/); if (!m) return null; const i = +m[1], a = +m[2], b2 = +m[3];
@@ -1893,11 +1915,22 @@ function shText(o) {
 const shActs = (kind, key, label) => `<div class="sh-acts"><button type="button" class="btn ghost sm" data-act="shcopyitem" data-k="${kind}" data-key="${esc(key)}" aria-label="${esc(t("sh_copyof").replace("{t}", label))}">${ic("copy")}<span>${t("copy")}</span></button><button type="button" class="btn ghost sm" data-act="share" data-k="${kind}" data-key="${esc(key)}" aria-haspopup="dialog" aria-label="${esc(t("sh_shareof").replace("{t}", label))}">${ic("share")}<span>${t("share")}</span></button></div>`;
 const canFiles = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([""], "a.jpg", { type: "image/jpeg" })] })); } catch (e) { return false; } };
 let shCur = null;
+/* Hadith as a picture (12 Dec 2026, owner): a hadith shares as an image like a verse or a dua. When the Arabic and
+   the translation together would make a picture taller than a phone screen (about 2.2 times its width), the picture
+   carries the translation in the app's language only, and the sheet says so ("Share as image (English only)").
+   The estimate follows share-img.js: Arabic at 60px wraps about 34 letters a line on 129px lines; English text at
+   34px about 50 characters (Bangla 40) on 52px lines; the header, title, reference and footer take about 520px. */
+function shImgOnly(o) {
+  if (!o || !o.ar || !/^(hadith|nawawi|vhadith)$/.test(o.kind)) return false;
+  const body = o.body.join(" "), per = bn() ? 40 : 50;
+  const h = 520 + Math.ceil(o.ar.length / 34) * 129 + Math.ceil(body.length / per) * 52 + Math.ceil(String(o.ref || "").length / 60) * 42;
+  return h > 1080 * 2.2;
+}
 function shareSheet(kind, key, opener) {
   const o = shItem(kind, key); if (!o) return; shCur = { kind, key };
   const opt = (act, icn, label) => `<button type="button" class="opt" data-act="${act}">${ic(icn)}<span>${esc(label)}</span></button>`;
   openSheet(`<div class="sh-sheet"><p class="eyebrow">${t("sh_" + (kind === "nawawi" ? "hadith" : kind))}</p><h3 class="sh-h">${t("sh_title")}</h3><p class="sh-t">${esc(o.title)}</p>
-    <div class="sh-opts">${o.img ? (NATIVE ? "" : opt("shjpg", "image", t("sh_jpg"))) + (NATIVE || canFiles() ? opt("shjpgshare", "share", t("sh_jpgshare")) : "") : ""}${o.pdf && !NATIVE ? opt("shpdf", "doc", t("sh_pdf")) : ""}${SITE ? opt("shlink", "link", t("sh_link")) + (NATIVE || navigator.share ? opt("shnative", "share", t("sh_native")) : "") : ""}${opt("shcopy", "copy", t("sh_text"))}<a class="opt" href="${esc(fbMail("mistake", fbItem(kind, o)))}" data-fb="item">${ic("flag")}<span>${esc(t("fb_mistake"))}</span></a></div>
+    <div class="sh-opts">${o.img ? (NATIVE ? "" : opt("shjpg", "image", t("sh_jpg") + (shImgOnly(o) ? " " + t("sh_tronly") : ""))) + (NATIVE || canFiles() ? opt("shjpgshare", "share", t("sh_jpgshare") + (shImgOnly(o) ? " " + t("sh_tronly") : "")) : "") : ""}${o.pdf && !NATIVE ? opt("shpdf", "doc", t("sh_pdf")) : ""}${SITE ? opt("shlink", "link", t("sh_link")) + (NATIVE || navigator.share ? opt("shnative", "share", t("sh_native")) : "") : ""}${opt("shcopy", "copy", t("sh_text"))}<a class="opt" href="${esc(fbMail("mistake", fbItem(kind, o)))}" data-fb="item">${ic("flag")}<span>${esc(t("fb_mistake"))}</span></a></div>
     ${o.pdf && !NATIVE ? `<p class="note">${t("sh_pdf_n")}</p>` : ""}<p class="note">${t(NATIVE ? "sh_note_nat" : SITE ? "sh_note" : "sh_note_app")}</p>
     ${kind === "name" ? `<div class="row"><button type="button" class="btn ghost" data-act="name" data-i="${+key}">${ic("back")} ${t("sh_backname")}</button></div>` : ""}</div>`, opener);
   delete $("sheet").dataset.name; // a Name sheet still loading its verses must not redraw over this one
@@ -1909,7 +1942,8 @@ const shareImg = () => need("share").then(() => SI || (SI = window.IE_SHARE_IMG(
 async function shJpg(share) {
   const o = shCur && shItem(shCur.kind, shCur.key); if (!o) return;
   toast(t("sh_making"));
-  let blob = null; try { blob = await (await shareImg()).shImage(o); } catch (e) {}
+  const pic = shImgOnly(o) ? Object.assign({}, o, { ar: "" }) : o; // a long hadith: the translation only (shImgOnly)
+  let blob = null; try { blob = await (await shareImg()).shImage(pic); } catch (e) {}
   if (!blob) { toast(t("sh_fail")); return; }
   const name = "islam-everyday-" + o.hash.replace("/", "-") + ".jpg";
   if (share && NATIVE) { try { await natShareFile(blob, name, o.title); } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast(t("sh_fail")); } return; }
@@ -2336,7 +2370,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.0.9", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.0.10", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";

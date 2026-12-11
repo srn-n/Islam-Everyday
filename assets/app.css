@@ -1746,29 +1746,31 @@ html.sp-quick .sp-in{animation:sp-quick-in .4s cubic-bezier(.22,1,.36,1) backwar
 .fw-sec{margin:22px 4px 10px;font-size:1.05rem}
 .fw-rev{margin:6px 4px 24px}
 
-/* ---------- Section icons (11 Dec 2026, owner: "too dull, too simple") ----------
+/* ---------- Section icons (11 Dec 2026, owner: "too dull, too simple"; 12 Dec: "the coloured tiles feel retro, and
+   they should follow the theme") ----------
    Glyphs: Islamicons (Islamic subjects) and Phosphor duotone (app functions), both MIT; see tools/icons/build.py and
    assets/icons-licenses/. Phosphor glyphs are filled shapes inside <g class="ph">; they take the icon's colour.
-   In menus each section sits on its own lit tile in a natural colour (olive, date, clay, stone, sand, slate), like a
-   glazed tile: a soft top-left light, a darker foot, and a thin inner rim. The colours are fixed so a section is
-   recognised by its tile in every theme. */
+   Tiles are flat and modern and take their colour from the theme: the sections of the faith (duas, names, prayer
+   guide, women, qibla, the sermon, the calendar) sit on the theme's accent, with a gentle top-to-bottom shade and
+   the glyph in the accent's own text colour (white on light themes, the dark ground on dark ones); the app's own
+   pages (developer message, settings, about, feedback, privacy, terms) sit on a quiet neutral tile in the theme's
+   ink, so the list reads in two calm groups. No gloss, no drop shadow, no fixed colours. */
 svg .ph{fill:currentColor;stroke:none}
-.menu .ic{--tc:#3F6B57;position:relative;width:40px;height:40px;border-radius:12px;color:#fff;
-  background:radial-gradient(120% 90% at 28% 12%,color-mix(in srgb,var(--tc) 62%,#fff) 0%,transparent 58%),linear-gradient(160deg,var(--tc) 30%,color-mix(in srgb,var(--tc) 78%,#000) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 1px rgba(0,0,0,.22),0 2px 6px color-mix(in srgb,var(--tc) 34%,transparent)}
-.menu .ic svg{width:23px;height:23px;color:#fff;stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 1px 0 rgba(0,0,0,.18))}
-.menu .ic svg .ph path[opacity]{opacity:.32}
-.menu .ic-duas{--tc:#3F6B57}.menu .ic-names{--tc:#9A7A3E}.menu .ic-guide{--tc:#6E4A2E}.menu .ic-women{--tc:#8A5048}.menu .ic-qibla{--tc:#2F5E5B}
-.menu .ic-farewell{--tc:#A0683A}.menu .ic-calendar{--tc:#4E6079}.menu .ic-dev{--tc:#5E6B3A}.menu .ic-settings{--tc:#5D6267}.menu .ic-about{--tc:#7A5232}
-.menu .ic-feedback{--tc:#3F6765}.menu .ic-privacy{--tc:#2F6B4F}.menu .ic-terms{--tc:#6E6656}
+.menu .ic{--tc:var(--accent);--to:var(--on-accent);position:relative;width:40px;height:40px;border-radius:12px;color:var(--to);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 86%,#fff) 0%,var(--tc) 100%);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--tc) 70%,#000)}
+.menu .ic svg{width:23px;height:23px;color:var(--to);stroke:var(--to);stroke-width:1.6}
+.menu .ic svg .ph path[opacity]{opacity:.3}
+.menu :is(.ic-dev,.ic-settings,.ic-about,.ic-feedback,.ic-privacy,.ic-terms){--tc:color-mix(in srgb,var(--ink) 72%,var(--surface));--to:var(--surface)}
+:root[data-theme="dark"] .menu .ic{--tc:color-mix(in srgb,var(--accent) 82%,var(--ground));background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 92%,#fff) 0%,var(--tc) 100%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
+:root[data-theme="dark"] .menu :is(.ic-dev,.ic-settings,.ic-about,.ic-feedback,.ic-privacy,.ic-terms){--tc:color-mix(in srgb,var(--ink) 30%,var(--surface-2));--to:var(--ink)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]) .menu .ic{--tc:color-mix(in srgb,var(--accent) 82%,var(--ground));background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 92%,#fff) 0%,var(--tc) 100%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
+  :root:not([data-theme]) .menu :is(.ic-dev,.ic-settings,.ic-about,.ic-feedback,.ic-privacy,.ic-terms){--tc:color-mix(in srgb,var(--ink) 30%,var(--surface-2));--to:var(--ink)}}
+@media (prefers-contrast:more){.menu .ic{background:var(--tc);box-shadow:none}}
 /* Feedback rows (owner, 11 Dec 2026: the coloured tiles there looked off): no coloured tile, just the theme's quiet
    icon, so the page reads as one list of choices. */
-.menu.fb-menu .ic{background:var(--accent-2);box-shadow:none;color:var(--accent)}
-.menu.fb-menu .ic svg{stroke:var(--accent);color:var(--accent);stroke-width:1.8;filter:none}
-:root[data-theme="dark"] .menu .ic{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 1px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.35)}
-@media (prefers-color-scheme:dark){:root:not([data-theme]) .menu .ic{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 1px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.35)}}
-@media (prefers-contrast:more){.menu .ic{background:var(--tc);box-shadow:none}}
-
+:is(:root,:root[data-theme="dark"]) .menu.fb-menu .ic{background:var(--accent-2);box-shadow:none;color:var(--accent)}
+:is(:root,:root[data-theme="dark"]) .menu.fb-menu .ic svg{stroke:var(--accent);color:var(--accent);stroke-width:1.8;filter:none}
 /* ---------- Liquid glass bars (11 Dec 2026, owner: "like looking through water, with reflection") ----------
    The header capsule and a now-floating tab bar are drawn as a lens of glass:
    - fill: a thin tint of the theme over a light blur, so what is behind stays readable but soft;
@@ -1803,6 +1805,9 @@ svg .ph{fill:currentColor;stroke:none}
   @media (max-width:1023px){
     :root:not([data-glass="solid"]) nav.tabs{left:12px;right:12px;bottom:calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 10px);border-radius:30px;padding-bottom:0}
     :root:not([data-glass="solid"]) nav.tabs .in{padding:4px 6px}
+    /* 12 Dec 2026 (owner: the drop sat a little left on the first tab and right on the last): the marker spans the
+       same strip as the buttons, inside the 6px side padding, so it is centred under every tab. */
+    :root:not([data-glass="solid"]) nav.tabs .ind{left:6px;width:calc((100% - 12px) / 4)}
     :root:not([data-glass="solid"]) nav.tabs button{min-height:58px}
     :root:not([data-glass="solid"]) .toast{bottom:calc(92px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
   }
@@ -1827,3 +1832,24 @@ svg .ph{fill:currentColor;stroke:none}
 /* Theme cards (11 Dec 2026): the miniature stays inside its card at every width (it used to spill past the edges). */
 .th-grid{align-items:start}.th-card{grid-template-columns:minmax(0,1fr);overflow:hidden}
 .th-prev{width:100%;min-width:0;box-sizing:border-box}
+
+/* ---------- Edge to edge at the top (12 Dec 2026, owner) ----------
+   The page scrolls on up behind the phone's status bar (time, battery, notch) instead of stopping under a solid
+   strip, and the header capsule floats 10px below the status bar so it reads as floating. A soft fade covers the
+   status-bar area and a little below it: the page's own ground colour, strongest at the very top (so the status
+   icons stay readable) and clearing to nothing, with a light blur that is faded the same way — like the top of the
+   Amazon app. The old opaque strip above the header (.top::before) is gone. Solid glass, reduced transparency and
+   more contrast keep a plain fade without blur. */
+.top::before{content:none}
+.top{top:calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 10px);margin-top:10px}
+@media (min-width:1024px){.top{margin-top:12px}}
+.edge-fade{position:fixed;left:0;right:0;top:0;z-index:19;pointer-events:none;height:calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 28px);
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--ground) 92%,transparent) 0,color-mix(in srgb,var(--ground) 72%,transparent) var(--safe-area-inset-top,env(safe-area-inset-top,0px)),color-mix(in srgb,var(--ground) 0%,transparent) 100%);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) * .6),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) * .6),transparent 100%)}
+:root[data-glass="solid"] .edge-fade{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.edge-fade{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media print{.edge-fade{display:none}}
+/* Things that stick under the header move down with it (4px more than before), and jump targets clear it. */
+.reader-head{top:calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 64px)}
+.ayah{scroll-margin-top:134px}.hadith.nw{scroll-margin-top:88px}

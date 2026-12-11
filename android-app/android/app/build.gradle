@@ -13,8 +13,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Raise versionCode by 1 for every upload to Play; versionName is what people see.
-        versionCode 6 // on Play: 1 = build #25, 2 = build #27, 3 = build #28 (1.0.0), 4 = build #30 (1.0.1), 5 = build #31 (1.0.2, closed testing)
-        versionName "1.0.3" // 11 Dec 2026: goes up with every Play upload too (1.0.0 = builds #25 and #27, 1.0.1 = build #30, 1.0.2 = build #31)
+        versionCode 7 // on Play: 1 = build #25, 2 = build #27, 3 = build #28 (1.0.0), 4 = build #30 (1.0.1), 5 = build #31 (1.0.2, closed testing), 6 = build #32 (1.0.3)
+        versionName "1.0.7" // 11 Dec 2026 (owner): from code 7 on, versionName is 1.0.<versionCode> (1.0.0 = builds #25 and #27, 1.0.1 = build #30, 1.0.2 = build #31, 1.0.3 = build #32)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

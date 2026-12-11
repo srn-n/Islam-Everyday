@@ -107,3 +107,14 @@ test("no random choice anywhere in the Daily Ayah path; language does not change
   assert.doesNotMatch(body, /slice\(|substr|…|text-overflow/, "whole passage shown");
   assert.match(body, /e\.ctx\[st\.lang\]/, "context note in the current language");
 });
+
+test("hadith days: none repeats a hadith from the Hadith page; removed items stay out (11 Dec 2026 review with ChatGPT)", () => {
+  const page = read("assets/hadith.js");
+  const pageIds = new Set((page.match(/hadeethenc[^"]*?(\d{3,6})/g) || []).map(x => x.match(/(\d{3,6})$/)[1]));
+  assert.ok(pageIds.size >= 30, "Hadith page ids found");
+  const ids = HQ.map(e => e.he);
+  assert.equal(ids.filter(i => pageIds.has(i)).join(" "), "");
+  // 3053 (women, easy to misread), 3344 (a Companion's words), 5522 (not a connected Bukhari/Muslim report), 8875, 4953,
+  // 3645, 3580, 4244, 65046, 3570: dropped after review.
+  for (const i of ["3053", "3344", "5522", "8875", "4953", "3645", "3580", "4244", "65046", "3570"]) assert.ok(!ids.includes(i), i);
+});

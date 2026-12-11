@@ -16,10 +16,6 @@
   "theme": "hope"
  },
  {
-  "id": "5522",
-  "theme": "hope"
- },
- {
   "id": "4809",
   "theme": "hope"
  },
@@ -52,10 +48,6 @@
   "theme": "hope"
  },
  {
-  "id": "3570",
-  "theme": "hope"
- },
- {
   "id": "3574",
   "theme": "hope"
  },
@@ -85,15 +77,15 @@
  },
  {
   "id": "5469",
-  "theme": "patience"
+  "theme": "prayer"
  },
  {
   "id": "5541",
-  "theme": "patience"
+  "theme": "prayer"
  },
  {
   "id": "5647",
-  "theme": "patience"
+  "theme": "character"
  },
  {
   "id": "6040",
@@ -104,15 +96,7 @@
   "theme": "patience"
  },
  {
-  "id": "8875",
-  "theme": "patience"
- },
- {
   "id": "4928",
-  "theme": "patience"
- },
- {
-  "id": "4244",
   "theme": "patience"
  },
  {
@@ -120,20 +104,8 @@
   "theme": "patience"
  },
  {
-  "id": "3580",
-  "theme": "patience"
- },
- {
-  "id": "4953",
-  "theme": "patience"
- },
- {
-  "id": "3645",
-  "theme": "patience"
- },
- {
   "id": "65821",
-  "theme": "patience"
+  "theme": "purpose"
  },
  {
   "id": "3231",
@@ -304,10 +276,6 @@
   "theme": "knowledge"
  },
  {
-  "id": "3344",
-  "theme": "knowledge"
- },
- {
   "id": "3463",
   "theme": "knowledge"
  },
@@ -336,10 +304,6 @@
   "theme": "knowledge"
  },
  {
-  "id": "65046",
-  "theme": "knowledge"
- },
- {
   "id": "65303",
   "theme": "knowledge"
  },
@@ -356,16 +320,12 @@
   "theme": "purpose"
  },
  {
-  "id": "3053",
-  "theme": "purpose"
- },
- {
   "id": "8900",
   "theme": "purpose"
  },
  {
   "id": "65053",
-  "theme": "purpose"
+  "theme": "prayer"
  },
  {
   "id": "3719",
@@ -418,5 +378,45 @@
  {
   "id": "3745",
   "theme": "purpose"
+ },
+ {
+  "id": "5737",
+  "theme": "patience"
+ },
+ {
+  "id": "4204",
+  "theme": "patience"
+ },
+ {
+  "id": "65772",
+  "theme": "patience"
+ },
+ {
+  "id": "4557",
+  "theme": "patience"
+ },
+ {
+  "id": "8314",
+  "theme": "hope"
+ },
+ {
+  "id": "3561",
+  "theme": "hope"
+ },
+ {
+  "id": "4568",
+  "theme": "character"
+ },
+ {
+  "id": "3911",
+  "theme": "character"
+ },
+ {
+  "id": "3087",
+  "theme": "purpose"
+ },
+ {
+  "id": "5907",
+  "theme": "knowledge"
  }
 ]

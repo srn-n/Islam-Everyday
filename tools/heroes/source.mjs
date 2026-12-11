@@ -21,9 +21,9 @@ export const PRAYER = {
   ],
   dhuhr: [
     q(4, 103),
-    h("Jami` at-Tirmidhi 478", "জামে তিরমিজি ৪৭৮", "https://sunnah.com/tirmidhi:478", "Of the time just after the sun passes its height, before Dhuhr: “It is an hour in which the gates of heaven are opened, and I love that a good deed of mine should rise in it.”", "সূর্য ঢলে পড়ার পর, যোহরের আগের সময়টা নিয়ে: “এটা এমন এক সময়, যখন আসমানের দরজাগুলো খুলে দেওয়া হয়; আর আমি চাই এ সময়ে আমার একটা নেক আমল ওপরে উঠুক।”", "Sahih"),
+    h("Jami` at-Tirmidhi 478", "জামে তিরমিজি ৪৭৮", "https://sunnah.com/tirmidhi:478", "Of the time just after the sun passes its height, before Dhuhr: “It is an hour in which the gates of heaven are opened, and I love that a good deed of mine should rise in it.”", "সূর্য ঢলে পড়ার পর, যোহরের আগের সময়টা নিয়ে: “এটা এমন এক সময়, যখন আসমানের দরজাগুলো খুলে দেওয়া হয়; আর আমি চাই এ সময়ে আমার একটা নেক আমল ওপরে উঠুক।”", "Sahih (Darussalam)"),
     q(30, 17, 18),
-    h("Jami` at-Tirmidhi 428", "জামে তিরমিজি ৪২৮", "https://sunnah.com/tirmidhi:428", "Whoever keeps up four rak'ahs before Dhuhr and four after it, Allah forbids him to the Fire.", "যে যোহরের আগে চার রাকাত আর পরে চার রাকাত নিয়মিত পড়ে, আল্লাহ তাকে জাহান্নামের জন্য হারাম করে দেন।", "Sahih"),
+    h("Jami` at-Tirmidhi 428", "জামে তিরমিজি ৪২৮", "https://sunnah.com/tirmidhi:428", "Whoever keeps up four rak'ahs before Dhuhr and four after it, Allah forbids him to the Fire.", "যে যোহরের আগে চার রাকাত আর পরে চার রাকাত নিয়মিত পড়ে, আল্লাহ তাকে জাহান্নামের জন্য হারাম করে দেন।", "Sahih (Darussalam)"),
     h(`${SB} 527`, `${SBb} ৫২৭`, "https://sunnah.com/bukhari:527", "The Prophet ﷺ was asked which deed Allah loves most. He said: “Prayer at its proper time.”", "নবী ﷺ-কে জিজ্ঞেস করা হলো, কোন আমল আল্লাহর সবচেয়ে প্রিয়? তিনি বললেন: “সময়মতো নামাজ পড়া।”"),
     h(`${SB} 528`, `${SBb} ৫২৮`, "https://sunnah.com/bukhari:528", "If a river ran past your door and you bathed in it five times a day, would any dirt be left on you? That is how the five prayers are: Allah wipes away wrongdoing with them.", "তোমার দরজার সামনে দিয়ে যদি একটা নদী বয়ে যায় আর তুমি দিনে পাঁচবার তাতে গোসল করো, তোমার গায়ে কি কোনো ময়লা থাকবে? পাঁচ ওয়াক্ত নামাজও তেমন: এ দিয়ে আল্লাহ গুনাহ মুছে দেন।"),
     h(`${SB} 536`, `${SBb} ৫৩৬`, "https://sunnah.com/bukhari:536", "When the heat is intense, wait to pray Dhuhr until it is a little cooler, for the fierceness of the heat is from the breath of Hell.", "খুব গরম পড়লে একটু ঠান্ডা হওয়া পর্যন্ত যোহর দেরি করে পড়ো, কারণ প্রচণ্ড গরম জাহান্নামের নিঃশ্বাস থেকে।"),
@@ -42,12 +42,12 @@ export const PRAYER = {
   ],
   maghrib: [
     q(11, 114),
-    h("Sunan Abi Dawud 418", "সুনান আবু দাউদ ৪১৮", "https://sunnah.com/abudawud:418", "My community will stay upon good as long as they do not delay Maghrib until the stars come out thickly.", "আমার উম্মত ততদিন কল্যাণের ওপর থাকবে, যতদিন তারা মাগরিবকে আকাশ তারায় ভরে যাওয়া পর্যন্ত দেরি না করবে।", "Hasan Sahih"),
+    h("Sunan Abi Dawud 418", "সুনান আবু দাউদ ৪১৮", "https://sunnah.com/abudawud:418", "My community will stay upon good as long as they do not delay Maghrib until the stars come out thickly.", "আমার উম্মত ততদিন কল্যাণের ওপর থাকবে, যতদিন তারা মাগরিবকে আকাশ তারায় ভরে যাওয়া পর্যন্ত দেরি না করবে।", "Hasan Sahih (Al-Albani)"),
     q(33, 41, 42),
     q(76, 25),
     q(30, 17, 18),
     h(`${SB} 1183`, `${SBb} ১১৮৩`, "https://sunnah.com/bukhari:1183", "Pray before Maghrib. He said it three times, and the third time added: “for whoever wishes”, so that people would not take it as a fixed duty.", "মাগরিবের আগে নামাজ পড়ো। তিনি এ কথা তিনবার বললেন, আর তৃতীয়বার যোগ করলেন: “যে চায়”, যাতে মানুষ একে বাধ্যতামূলক নিয়ম মনে না করে।"),
-    h("Sunan Abi Dawud 521", "সুনান আবু দাউদ ৫২১", "https://sunnah.com/abudawud:521", "A dua made between the adhan and the iqamah is not turned away.", "আজান আর ইকামতের মাঝে করা দোয়া ফিরিয়ে দেওয়া হয় না।", "Sahih"),
+    h("Sunan Abi Dawud 521", "সুনান আবু দাউদ ৫২১", "https://sunnah.com/abudawud:521", "A dua made between the adhan and the iqamah is not turned away.", "আজান আর ইকামতের মাঝে করা দোয়া ফিরিয়ে দেওয়া হয় না।", "Sahih (Al-Albani)"),
     q(40, 55),
     h(`${SB} 561`, `${SBb} ৫৬১`, "https://sunnah.com/bukhari:561", "Salamah said: We used to pray Maghrib with the Prophet ﷺ as soon as the sun had disappeared below the horizon.", "সালামা বলেন: সূর্য দিগন্তের নিচে হারিয়ে যেতেই আমরা নবী ﷺ-এর সাথে মাগরিব পড়তাম।")
   ],
@@ -71,7 +71,7 @@ export const PRAYER = {
     h(`${SM} 857`, `${SMb} ৮৫৭`, "https://sunnah.com/muslim:857b", "Whoever makes wudu well, then comes to the Friday prayer and listens in silence, is forgiven what lies between that Friday and the next, and three days more.", "যে সুন্দর করে অজু করে, তারপর জুমআয় এসে চুপ করে মন দিয়ে শোনে, তার এই জুমআ থেকে পরের জুমআ পর্যন্ত, আর বাড়তি তিন দিনের গুনাহ মাফ করে দেওয়া হয়।"),
     h(`${SB} 883`, `${SBb} ৮৮৩`, "https://sunnah.com/bukhari:883", "Whoever bathes on Friday, cleans himself as well as he can, puts on oil or perfume, comes to the mosque without pushing between two people, prays what is written for him and listens quietly while the imam speaks, is forgiven what lies between that Friday and the one before.", "যে জুমআর দিন গোসল করে, যতটা পারে পরিচ্ছন্ন হয়, তেল বা সুগন্ধি লাগায়, তারপর দুজনের মাঝে ঠেলাঠেলি না করে মসজিদে আসে, তার জন্য যা নির্ধারিত তা পড়ে, আর ইমাম কথা বললে চুপ করে শোনে, তার এই জুমআ আর আগের জুমআর মাঝের গুনাহ মাফ করে দেওয়া হয়।"),
     h(`${SB} 881`, `${SBb} ৮৮১`, "https://sunnah.com/bukhari:881", "Whoever bathes on Friday and goes in the first hour is like one who offers a camel; in the second hour, a cow; in the third, a horned ram; in the fourth, a hen; in the fifth, an egg. When the imam comes out, the angels come in to listen to the reminder.", "যে জুমআর দিন গোসল করে প্রথম প্রহরে যায়, সে যেন একটা উট কুরবানি করল; দ্বিতীয় প্রহরে গেলে গরু; তৃতীয় প্রহরে শিংওয়ালা দুম্বা; চতুর্থ প্রহরে মুরগি; পঞ্চম প্রহরে একটা ডিম। ইমাম বের হলে ফেরেশতারা খুতবা শুনতে ভেতরে চলে আসেন।"),
-    h("Sunan Abi Dawud 1047", "সুনান আবু দাউদ ১০৪৭", "https://sunnah.com/abudawud:1047", "Friday is among the best of your days, so send many blessings on me on that day, for your blessings are shown to me.", "জুমআর দিন তোমাদের সেরা দিনগুলোর একটা, তাই এ দিনে আমার ওপর বেশি বেশি দরুদ পড়ো, কারণ তোমাদের দরুদ আমার কাছে পেশ করা হয়।", "Sahih")
+    h("Sunan Abi Dawud 1047", "সুনান আবু দাউদ ১০৪৭", "https://sunnah.com/abudawud:1047", "Friday is among the best of your days, so send many blessings on me on that day, for your blessings are shown to me.", "জুমআর দিন তোমাদের সেরা দিনগুলোর একটা, তাই এ দিনে আমার ওপর বেশি বেশি দরুদ পড়ো, কারণ তোমাদের দরুদ আমার কাছে পেশ করা হয়।", "Sahih (Al-Albani)")
   ]
 };
 

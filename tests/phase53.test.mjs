@@ -173,14 +173,14 @@ const SETS = { "classic-light": block(":root"), "classic-dark": block(':root[dat
 for (const p of ["sky", "sandstone", "sage", "rose"]) SETS[p + "-light"] = block(`:root[data-palette="${p}"]`);
 for (const p of ["indigo", "teal", "ember", "violet"]) SETS[p + "-dark"] = block(`:root[data-palette="${p}"][data-theme="dark"]`);
 
-test("themes (Nov 2026): Classic Teal, Sky Blue, Sandstone Teal for light; Midnight Jade, Indigo Moon, Deep Teal for dark", () => {
+test("themes (11 Dec 2026, owner: natural colours, nothing neon): ids kept, new names", () => {
   for (const k of ["pl_classic", "pl_sky", "pl_sandstone", "pl_jade", "pl_indigo", "pl_teal", "th_light", "th_dark", "md_system", "md_light", "md_dark", "appearance"]) { assert.ok(I18N.en[k], k); assert.ok(I18N.bn[k], "bn " + k); }
-  assert.equal(I18N.en.pl_classic, "Classic Teal"); assert.equal(I18N.en.pl_sky, "Sky Blue"); assert.ok(!I18N.en.pl_emerald && !I18N.en.pl_plum, "removed themes have no names"); assert.equal(I18N.en.pl_sandstone, "Sandstone Teal");
-  assert.equal(I18N.en.pl_jade, "Midnight Jade"); assert.equal(I18N.en.pl_indigo, "Indigo Moon"); assert.equal(I18N.en.pl_teal, "Deep Teal");
+  assert.equal(I18N.en.pl_classic, "Madinah Green"); assert.equal(I18N.en.pl_sky, "Zamzam Stone"); assert.ok(!I18N.en.pl_emerald && !I18N.en.pl_plum, "removed themes have no names"); assert.equal(I18N.en.pl_sandstone, "Desert Sand");
+  assert.equal(I18N.en.pl_jade, "Night Garden"); assert.equal(I18N.en.pl_indigo, "Isha Sky"); assert.equal(I18N.en.pl_teal, "Kiswah");
   assert.match(I18N.en.th_light, /Recommended for light appearance/); assert.match(I18N.en.th_dark, /Recommended for dark appearance/);
   assert.ok(!I18N.en.pl_burgundy, "Burgundy is no longer offered as a light theme");
   assert.equal(Object.keys(SETS).length, 10);
-  assert.equal(I18N.en.pl_sage, "Sage Green"); assert.equal(I18N.en.pl_rose, "Dusty Rose"); assert.equal(I18N.en.pl_ember, "Ember Night"); assert.equal(I18N.en.pl_violet, "Violet Night");
+  assert.equal(I18N.en.pl_sage, "Olive Grove"); assert.equal(I18N.en.pl_rose, "Terracotta Clay"); assert.equal(I18N.en.pl_ember, "Date Palm"); assert.equal(I18N.en.pl_violet, "Olive Night");
   for (const k of ["sage", "rose", "ember", "violet"]) assert.ok(I18N.bn["pl_" + k], "bn " + k);
   assert.match(app, /LIGHT_TH = \["classic", "sky", "sandstone", "sage", "rose"\], DARK_TH = \["jade", "indigo", "teal", "ember", "violet"\]/);
   assert.equal(boot({ mode: "light", lightTheme: "rose" }).palette, "rose"); assert.equal(boot({ mode: "dark", darkTheme: "violet" }).palette, "violet");
@@ -410,4 +410,10 @@ test("credits list the new sources and every credit row is its own array entry",
   for (const k of ["An-Nawawi's Forty Hadith", "Prohibited-time notes", "40 narrations"]) assert.ok(f.includes(k), k);
   assert.ok(!f.includes('["Zakat",'), "no zakat credit row");
   for (const k of ["ইমাম নববীর চল্লিশ হাদিস", "নিষিদ্ধ সময়ের সতর্কতা", "৪০টি হাদিস"]) assert.ok(f.includes(k), k);
+});
+
+test("themes are natural colours (11 Dec 2026, owner): no accent is a saturated neon/cyber hue", () => {
+  const hsl = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    return { s: d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)), l }; };
+  for (const [n, T] of Object.entries(SETS)) assert.ok(hsl(T.accent).s <= 0.55, `${n}: accent ${T.accent} saturation ${hsl(T.accent).s.toFixed(2)}`);
 });

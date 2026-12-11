@@ -31,8 +31,8 @@ test("legal pages point to More → Feedback, in English and Bangla", () => {
 test("Feedback page is a route, in the More menu and the desktop side menu", () => {
   assert.match(app, /const SUBS = \[[^\]]*"feedback"\]/);
   assert.match(app, /feedback: vFeedback \}\[R\.sub\]/);
-  assert.match(app, /\["feedback", "mail", t\("feedback_s"\)\]/);
-  assert.match(app, /\["feedback", "mail", "more\/feedback"\]/);
+  assert.match(app, /\["feedback", "feedback", t\("feedback_s"\)\]/); // 11 Dec 2026: own speech-bubble tile icon
+  assert.match(app, /\["feedback", "feedback", "more\/feedback"\]/);
 });
 
 test("every feedback string exists in English and Bangla", () => {

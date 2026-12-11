@@ -135,22 +135,7 @@ const pad2 = n => String(n).padStart(2, "0");
 
 const STAR = (c, R, r) => { let d = ""; for (let k = 0; k < 16; k++) { const a = (k * 22.5 - 90) * Math.PI / 180, q = k % 2 ? r : R; d += (k ? "L" : "M") + (c + q * Math.cos(a)).toFixed(2) + " " + (c + q * Math.sin(a)).toFixed(2); } return d + "Z"; };
 const P = {
-  today: '<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2"/>',
-  stories: '<path d="M5 4.5h11.5A1.5 1.5 0 0 1 18 6v14H6.5A1.5 1.5 0 0 1 5 18.5z"/><path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H18"/><path d="M8.5 8h6M8.5 11h4"/>',
-  quran: '<path d="M12 6.5c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V20"/>',
-  duas: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>',
-  msg: '<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 10h8M8 13h5"/>',
-  more: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
-  farewell: '<path d="M2.5 19.5h19"/><path d="M4.5 19.5l5.5-9 3 4.2 2.2-3 4.3 7.8"/><path d="M10 10.5V5.5l3.5 1.6-3.5 1.6"/>',
-  qibla: '<circle cx="12" cy="12" r="8.5"/><path d="M12 6.2l2.3 5.8L12 17.8 9.7 12z"/><path d="M12 2v1.6M12 20.4V22M2 12h1.6M20.4 12H22"/>',
-  gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
-  names: '<path d="' + STAR(12, 9.5, 6.6) + '"/>',
-  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-  zakat: '<ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v5c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-5M5 11.5v5c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-5"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>',
-  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2.5"/>',
-  doc: '<path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5A1.5 1.5 0 0 1 7.5 3.5z"/><path d="M14 3.5V8h4M9 12.5h6M9 16h6"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   chev: '<path d="M9 5l7 7-7 7"/>',
@@ -168,20 +153,37 @@ const P = {
   shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
   bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
-  // Prayer guide (Nov 2026, 14th): a prayer mat with a pointed arch and a fringe (the old arch read like a headstone)
-  // For the believing women (16 Nov 2026; 17 Nov, owner): a woman in a hijab, a solid silhouette with the face as an
-  // empty opening (no features), so it reads at icon size; earlier tries (a flower, a rose, outline drawings) did not.
-  women: '<path data-solid fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2.2c-3.9 0-6.8 3.1-6.8 7.1 0 2.6 1.2 4.7 3 5.9-2.7.8-4.6 3-5.1 5.8h17.8c-.5-2.8-2.4-5-5.1-5.8 1.8-1.2 3-3.3 3-5.9 0-4-2.9-7.1-6.8-7.1zM12 5.6c-2 0-3.5 1.8-3.5 4.1 0 2.6 1.6 4.7 3.5 4.7s3.5-2.1 3.5-4.7c0-2.3-1.5-4.1-3.5-4.1z"/>',
-  guide: '<rect x="5" y="3" width="14" height="15.5" rx="1.6"/><path d="M9 12.5V10.2c0-1.9 1.5-3.2 3-4.4 1.5 1.2 3 2.5 3 4.4v2.3M8.5 15h7M7.5 18.5v2.5M10.5 18.5v2.5M13.5 18.5v2.5M16.5 18.5v2.5"/>',
-  hadith: '<path d="M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
   share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8.5 8.5"/>',
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
-  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7l7.5 6 7.5-6"/>',
   flag: '<path d="M5.5 21V4.5M5.5 5h11l-2 4 2 4h-11"/>',
   bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
   bug: '<rect x="7.5" y="7.5" width="9" height="12" rx="4.5"/><path d="M12 7.5V19.5M4 13h3.5M16.5 13H20M5 8l2.7 2M19 8l-2.7 2M5 19l2.7-2M19 19l-2.7-2M9.5 7.5a2.5 2.5 0 0 1 5 0"/>',
-  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>'
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7l7.5 6 7.5-6"/>',
+  // ICONS-START (generated by tools/icons/build.py; do not edit by hand)
+  today: '<path d="M1.75 22.25h20.5"/><path d="M1.75 22.25V9.44c0 -1.44 0.82 -2.46 2.05 -3.59c1.23 1.13 2.05 2.15 2.05 3.59V22.25"/><path d="M3.8 5.85V3.8"/><path d="M18.15 22.25V9.44c0 -1.44 0.82 -2.46 2.05 -3.59c1.23 1.13 2.05 2.15 2.05 3.59V22.25"/><path d="M20.2 5.85V3.8"/><path d="M5.85 13.03h12.3"/><path d="M9.44 13.03C7.18 11.49 6.67 9.44 7.29 7.9C8.11 5.75 10.97 4.62 12 2.26c1.02 2.36 3.9 3.48 4.71 5.64c0.61 1.54 0.1 3.59 -2.15 5.12"/><path d="M9.95 22.25v-2.56c0 -1.23 0.82 -2.25 2.05 -3.08c1.23 0.82 2.05 1.84 2.05 3.08V22.25"/>', // Islamicons: mosque
+  quran: '<path d="M12 5.34C10.46 3.29 7.9 2.26 4.83 2.26V12c3.08 0 5.64 1.02 7.17 2.56c1.54 -1.54 4.1 -2.56 7.17 -2.56V2.26c-3.08 0 -5.64 1.02 -7.17 3.08Z"/><path d="M12 5.34v9.22"/><path d="M2.26 4.83v8.71L12 17.12l9.74 -3.59V4.83"/><path d="M9.44 18.66L6.36 21.74"/><path d="m14.56 18.66l3.08 3.08"/>', // Islamicons: rehal
+  hadith: '<path d="M5.08 1.75H18.92a2.56 2.56 0 0 1 2.56 2.56V19.94a2.31 2.31 0 0 1 -2.31 2.31H5.08a2.56 2.56 0 0 1 -2.56 -2.56V4.31a2.56 2.56 0 0 1 2.56 -2.56Z"/><path d="M2.52 17.64H19.18a2.31 2.31 0 0 1 2.31 2.31"/><path d="M8 4.98V11.13"/><path d="M10.97 11.13V9.28"/><path d="M13.95 11.13V8.98a1.95 1.95 0 0 1 3.9 0V11.13H7.7C6.77 11.13 6.16 11.85 6.16 12.77C6.16 13.69 6.77 14.41 7.7 14.41H17.74"/>', // Islamicons: hadith-book
+  more: '<g class="ph" transform="scale(.09375)"><path d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z" opacity="0.2"/><path d="M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z"/></g>', // Phosphor duotone: squares-four
+  duas: '<path d="M3.8 7.52V5.34A1.15 1.15 0 0 1 6.11 5.34V3.8A1.15 1.15 0 0 1 8.41 3.8V4.83A1.15 1.15 0 0 1 10.72 4.83V16.87A4.48 4.48 0 0 1 1.75 16.87V10.85A1.02 1.02 0 0 1 3.8 10.85V13.67C5.15 13.67 6.26 15.5 6.26 17"/><path d="M6.11 5.34V9.57"/><path d="M8.41 4.83V9.57"/><path d="M20.2 7.52V5.34A1.15 1.15 0 0 0 17.89 5.34V3.8A1.15 1.15 0 0 0 15.59 3.8V4.83A1.15 1.15 0 0 0 13.28 4.83V16.87A4.48 4.48 0 0 0 22.25 16.87V10.85A1.02 1.02 0 0 0 20.2 10.85V13.67C18.85 13.67 17.74 15.5 17.74 17"/><path d="M17.89 5.34V9.57"/><path d="M15.59 4.83V9.57"/>', // Islamicons: dua
+  names: '<path d="M12 1.85L14.97 4.83H19.18v4.2l2.97 2.97l-2.97 2.97V19.18h-4.2L12 22.15L9.03 19.18H4.83v-4.2L1.85 12L4.83 9.03V4.83h4.2Z"/><circle cx="12" cy="12" r="3.08"/>', // Islamicons: rub-el-hizb-star
+  guide: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8.5 18v-7c0 -1.6 1.6 -2.8 3.5 -5c1.9 2.2 3.5 3.4 3.5 5v7Z"/><path d="M6 1.75V3"/><path d="M9 1.75V3"/><path d="M12 1.75V3"/><path d="M15 1.75V3"/><path d="M18 1.75V3"/><path d="M6 21v1.25"/><path d="M9 21v1.25"/><path d="M12 21v1.25"/><path d="M15 21v1.25"/><path d="M18 21v1.25"/>', // Islamicons: prayer-mat
+  women: '<path d="M3.19 17.12C5.03 16.3 5.95 14.97 5.95 12.51V8.11a6.05 6.05 0 0 1 12.1 0v4.41c0 2.46 0.92 3.79 2.77 4.61"/><path d="M3.19 17.12C5.95 18.97 8.82 19.89 12 19.89s6.05 -0.92 8.81 -2.77"/><path d="M3.19 17.12c-0.92 0.41 -1.33 1.23 -1.33 2.46V22.25h20.3v-2.67c0 -1.23 -0.41 -2.05 -1.33 -2.46"/><path d="M7.39 9.54Q12 7.08 16.61 9.54C16.61 13.85 14.66 16.71 12 16.71s-4.61 -2.87 -4.61 -7.17Z"/><path d="M7.39 9.54Q12 3.6 16.61 9.54"/>', // Islamicons: user-hijab
+  farewell: '<path d="M1.75 21.23h20.5"/><path d="M2.77 21.23l3.28 -4.92l2.15 -0.92L10.56 13.03h2.87l2.25 2.25l2.36 1.02l3.18 4.92"/><path d="M10.97 13.03V5.34a1.02 1.02 0 0 1 2.05 0V13.03"/><path d="m6.67 21.23l1.74 -2.46"/><path d="m16.61 21.23l-1.23 -2.05"/>', // Islamicons: arafat
+  hcal: '<rect x="2.77" y="3.8" width="18.45" height="18.45" rx="2.05"/><path d="M16.1 1.75v4.1"/><path d="M7.9 1.75v4.1"/><path d="M2.77 8.93h18.45"/><path d="M12.89 12.01A3.59 3.59 0 1 0 15.83 16.78A2.87 2.87 0 0 1 12.89 12.01Z" fill="currentColor"/>', // Islamicons: hijri-calendar
+  qibla: '<circle cx="12" cy="12" r="10.25"/><path d="M10.46 6.36L12 3.8l1.54 2.56Z"/><path d="M12 19.69V22.25"/><path d="M1.75 12h2.56"/><path d="M19.69 12H22.25"/><path d="M8.08 10.19L12 8.67l3.92 1.52v4.79L12 16.51l-3.92 -1.52Z"/><path d="m8.08 10.19l3.92 1.52l3.92 -1.52"/><path d="M12 11.72V16.51"/>', // Islamicons: qibla-compass
+  zakat: '<path d="M2.21 13.54h3.08v8.2H2.21"/><path d="M5.29 20.71h9.74l6.15 -5.12a1.84 1.84 0 0 0 -2.46 -2.77L15.48 15.23"/><path d="M5.29 14.56h2.56c1.23 0 2.05 -0.82 3.59 -0.82h2.05a1.84 1.84 0 0 1 0 3.69H10.41"/><path d="M10.41 5.34h3.08"/><path d="M10.41 5.34L8.87 2.26h6.15L13.49 5.34"/><path d="M10.41 5.34C7.64 7.18 6.31 8.82 6.31 10.26c0 0.82 0.41 1.23 1.23 1.23h8.81c0.82 0 1.23 -0.41 1.23 -1.23c0 -1.44 -1.33 -3.08 -4.1 -4.92"/>', // Islamicons: zakat
+  stories: '<path d="M1.75 17.12V3.8a2.05 2.05 0 0 1 2.05 -2.05H17.12"/><rect x="4.83" y="4.83" width="17.43" height="17.43" rx="2.05"/><path d="M10.38 12.49V11.06a3.16 3.16 0 0 1 6.31 0V12.49c0 1.84 -1.26 3.56 -3.16 3.9c-1.89 -0.34 -3.16 -2.07 -3.16 -3.9Z"/><path d="M10.38 12.49c0.34 0.98 0.98 1.49 1.84 1.49c0.52 0 0.86 -0.17 1.32 -0.17s0.8 0.17 1.32 0.17c0.86 0 1.49 -0.52 1.84 -1.49c0 1.84 -1.26 3.56 -3.16 3.9c-1.89 -0.34 -3.16 -2.07 -3.16 -3.9Z" fill="currentColor"/><path d="M6.45 22.21A7.17 7.17 0 0 1 9.35 17.5"/><path d="M20.63 22.21A7.17 7.17 0 0 0 17.72 17.5"/>', // Islamicons: biographies
+  msg: '<g class="ph" transform="scale(.09375)"><path d="M224,96l-78.55,56h-34.9L32,96l96-64Z" opacity="0.2"/><path d="M228.44,89.34l-96-64a8,8,0,0,0-8.88,0l-96,64A8,8,0,0,0,24,96V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V96A8,8,0,0,0,228.44,89.34ZM96.72,152,40,192V111.53Zm16.37,8h29.82l56.63,40H56.46Zm46.19-8L216,111.53V192ZM128,41.61l81.91,54.61-67,47.78H113.11l-67-47.78Z"/></g>', // Phosphor duotone: envelope-open
+  gear: '<g class="ph" transform="scale(.09375)"><path d="M230.1,108.76,198.25,90.62c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.61,104.61,0,0,0,162,32L130,49.89c-1.34,0-2.69,0-4,0L94,32A104.58,104.58,0,0,0,59.89,51.25l-.16,36c-.7,1.12-1.37,2.26-2,3.41l-31.84,18.1a99.15,99.15,0,0,0,0,38.46l31.85,18.14c.64,1.16,1.31,2.29,2,3.41l.12,36A104.61,104.61,0,0,0,94,224l32-17.87c1.34,0,2.69,0,4,0L162,224a104.58,104.58,0,0,0,34.08-19.25l.16-36c.7-1.12,1.37-2.26,2-3.41l31.84-18.1A99.15,99.15,0,0,0,230.1,108.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z" opacity="0.2"/><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.1,8.1,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8,8,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></g>', // Phosphor duotone: gear-six
+  about: '<path d="M1.75 21.23h20.5"/><path d="M2.77 21.23V6.88a1.02 1.02 0 0 1 1.02 -1.02h2.56a1.02 1.02 0 0 1 1.02 1.02v14.35"/><path d="M7.39 21.23V3.8a1.02 1.02 0 0 1 1.02 -1.02H10.97a1.02 1.02 0 0 1 1.02 1.02v17.43"/><path d="M12 21.23V8.93a1.02 1.02 0 0 1 1.02 -1.02h2.56a1.02 1.02 0 0 1 1.02 1.02v12.3"/><path d="M16.61 21.23V5.85a1.02 1.02 0 0 1 1.02 -1.02H20.2a1.02 1.02 0 0 1 1.02 1.02v15.38"/><path d="M2.77 9.95h4.61"/><path d="M7.39 6.88h4.61"/><path d="M12 12h4.61"/><path d="M16.61 8.93h4.61"/>', // Islamicons: books
+  feedback: '<g class="ph" transform="scale(.09375)"><path d="M224,128A96,96,0,0,1,79.93,211.11h0L42.54,223.58a8,8,0,0,1-10.12-10.12l12.47-37.39h0A96,96,0,1,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-4-1.08,7.85,7.85,0,0,0-2.53.42L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm-44,0a12,12,0,1,1-12-12A12,12,0,0,1,96,128Zm88,0a12,12,0,1,1-12-12A12,12,0,0,1,184,128Z"/></g>', // Phosphor duotone: chat-circle-dots
+  lock: '<g class="ph" transform="scale(.09375)"><path d="M216,56v56c0,96-88,120-88,120S40,208,40,112V56a8,8,0,0,1,8-8H208A8,8,0,0,1,216,56Z" opacity="0.2"/><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>', // Phosphor duotone: shield-check
+  doc: '<g class="ph" transform="scale(.09375)"><path d="M208,88H152V32Z" opacity="0.2"/><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></g>', // Phosphor duotone: file-text
+  // ICONS-END
 };
 const ic = (n, cls) => `<svg viewBox="0 0 24 24" aria-hidden="true"${cls ? ` class="${cls}"` : ""}>${P[n]}</svg>`;
 
@@ -234,7 +236,7 @@ function applyTheme() {
   r.lang = bn() ? "bn" : LOC.variant(st.loc);
   r.style.setProperty("--ar-scale", st.ar);
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.content = getComputedStyle(r).getPropertyValue("--ground").trim() || "#EEF3F1";
+  if (m) m.content = getComputedStyle(r).getPropertyValue("--ground").trim() || "#F3F1E7";
   const cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.content = sc;
   // Android: the launch screen of the next start follows the app's own choice (Appearance plugin): the mode and, since
   // 14 Nov 2026, the light and dark theme, so the app opens on exactly this ground colour with no shift.
@@ -643,6 +645,45 @@ function nav() {
     if (ico) { ico.getAnimations().forEach(x => x.cancel()); ico.animate([{ transform: "scale(.78)" }, { transform: "translateY(-3px) scale(1.18)", offset: 0.45 }, { transform: "translateY(-1px) scale(1.08)" }], { duration: 520, easing: "cubic-bezier(.3,1.4,.5,1)" }); }
   }
 }
+/* Liquid glass (11 Dec 2026, owner): a lens map for each bar so the content behind bends at the curved rim, like
+   looking through water. Chromium only (backdrop-filter: url(#…) — Android WebView, Chrome, Edge); elsewhere the CSS
+   material stays without the bending. The map is drawn once per bar size: red/green hold the x/y shift (128 = none);
+   inside a band along the rim the shift grows towards the edge (a squared curve, like a thick glass edge) and points
+   inward, so the edge magnifies what is under it. Cheap: one small canvas per resize, no work while scrolling. */
+const LGL = { on: false, sz: {} };
+function lgMap(w, h, r, band) {
+  const k = 2, W = Math.max(2, Math.round(w / k)), H = Math.max(2, Math.round(h / k)), c = document.createElement("canvas");
+  c.width = W; c.height = H; const x = c.getContext("2d"), im = x.createImageData(W, H), d = im.data;
+  const R = Math.min(r, w / 2, h / 2) / k, B = band / k, hx = W / 2 - R, hy = H / 2 - R;
+  // Signed distance to the rounded rectangle (negative inside); its gradient is the outward normal.
+  const sd = (px, py) => { const qx = Math.abs(px - W / 2) - hx, qy = Math.abs(py - H / 2) - hy;
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R; };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const px = i + .5, py = j + .5, dist = -sd(px, py), o = (j * W + i) * 4;
+    let nx = 0, ny = 0, t = 0;
+    if (dist < B) { nx = sd(px + .5, py) - sd(px - .5, py); ny = sd(px, py + .5) - sd(px, py - .5); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; t = (1 - Math.max(0, dist) / B) ** 2; }
+    d[o] = 128 - nx * t * 127; d[o + 1] = 128 - ny * t * 127; d[o + 2] = 128; d[o + 3] = 255;
+  }
+  x.putImageData(im, 0, 0); return c.toDataURL();
+}
+function liquidGlass() {
+  const ua = navigator.userAgent, chromium = /Chrome\/|Chromium\//.test(ua) && !/Firefox\/|FxiOS|CriOS|EdgiOS/.test(ua) && !/iP(hone|ad|od)/.test(ua);
+  if (!chromium || !window.CSS || !CSS.supports("backdrop-filter", "url(#a) blur(1px)")) return;
+  let svg = document.getElementById("lg-defs");
+  if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.id = "lg-defs"; svg.setAttribute("aria-hidden", "true");
+    svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden"; document.body.appendChild(svg); }
+  const one = (id, el, band, scale) => {
+    if (!el) return; const b = el.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height);
+    if (!w || !h || LGL.sz[id] === w + "x" + h) return; LGL.sz[id] = w + "x" + h;
+    const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, f = svg.querySelector("#" + id) || svg.appendChild(document.createElementNS(svg.namespaceURI, "filter"));
+    f.id = id; f.setAttribute("x", "0"); f.setAttribute("y", "0"); f.setAttribute("width", w); f.setAttribute("height", h);
+    f.setAttribute("filterUnits", "userSpaceOnUse"); f.setAttribute("color-interpolation-filters", "sRGB");
+    f.innerHTML = `<feImage href="${lgMap(w, h, r, band)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>` +
+      `<feDisplacementMap in="SourceGraphic" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>`;
+  };
+  one("lg-top", document.querySelector(".top"), 14, 22); one("lg-tabs", document.querySelector("nav.tabs"), 16, 28);
+  if (!LGL.on) { LGL.on = true; document.documentElement.classList.add("lg-refract"); addEventListener("resize", () => requestAnimationFrame(liquidGlass), { passive: true }); }
+}
 /* Segmented controls (Settings, Hadith collections, Qur'an study/stories): one pill slides under the chosen option,
    also when the choice redraws the page (its last place is remembered for a moment and it springs from there). */
 const SEGP = new Map();
@@ -694,7 +735,7 @@ function patchKids(live, prev, next) {
 function render(anim, viaVT) {
   // A redraw of the same page (for example the Today page each minute) puts keyboard focus back on the same control.
   const fa = !anim && document.activeElement, fd = fa && $("view").contains(fa) && fa.dataset && fa.dataset.act ? fa.dataset : null;
-  applyTheme(); header(); nav(); side(); widgetSync();
+  applyTheme(); header(); nav(); liquidGlass(); side(); widgetSync();
   const v = $("view"); post = []; heroAnim = !!anim;
   if (window.IE_QIBLA && window.IE_QIBLA.stop && !(R.tab === "more" && R.sub === "qibla")) window.IE_QIBLA.stop(); // compass off once the page is left
   // 16 Nov 2026: a quiet redraw while the page is still rising after the opening keeps the rise running.
@@ -1665,9 +1706,9 @@ function nwGo(n) {
 function vMore() {
   const s = snap || snapshot(), hj = hijriNow(s);
   // Nov 2026 order: Duas, 99 Names, Prayer guide, Calendar, Developer message, then the rest as before.
-  const items = [["duas", "duas", t("duas_s")], ["names", "names", t("names_s")], ["guide", "guide", t("guide_s")], ["women", "women", t("women_s")], ...(NATIVE ? [["qibla", "qibla", t("qb_s")]] : []), ["farewell", "farewell", t("fsm_s")], ["calendar", "calendar", hText(hj)], ["dev", "msg", t("dev_s")], ["settings", "gear", t("settings_s")], ["about", "info", t("about_s")], ["feedback", "mail", t("feedback_s")], ["privacy", "lock", t("privacy_s")], ["terms", "doc", t("terms_s")]];
+  const items = [["duas", "duas", t("duas_s")], ["names", "names", t("names_s")], ["guide", "guide", t("guide_s")], ["women", "women", t("women_s")], ...(NATIVE ? [["qibla", "qibla", t("qb_s")]] : []), ["farewell", "farewell", t("fsm_s")], ["calendar", "hcal", hText(hj)], ["dev", "msg", t("dev_s")], ["settings", "gear", t("settings_s")], ["about", "about", t("about_s")], ["feedback", "feedback", t("feedback_s")], ["privacy", "lock", t("privacy_s")], ["terms", "doc", t("terms_s")]];
   return `<div class="page-head"><h2>${t("more")}</h2></div>${installCard()}
-  <ul class="card menu">${items.map(([k, icn, sub]) => `<li><button type="button" data-act="go" data-tab="more" data-sub="${k}"><span class="ic">${ic(icn)}</span><span class="grow"><b>${t(k === "names" ? "names99" : k === "qibla" ? "qb_title" : k === "farewell" ? "fsm_title" : k)}</b><small>${esc(sub)}</small></span>${ic("chev", "chev")}</button></li>`).join("")}</ul>`;
+  <ul class="card menu">${items.map(([k, icn, sub]) => `<li><button type="button" data-act="go" data-tab="more" data-sub="${k}"><span class="ic ic-${k}">${ic(icn)}</span><span class="grow"><b>${t(k === "names" ? "names99" : k === "qibla" ? "qb_title" : k === "farewell" ? "fsm_title" : k)}</b><small>${esc(sub)}</small></span>${ic("chev", "chev")}</button></li>`).join("")}</ul>`;
 }
 /* For women (16 Nov 2026, Notion). Shown only here in More (not in Settings). Confirming turns on the period-day option
    in the prayer tracker and the gentle reminders on those days; it then shows a verse on the worth of women (3:195),
@@ -2156,10 +2197,7 @@ function vZakat() {
 }
 /* Face 7 settings previews. Theme cards draw a miniature of the real tokens (ground, card, ink, accent, gold);
    the selected card is marked with a check and the word "Chosen", not colour alone. */
-const TH_PREV = { classic: ["#EEF3F1", "#FFFFFF", "#0F2420", "#0E6B5C", "#996010"], sky: ["#EDF3FA", "#FFFFFF", "#0F1E33", "#1D5FAE", "#8A5A0E"], sandstone: ["#F3EADB", "#FCF7EE", "#2A2118", "#0F5C66", "#874C12"],
-  jade: ["#08120F", "#101C18", "#F1EADB", "#5DCAAE", "#E6BA62"], indigo: ["#0A0D1E", "#12172F", "#E9EAF3", "#AEB6FF", "#E3BF6E"], teal: ["#051416", "#0B1F22", "#E4F2F0", "#4FD0D8", "#E8C06A"],
-  sage: ["#EDF0E6", "#FAFBF6", "#1D2519", "#42652A", "#85560F"], rose: ["#F6ECEB", "#FFFAF9", "#2C1A1E", "#963A52", "#85560F"],
-  ember: ["#110F0E", "#1B1816", "#F2EAE2", "#F0A35E", "#E9C46E"], violet: ["#100C17", "#191423", "#EEE8F5", "#CDA6F5", "#E6C06C"] };
+const TH_PREV = { classic: ["#F3F1E7", "#FFFDF7", "#15302A", "#22604A", "#86601A"], sky: ["#ECF0EE", "#FBFCFB", "#1C2A2A", "#3A6461", "#82601E"], sandstone: ["#F2E9DA", "#FFF9EF", "#2E2219", "#6E4A2E", "#85561A"], jade: ["#0E1A15", "#15231C", "#EAF0E8", "#86BFA0", "#D4B474"], indigo: ["#0E1622", "#152030", "#E7ECF3", "#A7B9D1", "#D7BA7A"], teal: ["#121110", "#1B1916", "#F1EADB", "#D3B56F", "#D3B56F"], sage: ["#EFEEE3", "#FBFAF3", "#252A1B", "#4F5D36", "#82601A"], rose: ["#F4EAE2", "#FFF8F2", "#33221C", "#874533", "#82561A"], ember: ["#1B1410", "#251C16", "#F3E8DA", "#CDA06A", "#E2B970"], violet: ["#16170F", "#1F2116", "#ECECDC", "#B2BF82", "#CFB26C"] };
 const CHECK = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function themeCards() {
   const now = themeNow();
@@ -2262,7 +2300,8 @@ function vAbout() {
     ["আজকের কার্ডের ছবি", "বারোটা ছবি (সেটিংস → নামাজের ছবি → ছবি) এই অ্যাপের জন্য নভেম্বর ২০২৬-এ বানানো: সাতটা Figma-র এআই ছবি-তৈরির টুল দিয়ে, পাঁচটা Picsart-এর AI Playground দিয়ে। এগুলো কোনো আসল জায়গার ছবি নয়।"],
     ["উইজেটের ছবি", "Android হোম স্ক্রিন উইজেটের পেছনের ২১টা ছবি (প্রতিটা উইজেটের নিজের সাতটা) এই অ্যাপের জন্য নভেম্বর ২০২৬-এ Picsart-এর এআই ছবি-তৈরির টুল দিয়ে বানানো। এগুলো কোনো আসল জায়গার ছবি নয়।"],
     ["লোগো", "মিহরাব-আকৃতির খোলা দরজায় উদীয়মান সূর্য—এই অ্যাপের জন্য আঁকা মৌলিক ভেক্টর ছবি (brand/ ফোল্ডার)।"],
-    ["ফন্ট", "হিন্দ শিলিগুড়ি, শেহেরাজাদ নিউ ও তিরো বাংলা, SIL Open Font License 1.1, এই অ্যাপের সঙ্গেই সংযুক্ত।"]
+    ["ফন্ট", "হিন্দ শিলিগুড়ি, শেহেরাজাদ নিউ ও তিরো বাংলা, SIL Open Font License 1.1, এই অ্যাপের সঙ্গেই সংযুক্ত।"],
+    ["আইকন", "সেকশনের আইকন Islamicons (নুরেদ্দিন হাজি) আর Phosphor Icons থেকে, দুটোই MIT লাইসেন্স, অ্যাপের সঙ্গেই সংযুক্ত।"]
   ] : [
     ["Arabic text", "Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), via the quran-json package (CC BY-SA 4.0)."],
     ["Bangla translation", "Dr. Abu Bakr Muhammad Zakaria, version 1.1.1 (22 May 2021), published by QuranEnc.com. Translation and footnotes are included unchanged. QuranEnc's terms: no change to the content; credit the publisher and source; state the version; update to the latest version; no inappropriate advertising."],
@@ -2282,7 +2321,8 @@ function vAbout() {
     ["Pictures for the Today card", "The twelve pictures (Settings → Picture behind the prayer → Pictures) were generated for this app in November 2026: seven with Figma's AI image tool and five with Picsart's AI Playground. They are not photographs of real places."],
     ["Pictures for the widgets", "The 21 pictures behind the Android home-screen widgets (seven for each widget) were generated for this app with Picsart's AI image generator in November 2026. They are not photographs of real places."],
     ["Logo", "A mihrab-shaped open doorway framing a rising sun: original vector artwork drawn for this app (brand/ folder)."],
-    ["Fonts", "Hind Siliguri, Scheherazade New and Tiro Bangla, SIL Open Font License 1.1, bundled with the app."]
+    ["Fonts", "Hind Siliguri, Scheherazade New and Tiro Bangla, SIL Open Font License 1.1, bundled with the app."],
+    ["Icons", "Section icons from Islamicons by Nureddin Haji and Phosphor Icons, both MIT License, bundled with the app (licences in assets/icons-licenses)."]
   ];
   return `<div class="page-head">${back()}<h2>${t("about")}</h2></div>
   <section class="card pad" style="display:grid;gap:10px">${t("aboutbody").split("\n").map(p => `<p>${esc(p)}</p>`).join("")}</section>
@@ -2295,7 +2335,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.0.7", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.0.8", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2315,7 +2355,7 @@ function fbItem(kind, o) {
     title: String(o.title || "").slice(0, 120), ref: String(ref).slice(0, 300), link: shUrl(o.hash) };
 }
 function vFeedback() {
-  const row = (type, icn) => `<li><a href="${esc(fbMail(type))}" data-fb="${type}"><span class="ic">${ic(icn)}</span><span class="grow"><b>${t("fb_" + type)}</b><small>${esc(t("fb_" + type + "_s"))}</small></span>${ic("ext", "chev")}</a></li>`;
+  const row = (type, icn) => `<li><a href="${esc(fbMail(type))}" data-fb="${type}"><span class="ic ic-fb-${type}">${ic(icn)}</span><span class="grow"><b>${t("fb_" + type)}</b><small>${esc(t("fb_" + type + "_s"))}</small></span>${ic("ext", "chev")}</a></li>`;
   return `<div class="page-head">${back()}<h2>${t("feedback")}</h2></div>
   <section class="card pad fb-intro"><p>${t("fb_intro")}</p></section>
   <ul class="card menu fb-menu">${row("mistake", "flag")}${row("problem", "bug")}${row("idea", "bulb")}${row("other", "mail")}</ul>
@@ -2390,8 +2430,8 @@ function locate() {
 /* ---------------- desktop ---------------- */
 let sideNext = null;
 const SIDE = [["today", "today", "today"], ["study_nav", "quran", "quran"], ["stories_nav", "stories", "quran/stories"], ["duas", "duas", "more/duas"], null,
-  ["guide", "guide", "more/guide"], ["hadith", "hadith", "hadith"], ["calendar", "calendar", "more/calendar"], ["names99", "names", "more/names"], ["women", "women", "more/women"], null,
-  ["settings", "gear", "more/settings"], ["dev", "msg", "more/dev"], ["about", "info", "more/about"], ["feedback", "mail", "more/feedback"]];
+  ["guide", "guide", "more/guide"], ["hadith", "hadith", "hadith"], ["calendar", "hcal", "more/calendar"], ["names99", "names", "more/names"], ["women", "women", "more/women"], null,
+  ["settings", "gear", "more/settings"], ["dev", "msg", "more/dev"], ["about", "about", "more/about"], ["feedback", "feedback", "more/feedback"]];
 /* 17 Nov 2026 (owner, Notion): every page in the app's More list is here too (For women and the developer's note were
    missing); Privacy and Terms are the links under the panel. */
 function side() {

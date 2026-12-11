@@ -28,8 +28,8 @@ public class AppearancePlugin extends Plugin {
     // 17 Nov 2026: five themes for each appearance (Sage, Rose, Ember and Violet added).
     static final String[] LIGHT = { "classic", "sky", "sandstone", "sage", "rose" }, DARK = { "jade", "indigo", "teal", "ember", "violet" };
     // Ground colours of the ten themes, the same as assets/app.css (tools/launch-themes.mjs; tests/launch.test.mjs).
-    static final int[] LIGHT_GROUND = { 0xFFEEF3F1, 0xFFEDF3FA, 0xFFF3EADB, 0xFFEDF0E6, 0xFFF6ECEB },
-        DARK_GROUND = { 0xFF08120F, 0xFF0A0D1E, 0xFF051416, 0xFF110F0E, 0xFF100C17 };
+    static final int[] LIGHT_GROUND = { 0xFFF3F1E7, 0xFFECF0EE, 0xFFF2E9DA, 0xFFEFEEE3, 0xFFF4EAE2 },
+        DARK_GROUND = { 0xFF0E1A15, 0xFF0E1622, 0xFF121110, 0xFF1B1410, 0xFF16170F };
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 

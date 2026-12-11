@@ -56,3 +56,25 @@ test("version: versionName is 1.0.<versionCode> from code 7 on (owner, 11 Dec 20
   assert.equal(name, `1.0.${code}`);
   assert.ok(app.includes(`const APPV = "${name}"`));
 });
+
+test("UI rework (11 Dec 2026, owner): section icons from Islamicons + Phosphor duotone (MIT), on lit tiles", () => {
+  const css = read("assets/app.css");
+  for (const [k, n] of [["today", "mosque"], ["quran", "rehal"], ["hadith", "hadith-book"], ["duas", "dua"], ["guide", "prayer-mat"], ["farewell", "arafat"], ["hcal", "hijri-calendar"], ["qibla", "qibla-compass"]])
+    assert.ok(app.includes(`  ${k}: '`) && app.includes(`// Islamicons: ${n}`), k);
+  for (const n of ["squares-four", "gear-six", "envelope-open", "chat-circle-dots", "shield-check", "file-text"]) assert.ok(app.includes(`// Phosphor duotone: ${n}`), n);
+  assert.match(read("assets/icons-licenses/Islamicons-MIT.txt"), /MIT License[^]*Nureddin Haji/);
+  assert.match(read("assets/icons-licenses/Phosphor-MIT.txt"), /MIT License[^]*Phosphor Icons/);
+  assert.match(css, /svg \.ph\{fill:currentColor;stroke:none\}/);
+  assert.match(css, /\.menu \.ic\{--tc:/); assert.match(app, /<span class="ic ic-\$\{k\}">/);
+  for (const k of ["info", "mail", "calendar"]) assert.ok(new RegExp(`^  ${k}: '<`, "m").test(app), "generic glyph kept: " + k);
+});
+
+test("UI rework: liquid glass bars (Chromium refraction map, CSS material elsewhere, solid fallbacks)", () => {
+  const css = read("assets/app.css"), g = css.slice(css.indexOf("/* ---------- Liquid glass bars"));
+  assert.match(g, /html\.lg-refract:not\(\.landing\):not\(\[data-glass="solid"\]\):not\(\[data-glass="subtle"\]\) nav\.tabs\{-webkit-backdrop-filter:url\(#lg-tabs\)/);
+  assert.match(g, /prefers-reduced-transparency:reduce/);
+  assert.match(g, /mask-composite/);
+  const f = app.slice(app.indexOf("function liquidGlass"), app.indexOf("/* Segmented controls"));
+  assert.match(f, /feDisplacementMap in="SourceGraphic" in2="m"/); assert.match(f, /CSS\.supports\("backdrop-filter", "url\(#a\) blur\(1px\)"\)/);
+  assert.match(f, /LGL\.sz\[id\] === w \+ "x" \+ h/, "the map is rebuilt only when a bar's size changes");
+});

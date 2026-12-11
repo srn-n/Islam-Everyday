@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Dark default (Jade), as values/colors.xml. -->
-    <color name="ground">#08120F</color>
+    <color name="ground">#0E1A15</color>
     <color name="colorAccent">#5DCAAE</color>
 </resources>

@@ -61,7 +61,8 @@ test("How to pray is gone: no page, no menu entry, no link, no files", () => {
 });
 
 test("Prayer guide has a prayer-mat icon (the old arch read like a headstone)", () => {
-  assert.match(app, /guide: '<rect x="5" y="3" width="14" height="15\.5" rx="1\.6"\/><path d="M9 12\.5V10\.2c0-1\.9 1\.5-3\.2 3-4\.4/);
+  // 11 Dec 2026 (owner: richer icons): the mat is now Islamicons' prayer-mat (tools/icons/build.py)
+  assert.match(app, /  guide: '[^']+', \/\/ Islamicons: prayer-mat/);
   assert.doesNotMatch(app, /guide: '<path d="M5 20V10a7 7 0 0 1 14 0v10M3 20h18M12 13v7M9\.5 16h5"\/>'/);
 });
 

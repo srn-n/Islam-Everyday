@@ -29,7 +29,7 @@ test("avoided times: while a window is on, the hero shows a clear status with th
 
 test("widgets: the app sends seven days of times and verses, only when something changed", () => {
   assert.match(app, /const widgetSync = \(\) => \{ if \(!NATIVE\) return;/);
-  assert.match(app, /applyTheme\(\); header\(\); nav\(\); side\(\); widgetSync\(\);/);
+  assert.match(app, /applyTheme\(\); header\(\); nav\(\); liquidGlass\(\); side\(\); widgetSync\(\);/);
   assert.match(app, /"resume", \(\) => \{ ask\(\); nfSync\(\); widgetSync\(\); \}/);
   const d = fn("widgetData");
   assert.match(d, /for \(let i = 0; i < 7; i\+\+\)/); assert.match(d, /votdFor\(y, m, d\)/); assert.match(d, /pName\(k, isFriD\(D\)\)/);

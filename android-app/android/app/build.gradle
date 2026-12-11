@@ -14,7 +14,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Raise versionCode by 1 for every upload to Play; versionName is what people see.
         versionCode 10 // on Play: 1 = build #25, 2 = build #27, 3 = build #28 (1.0.0), 4 = build #30 (1.0.1), 5 = build #31 (1.0.2, closed testing), 6 = build #32 (1.0.3), 7 = build #33 (1.0.7), 8 = build #34 (1.0.8), 9 = build #35 (1.0.9)
-        versionName "1.0.10" // 11 Dec 2026 (owner): from code 7 on, versionName is 1.0.<versionCode> (1.0.0 = builds #25 and #27, 1.0.1 = build #30, 1.0.2 = build #31, 1.0.3 = build #32)
+        versionName "1.1.0" // 12 Dec 2026 (owner): versionName = 1.<tens>.<units> of versionCode (7 = 1.0.7, 10 = 1.1.0, 11 = 1.1.1); earlier: 1.0.<code> (1.0.0 = builds #25 and #27, 1.0.1 = build #30, 1.0.2 = build #31, 1.0.3 = build #32)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

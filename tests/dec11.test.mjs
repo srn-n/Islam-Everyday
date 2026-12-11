@@ -49,11 +49,11 @@ test("Rowwad 1.0.22 everywhere it is copied (Verse for today, heroes, women, sha
   for (const f of ["assets/heroes.js", "assets/women.js", "assets/share.js"]) assert.match(read(f), /1\.0\.22/, f);
 });
 
-test("version: versionName is 1.0.<versionCode> from code 7 on (owner, 11 Dec 2026); the feedback email reports the same", () => {
+test("version: versionName is 1.<tens>.<units> of versionCode (owner, 12 Dec 2026: code 10 = 1.1.0); the feedback email reports the same", () => {
   const g = read("android-app/android/app/build.gradle");
   const code = +g.match(/versionCode (\d+)/)[1], name = g.match(/versionName "([^"]+)"/)[1];
   assert.ok(code >= 7, "1.0.3 (code 6) went to Play");
-  assert.equal(name, `1.0.${code}`);
+  assert.equal(name, `1.${Math.floor(code / 10)}.${code % 10}`);
   assert.ok(app.includes(`const APPV = "${name}"`));
 });
 

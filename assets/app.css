@@ -1341,8 +1341,9 @@ html[data-vt="right"]::view-transition-old(root),html[data-vt="right"]::view-tra
    other, which read as a glitch on long jumps such as Today → More), and the pair is not blended (plus-lighter). */
 html[data-vt]::view-transition-image-pair(root){isolation:auto}
 html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root){mix-blend-mode:normal}
-html[data-vt]::view-transition-old(root){animation:vt-out .16s cubic-bezier(.4,0,1,1) both}
-html[data-vt]::view-transition-new(root){animation:vt-in .4s cubic-bezier(.16,1,.3,1) .09s both}
+/* 13 Dec 2026: a little quicker (0.40 s from 0.49 s), so quick taps from section to section feel lighter */
+html[data-vt]::view-transition-old(root){animation:vt-out .14s cubic-bezier(.4,0,1,1) both}
+html[data-vt]::view-transition-new(root){animation:vt-in .34s cubic-bezier(.16,1,.3,1) .06s both}
 html[data-vt][data-motion="fade"]::view-transition-old(root){animation:vt-fo .18s linear both}
 html[data-vt][data-motion="fade"]::view-transition-new(root){animation:vt-fi .34s cubic-bezier(.2,.7,.2,1) .12s both}
 @keyframes vt-out{to{opacity:0;transform:translateX(calc(var(--vtx,1) * -10%))}}

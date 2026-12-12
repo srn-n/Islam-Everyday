@@ -89,7 +89,7 @@ test("sound: generated on the device, three soft touch sounds, no background sou
 test("section slides ease out (Fade cross-fades); filter rows keep the page margin; sheets blur the page on phones", () => {
   // Nov 2026 (intentional): one long ease-out instead of the spring; Motion: Fade cross-fades the pages.
   // Nov 2026 (13th, intentional): the new page waits for the old to leave, and the pair is not blended.
-  assert.match(css, /html\[data-vt\]::view-transition-new\(root\)\{animation:vt-in \.4s cubic-bezier\(\.16,1,\.3,1\) \.09s both\}/);
+  assert.match(css, /html\[data-vt\]::view-transition-new\(root\)\{animation:vt-in \.34s cubic-bezier\(\.16,1,\.3,1\) \.06s both\}/);
   assert.match(css, /::view-transition-new\(root\)\{mix-blend-mode:normal\}/);
   assert.match(css, /html\[data-vt\]\[data-motion="fade"\]::view-transition-new\(root\)\{animation:vt-fi /);
   assert.match(css, /--bounce:linear\(/);

@@ -558,7 +558,8 @@ function go(r, push = true) {
   if (push && isRoot(prev) && isRoot(next)) {
     const hs = history.state;
     if (next.tab === "today" && hs && hs._root && depth > 0) { // back to the Today entry this section was opened from
-      backing = 1; setTimeout(() => { backing = 0; }, 600);
+      // 13 Dec 2026: a tap made while going back waits in "after"; if Back never answers, it is not lost.
+      backing = 1; setTimeout(() => { if (!backing) return; backing = 0; if (after) { const a = after; after = null; go(a); } }, 600);
       try { history.back(); return; } catch (e) { backing = 0; }
     }
     push = false;
@@ -573,7 +574,22 @@ function go(r, push = true) {
 /* Section changes on a phone (and in the app): the page slides a little and cross-fades, the header and tab bar stay
    still. A tap during a slide finishes it at once rather than queueing slides. Desktop, reduced motion and Motion: off
    keep the previous instant change. */
-let vt = null;
+let vt = null, vtAt = -1e9;
+/* 13 Dec 2026 (owner: "tapping Today, Qur'an, Hadith, More quickly, the second tap is rejected"). While a slide plays,
+   the browser shows pictures of the old and new page over the real one and every tap lands on the page root, not on
+   the button under the finger, so a tap within about half a second of the last one did nothing. A tap then finishes
+   the slide at once, and its click is given to the control really under the finger (the header and the tab bar never
+   move during a slide, so their buttons are where they look). */
+function tapTarget(e) {
+  const r = document.documentElement;
+  if (e.target !== r || performance.now() - vtAt > 1500 || !(e.clientX || e.clientY)) return e.target;
+  const x = e.clientX, y = e.clientY;
+  for (const b of document.querySelectorAll("nav.tabs [data-act], #top [data-act]")) {
+    const q = b.getBoundingClientRect(); if (q.width && x >= q.left && x <= q.right && y >= q.top && y <= q.bottom) return b;
+  }
+  const el = document.elementFromPoint(x, y); return el && el !== r ? el : r;
+}
+document.addEventListener("pointerdown", e => { if (vt && e.target === document.documentElement) { try { vt.skipTransition(); } catch (x) {} } }, true);
 /* The opening is still on screen (it stays in the page, hidden, for a moment after it has faded: see boot). */
 let landEnd = 0; // when the page has finished rising after the opening (see boot)
 const splashUp = () => { const s = $("splash"); return !!s && !s.classList.contains("gone"); };
@@ -586,7 +602,7 @@ function paint(prev, then, back) {
   const h = document.documentElement; h.dataset.vt = dir;
   let t;
   try { t = document.startViewTransition(() => { render(true, true); then && then(); }); } catch (e) { delete h.dataset.vt; render(true); then && then(); return; }
-  vt = t; t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); // a skipped slide is not an error
+  vt = t; vtAt = performance.now(); t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); // a skipped slide is not an error
   const end = () => { if (vt === t) { vt = null; delete h.dataset.vt; } };
   t.finished.then(end, end);
 }
@@ -636,8 +652,8 @@ let navLang = "";
    rebound) sampled at 60 fps from one tab's position to another's (in % of a tab's width). The drop's shape follows
    its speed: up to 42% wider and 22% flatter at full speed. When it first reaches the tab it jiggles like water — a
    wobble of width against height (12%, five times a second) that dies away in about half a second. */
-function dropPath(from, to) {
-  const k = 300, c = 21, dt = 1 / 60, out = []; let x = from, v = 0, ta = -1;
+function dropPath(from, to, v0 = 0) {
+  const k = 300, c = 21, dt = 1 / 60, out = []; let x = from, v = v0, ta = -1;
   const vmax = Math.abs(to - from) * Math.sqrt(k) * .6 || 1, side = Math.sign(to - from);
   for (let n = 0; n < 110; n++) {
     const s = Math.min(.42, Math.abs(v) / vmax * .42), dir = Math.sign(v) * side, tt = n * dt;
@@ -661,8 +677,14 @@ function nav() {
     /* 12 Dec 2026 (owner: "bouncy like a water drop, jiggling"): the marker travels on a spring and the drop inside
        deforms with its speed — stretched along the way it moves, squashed as it brakes — then wobbles to rest as the
        spring overshoots and settles. Worked out once per tap (dropPath), played as two linear keyframe animations. */
-    const pill = ind.firstChild, ico = box.querySelector(`button[data-tab="${R.tab}"] svg`), f = dropPath(was * 100, i * 100);
+    // 13 Dec 2026: a tap while the drop is still on its way sends it on from where it is, at the speed it has, instead
+    // of jumping back to the last tab first.
+    let from = was * 100, v0 = 0;
+    const lp = ind._path, el = lp ? (performance.now() - lp.t0) / 1000 * 60 : 1e9;
+    if (lp && el < lp.f.length - 1) { const n = Math.floor(el), a0 = lp.f[n], a1 = lp.f[n + 1]; from = a0.x + (a1.x - a0.x) * (el - n); v0 = (a1.x - a0.x) * 60; }
+    const pill = ind.firstChild, ico = box.querySelector(`button[data-tab="${R.tab}"] svg`), f = dropPath(from, i * 100, v0);
     ind.getAnimations().forEach(x => x.cancel()); pill.getAnimations().forEach(x => x.cancel());
+    ind._path = { f, t0: performance.now() };
     ind.animate(f.map(z => ({ transform: `translateX(${z.x.toFixed(2)}%)` })), { duration: f.ms, easing: "linear" });
     pill.animate(f.map(z => ({ transform: `scale(${z.sx.toFixed(3)},${z.sy.toFixed(3)})` })), { duration: f.ms, easing: "linear" });
     if (ico) { ico.getAnimations().forEach(x => x.cancel()); ico.animate([{ transform: "scale(.78)" }, { transform: "translateY(-3px) scale(1.18)", offset: 0.45 }, { transform: "translateY(-1px) scale(1.08)" }], { duration: 520, easing: "cubic-bezier(.3,1.4,.5,1)" }); }
@@ -2370,7 +2392,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.1.0", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.1.1", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2677,8 +2699,9 @@ const SELF_FX = new Set(["trk", "xw", "markread", "nwread", "setvib", "snd", "sn
 
 /* ---------------- events ---------------- */
 document.addEventListener("click", e => {
-  if (NATIVE) { const a = e.target.closest('a[target="_blank"]'); if (a && /^https?:/.test(a.href)) { const u = new URL(a.href); e.preventDefault(); location.href = u.origin !== location.origin ? a.href : WEB + u.pathname.replace(/^\//, "") + u.search; return; } } // opens in the phone's browser
-  const b = e.target.closest("[data-act]"); if (!b) { return; }
+  const tg = tapTarget(e);
+  if (NATIVE) { const a = tg.closest('a[target="_blank"]'); if (a && /^https?:/.test(a.href)) { const u = new URL(a.href); e.preventDefault(); location.href = u.origin !== location.origin ? a.href : WEB + u.pathname.replace(/^\//, "") + u.search; return; } } // opens in the phone's browser
+  const b = tg.closest("[data-act]"); if (!b) { return; }
   const a = b.dataset.act, d = b.dataset;
   if (!SELF_FX.has(a)) { if (SND) SND.tap(); if (NATIVE && a !== "tab") buzz(6); } // every press answers; these few give their own feedback
   const sg = b.parentNode && b.parentNode.classList && b.parentNode.classList.contains("seg") ? b.parentNode : null; if (sg) segMark(sg);

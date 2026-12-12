@@ -1,6 +1,8 @@
 package com.simplymadestudio.islameveryday;
 
 import android.content.Context;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
@@ -14,6 +16,15 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    protected void onApplyThemeResource(Resources.Theme theme, int resid, boolean first) {
+        super.onApplyThemeResource(theme, resid, first);
+        // 13 Dec 2026: every time a theme is set on this activity (Capacitor sets its own during start-up, before the
+        // status bar is first painted), the chosen theme's ground goes over it (AppearancePlugin.groundStyle), so the
+        // status bar never shows the default Sandstone ground while the app opens.
+        try { theme.applyStyle(AppearancePlugin.groundStyle(this), true); } catch (Exception ignored) {}
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         // The window behind everything: the ground colour of the theme chosen in the app (14 Nov 2026), set before the
         // first frame. On Android 11 and older that IS the first thing on screen (no system launch picture).
@@ -23,16 +34,22 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RingerPlugin.class); // the phone's sound profile, for the app's own sounds
         registerPlugin(CompassPlugin.class); // the Qibla compass: heading from true north (29 Nov 2026)
         super.onCreate(savedInstanceState);
-        int g = AppearancePlugin.ground(this);
-        // Behind the page, the same colour, never the WebView's default white: launch screen, window, WebView and page
-        // are one colour from the first frame to the opening.
-        if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(g);
-        getWindow().setBackgroundDrawable(new ColorDrawable(g));
+        // Behind the page, the same colour, never the WebView's default white: launch screen, window, status bar area,
+        // WebView and page are one colour from the first frame to the opening (13 Dec 2026: the status bar area too).
+        AppearancePlugin.paint(this, getBridge());
         // Status and navigation bars in the theme's light or dark (19 Nov 2026). Only here, after super.onCreate: reaching
         // the window's decor view any earlier builds it with the launch theme, which has an action bar, and the app then
         // opened under a black "Islam Everyday" title bar (build #23). This still runs before the first frame is drawn.
         AppearancePlugin.bars(this);
         // Android 13+: the next start's launch screen in the chosen themes' colours (kept by Android between starts).
         AppearancePlugin.applySplash(this);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // The phone switching light/dark (with System chosen) or turning: SystemBars repaints behind the status bar from
+        // the activity theme, so the theme and window take this appearance's ground again (13 Dec 2026).
+        AppearancePlugin.paint(this, getBridge());
     }
 }

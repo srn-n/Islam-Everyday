@@ -6,6 +6,7 @@
 // equal what the page paints. Writes:
 //   res/values/launch_colors.xml, res/values-night/launch_colors.xml   lg_<light>_<dark>
 //   res/values-v31/launch_themes.xml                                     Launch.<light>.<dark> styles
+//   res/values/ground_themes.xml                                         Ground.<theme> styles (13 Dec 2026)
 // 18 Nov 2026 (Notion: "start the animation right away on tap, no picture first"): the launch screen is the ground
 // colour only, with no icon (drawable/splash_blank), and ends as soon as the app draws; the page's own opening starts
 // at once on the same colour. The doorway drawables (splash_door_*) are gone.
@@ -38,6 +39,15 @@ for (const l of LIGHT) for (const d of DARK) {
         <item name="android:windowBackground">@color/lg_${n}</item>
     </style>\n`;
 }
+// 13 Dec 2026 (owner: "the status bar shows Sandstone Teal for a second or two, then the theme's colour"): Capacitor's
+// SystemBars paints the window behind the status bar with the activity theme's android:windowBackground, which was the
+// default ground. One small style per theme, applied over the activity theme by MainActivity and AppearancePlugin, makes
+// that colour the chosen theme's ground (fixed hex values, the same as AppearancePlugin's LIGHT_GROUND / DARK_GROUND).
+let grounds = head.replace("<resources>", "<resources>\n    <!-- Applied over the activity theme: AppearancePlugin.groundStyle(). -->");
+for (const k of [...LIGHT, ...DARK]) grounds += `    <style name="Ground.${k[0].toUpperCase() + k.slice(1)}" parent="">
+        <item name="android:windowBackground">${COL[k].g}</item>
+    </style>\n`;
+writeFileSync(new URL("values/ground_themes.xml", R), grounds + "</resources>\n");
 writeFileSync(new URL("values/launch_colors.xml", R), day + "</resources>\n");
 writeFileSync(new URL("values-night/launch_colors.xml", R), night + "</resources>\n");
 writeFileSync(new URL("values-v31/launch_themes.xml", R), styles + "</resources>\n");

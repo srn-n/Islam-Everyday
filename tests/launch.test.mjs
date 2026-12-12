@@ -40,7 +40,8 @@ test("launch: Android 13+ picks the pair's launch theme; the window and WebView 
   assert.match(pl, /return LAUNCH\[lightTheme\(c\)\]\[darkTheme\(c\)\];/);
   assert.match(pl, /call\.getString\("light", null\)[\s\S]*call\.getString\("dark", null\)/);
   assert.match(main, /AppearancePlugin\.applySplash\(this\)/);
-  assert.match(main, /getWebView\(\)\.setBackgroundColor\(g\)/);
+  // 13 Dec 2026: window, status bar area and WebView painted together (AppearancePlugin.paint)
+  assert.match(main, /AppearancePlugin\.paint\(this, getBridge\(\)\)/); assert.match(pl, /b\.getWebView\(\)\.setBackgroundColor\(g\)/);
   assert.ok(main.indexOf("setBackgroundDrawable(new ColorDrawable(AppearancePlugin.ground(this)))") < main.indexOf("super.onCreate"), "window colour before the first frame");
   // night mode is set again only when it changes (setting it again can redraw the screen)
   assert.match(pl, /getDefaultNightMode\(\) != want/); assert.match(pl, /getInt\("nm", -1\) != m/);

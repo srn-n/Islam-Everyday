@@ -16,7 +16,7 @@ test("phone status and navigation bars follow the theme from the first frame", (
   assert.equal((ma.match(/AppearancePlugin\.bars\(this\);/g) || []).length, 1);
   assert.ok(ma.indexOf("AppearancePlugin.bars(this);") > ma.indexOf("super.onCreate(savedInstanceState);"), "after super.onCreate");
   assert.doesNotMatch(ma.slice(0, ma.indexOf("super.onCreate(savedInstanceState);")), /getDecorView|bars\(/, "nothing reaches the decor view before it");
-  assert.match(ap, /getBridge\(\)\.getWebView\(\)\.setBackgroundColor\(g\);\n\s*\} catch \(Exception ignored\) \{\}\n\s*bars\(getActivity\(\)\);/, "and when the appearance changes");
+  assert.match(ap, /paint\(getActivity\(\), getBridge\(\)\);\n\s*bars\(getActivity\(\)\);/, "and when the appearance changes"); // 13 Dec 2026: paint() also sets the WebView's colour
   assert.match(boot, /Capacitor\.nativePromise\("SystemBars", "setStyle", \{ style: dark \? "DARK" : "LIGHT" \}\)/, "the page sets it before app.js too");
 });
 

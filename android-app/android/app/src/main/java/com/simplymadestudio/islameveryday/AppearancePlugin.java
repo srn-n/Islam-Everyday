@@ -55,6 +55,30 @@ public class AppearancePlugin extends Plugin {
     /** The page's ground colour for this start: what is behind the page, so the first frame already matches it. */
     static int ground(Context c) { return isDark(c) ? DARK_GROUND[darkTheme(c)] : LIGHT_GROUND[lightTheme(c)]; }
 
+    /**
+     * 13 Dec 2026 (owner: "at the opening the status bar shows Sandstone Teal for a second or two, then the theme's
+     * colour"). Capacitor's SystemBars paints the window behind the status bar with the activity theme's
+     * android:windowBackground (the default ground) when it starts, and again whenever the page sets the bar style; until
+     * the page reaches under the status bar, that is the colour seen there. A small style per theme
+     * (res/values/ground_themes.xml, tools/launch-themes.mjs) applied over the activity theme makes that colour the chosen
+     * theme's ground, so every repaint by SystemBars uses the right one.
+     */
+    static final int[] LIGHT_STYLE = { R.style.Ground_Sandstone, R.style.Ground_Sage, R.style.Ground_Sky },
+        DARK_STYLE = { R.style.Ground_Jade, R.style.Ground_Indigo, R.style.Ground_Teal };
+    static int groundStyle(Context c) { return isDark(c) ? DARK_STYLE[darkTheme(c)] : LIGHT_STYLE[lightTheme(c)]; }
+
+    /** The window, the view behind the status bar and the WebView in the theme's ground, now and for later repaints. */
+    static void paint(Activity a, com.getcapacitor.Bridge b) {
+        if (a == null) return;
+        try {
+            int g = ground(a);
+            a.getTheme().applyStyle(groundStyle(a), true);
+            a.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(g));
+            a.getWindow().getDecorView().setBackgroundColor(g);
+            if (b != null && b.getWebView() != null) b.getWebView().setBackgroundColor(g);
+        } catch (Exception ignored) {}
+    }
+
     /** The launch theme of the chosen light/dark pair (res/values-v31/launch_themes.xml). */
     // Named directly (not looked up by name), so the build keeps all 9. Rows: light theme; columns: dark theme.
     static final int[][] LAUNCH = {
@@ -119,12 +143,9 @@ public class AppearancePlugin extends Plugin {
         getActivity().runOnUiThread(() -> {
             apply(getContext(), mode);
             applySplash(getActivity());
-            // The window and the WebView behind the page take the new ground at once (seen if the page ever pauses).
-            try {
-                int g = ground(getActivity());
-                getActivity().getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(g));
-                if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(g);
-            } catch (Exception ignored) {}
+            // The window, the view behind the status bar and the WebView take the new ground at once (13 Dec 2026: and the
+            // activity theme too, so the status bar keeps it when SystemBars repaints).
+            paint(getActivity(), getBridge());
             bars(getActivity());
         });
         call.resolve();

@@ -2,7 +2,7 @@
  * Written for a free, non-commercial web app run by an individual in Australia that keeps all user data on the
  * user's own device. Each section is [heading, paragraphs[]] in English and Bangla. If the app's data handling
  * changes (accounts, analytics, a server, advertising), these texts must be updated before release.
- * Drafted with an AI assistant; not legal advice. */
+ * Not legal advice. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;

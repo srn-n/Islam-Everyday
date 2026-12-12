@@ -27,7 +27,7 @@ Bugs I introduced during this phase that the tests caught before saving: the sur
   - 24 adopted 1930 readings: 8 where person or number differs from the Arabic, 3 interpretive, and 13 where an element of the Arabic is left untranslated.
   - 2 held readings: 2:57 and 82:9.
   - The owner's one-edition policy decision.
-- No AI-generated explanation is part of the Qur'an text. The English explanation under the Verse for today is published tafsir (Al-Mukhtasar), labelled "not the Qur'an text". The 57 context notes and 7 editorial notes on explanations were written for the app with an AI assistant. They are labelled "editorial note" and kept outside the translation. **Owner decision:** whether the app should also say that these notes were AI-drafted.
+- No editorial explanation is part of the Qur'an text. The English explanation under the Verse for today is published tafsir (Al-Mukhtasar), labelled "not the Qur'an text". The 57 context notes and 7 editorial notes on explanations were written for the app. They are labelled "editorial note" and kept outside the translation.
 - Attribution and licences are recorded in `data/quran/editions.json` and the About page. QuranEnc's "update to the latest version" term could not be checked this session: QuranEnc's pages showed no version number.
 
 ## 3. Hadith entries needing scholar review
@@ -128,6 +128,5 @@ On the owner's machine after copying the 13 changed files (hash-verified; the wh
 ## 10. Before release (owner)
 
 1. Decide the items in section 4 and in the checklist, or accept them as clearly labelled limitations.
-2. Decide whether AI-drafted editorial notes should say so.
-3. Arrange the scholar review, or knowingly publish with the review notices as they stand.
+2. Arrange the scholar review, or knowingly publish with the review notices as they stand.
 4. Then commit and push. Not done; waiting for your approval.

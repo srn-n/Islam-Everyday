@@ -2,7 +2,7 @@
 # Each narrative joins the story's source parts (stories_*.py) into one readable account in order. It adds no
 # names, numbers, places, dialogue or events beyond those parts; connecting sentences only link what the parts say.
 # Words in double quotation marks are copied exactly from the story's own parts (checked by build.py).
-# Draft, written with an AI assistant; pending review by a qualified scholar.
+# Draft; pending review by a qualified scholar.
 N = {}
 
 N["adam"] = (

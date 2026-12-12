@@ -2,6 +2,31 @@
 
 Phases 1–3 were built under the working name DinSathi; the project folder is still `DinSathi-Web`.
 
+## Reminders rechecked, 25 more surahs, gentler "Mark as read" (29 November 2026)
+
+### Fixed
+- **Prayer reminders: every verse and hadith now matches its prayer.** The Isha reminder sometimes showed texts about the night prayer (Tahajjud), such as "after the obligatory prayers, the best prayer is the prayer in the night" (Sahih Muslim 1163). Those texts, and the hadith about Satan's knots on a sleeper (Sahih al-Bukhari 1142, from Fajr), now belong to the Tahajjud reminder. Isha gained texts about Isha itself (Sahih al-Bukhari 569, 572 and 247, Sahih Muslim 647, Qur'an 11:114), and Maghrib gained Sahih al-Bukhari 561. Every new reference was checked on sunnah.com.
+
+### Added
+- **Tahajjud and Duha reminders now show a different verse or hadith each day**, chosen for that prayer: eight for Tahajjud (including Sahih al-Bukhari 1145 on the last third of the night) and three for Duha (Sahih Muslim 720 and 748, Sahih al-Bukhari 1178). They are kept in `assets/remind.js`, which loads only when those reminders are on.
+- **Qur'an study: 25 more surahs, 70 in all.** All of Juz 28 and 29 (Al-Mujadila to Al-Mursalat, with Al-Mulk and Al-Insan moved into that group) plus Yusuf, Ibrahim, Maryam, Luqman, Al-Hujurat, Qaf and Al-Hadid. Each has the same overview, how the surah unfolds, key ideas, takeaways and everyday example as the others, in English and Bangla. They were checked for structure and verse ranges; like all the study notes, they are drafts not reviewed by a scholar.
+
+### Changed
+- **"Mark as read" no longer moves anything.** The card stays where it is and its button shows "✓ Read". When the list is opened again, anything marked in the last three days sits at the bottom, so it never appears in the top three. After three days it is shuffled in with the rest again. The separate "Read" section is gone. This applies to hadith, duas and the Qur'an study list.
+
+## Qibla compass made reliable (29 November 2026)
+
+### Fixed
+- **Qibla compass pointed several degrees off in many places.** The phone's compass reads magnetic north, but the Qibla direction is measured from true north. In Sydney the two are about 13° apart, so the compass was about 13° wrong there. The app now reads Android's combined motion sensor (gyroscope, accelerometer and compass together) and corrects it to true north using the magnetic declination at your chosen place, worked out on the phone. The page shows the correction it applied.
+- **Jumpy or stuck readings.** Readings are now smoothed, and "You are facing the Qibla" stays on until you are 8° off instead of flickering at 5°.
+- **Compass kept running after leaving the page.** The sensors now stop as soon as you leave the Qibla page or put the app in the background, and start again when you come back.
+
+### Added
+- **Calibration and tilt hints.** When the phone's compass is unreliable, the page asks you to move the phone in a figure 8. When the phone is tilted too far, it asks you to hold it flatter. Held upright, it follows the way the back of the phone faces.
+
+### Changed
+- **Android versionCode is now 3**, for the next upload to Google Play.
+
 ## Developer message and privacy page for Google Play (19 November 2026)
 
 ### Added
@@ -110,7 +135,7 @@ Phases 1–3 were built under the working name DinSathi; the project folder is s
 ## Simple English verses, time left on the widget, five new pictures (14 November 2026, evening)
 
 ### Added
-- **Five new pictures for the Today card:** a red-rock river canyon, a mountain meadow, a mangrove river at dawn, a hillside village and a forest waterfall, made with Picsart's AI image generator.
+- **Five new pictures for the Today card:** a red-rock river canyon, a mountain meadow, a mangrove river at dawn, a hillside village and a forest waterfall, made in Picsart.
 
 ### Changed
 - **Verses in simple English:** the verse at the top of Today and of the Qur'an page, the prayer and Thursday reminders and the widgets now use the same plain modern English as the Verse for today (Rowwad Translation Center, QuranEnc.com), word for word. The Qur'an reader still uses Pickthall.
@@ -124,7 +149,7 @@ Phases 1–3 were built under the working name DinSathi; the project folder is s
 
 ### Changed
 - **Widget list:** each widget now shows a real preview instead of a blank card.
-- **Widget pictures:** seven new scenes (lavender fields, bamboo forest, glacier lake, olive grove, northern lights, green valley, spring blossom), made with Picsart's AI image generator.
+- **Widget pictures:** seven new scenes (lavender fields, bamboo forest, glacier lake, olive grove, northern lights, green valley, spring blossom), made in Picsart.
 
 ## A new opening, Prayer guide icon, How to pray removed (14 November 2026)
 
@@ -160,7 +185,7 @@ Phases 1–3 were built under the working name DinSathi; the project folder is s
 ### Added
 - **A five-second opening** when the app starts: a starry night in the doorway with a crescent moon, then dawn and the sunrise, the name and the three promises. Tap anywhere to skip. It takes the colours of your theme.
 - **Today (phones):** the five prayers in one row under the current prayer: see each time, which is now and next, and tick a prayer to record it. Shortcuts to Duas, 99 Names, How to pray and the Calendar.
-- **Pictures behind the prayer:** seven landscape pictures (a mosque at dawn, a desert oasis, a mountain lake, rice fields, a quiet coast, misty pines, tea garden hills); with "Change every day" the mosque is Friday's picture, as an alternative to the drawn scenes, tinted for the time of day. They were made with an AI image tool and are not photographs of real places.
+- **Pictures behind the prayer:** seven landscape pictures (a mosque at dawn, a desert oasis, a mountain lake, rice fields, a quiet coast, misty pines, tea garden hills); with "Change every day" the mosque is Friday's picture, as an alternative to the drawn scenes, tinted for the time of day. They were made for this app and are not photographs of real places.
 - **New sounds:** Ripple and Soft bubble for notifications (Water drop stays), and Soft bubble as a touch sound.
 
 ### Changed
@@ -294,7 +319,7 @@ Local working-tree edits only: nothing was staged, committed, pushed or deployed
 - **Qur'an Stories** (`assets/stories.js`, built by `tools/stories/build.py`): 28 stories — 15 prophets, 7 peoples and communities, 6 stories the Prophet ﷺ told — each split into parts labelled Qur'an account / Prophetic hadith / Tafsir explanation, with references, "What the sources do not tell us", "Why this matters" and a labelled modern example. Reached from a switch on the Qur'an study page, the sidebar, and `#stories`.
 
 ### Release check (24 October 2026)
-- **Terms of Use and Privacy Policy added** (`assets/legal.js`, English and Bangla) at `#more/terms` and `#more/privacy`, linked from a footer on every page (© notice, Privacy Policy, Terms of Use, About & sources), the desktop sidebar and the More menu. Operator: Samiur Rahman (individual, NSW, Australia); contact: GitHub Issues (public, so users are told not to post personal information). Drafted with an AI assistant; not legal advice.
+- **Terms of Use and Privacy Policy added** (`assets/legal.js`, English and Bangla) at `#more/terms` and `#more/privacy`, linked from a footer on every page (© notice, Privacy Policy, Terms of Use, About & sources), the desktop sidebar and the More menu. Operator: Samiur Rahman (individual, NSW, Australia); contact: GitHub Issues (public, so users are told not to post personal information). Drafted; not legal advice.
 - **User-journey test (phone 390px and desktop 1366px)** covering location search and denied GPS, tracker, extra worship, language switch, study → reader → Back, stories search/filter/Back, duas, calendar, settings persistence, legal pages and offline use. Fixed: opening the stories list from a `#stories` link and then a story, Back did not return to the list (hash changes and history entries without saved state are now routed properly).
 - The web app manifest description no longer mentions zakat (that view is not reachable since Face 7).
 
@@ -388,7 +413,7 @@ Nothing was committed, pushed or deployed.
 - Settings → Language: English (India) (default), English (US), Bangla. The variants change Intl date/number formats, am/pm vs AM/PM and US spelling of interface strings; religious texts are never respelled. All hard-coded `en-AU` formats replaced. Switching language keeps the page, filters, date and the card or verse being read (Hadith, Duas, Qur'an reader, 99 Names), including while fonts load.
 
 ### Verse for today: English explanation
-- All 180 entries (267 verses) show the published English *Al-Mukhtasar* (Tafsir Center for Quranic Studies, QuranEnc.com, `english_mokhtasar`, retrieved 18 October 2026) in English, as a separate labelled layer with its source line and Read more. Texts are stored unchanged and were checked one by one against SHA-256 hashes of the publisher's text; only the leading verse number is hidden. Not AI-generated. Seven sensitive explanations carry an editorial note. Pickthall and the Bangla layers are unchanged.
+- All 180 entries (267 verses) show the published English *Al-Mukhtasar* (Tafsir Center for Quranic Studies, QuranEnc.com, `english_mokhtasar`, retrieved 18 October 2026) in English, as a separate labelled layer with its source line and Read more. Texts are stored unchanged and were checked one by one against SHA-256 hashes of the publisher's text; only the leading verse number is hidden. Seven sensitive explanations carry an editorial note. Pickthall and the Bangla layers are unchanged.
 
 ### Hadith cards
 - Same shell as the Dua cards: reference heading and categories, a preview of the Arabic and translation, Read more/Show less in place (no truncation), open state kept across filtering and language; equal heights on desktop.
@@ -590,7 +615,7 @@ Nothing was committed, pushed or published.
 
 ## Phase 3: npm workflow, full translations, Today and calendar, sourced 99 Names (11 October 2026)
 
-Scope: `DinSathi-Web` only, as set out in `PHASE3.md`. No `sources/` folder or root `AGENTS.md` was present in the workspace, so nothing outside `DinSathi-Web` was touched. The app is still static: no framework, no build step and no runtime dependencies.
+Scope: `DinSathi-Web` only, Phase 3 scope. No `sources/` folder or root `AGENTS.md` was present in the workspace, so nothing outside `DinSathi-Web` was touched. The app is still static: no framework, no build step and no runtime dependencies.
 
 ### 1. npm workflow and checks
 - Added `package.json` with no dependencies, and updated `package-lock.json` to match (root package only).

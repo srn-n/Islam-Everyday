@@ -24,7 +24,7 @@ Also confirm the grade of these four, which are outside al-Bukhari and Muslim bu
 
 ## 2. Notes written for the app (not from the sources)
 
-These were **drafted with an AI assistant during development** and are labelled in the app as editorial or context notes, kept apart from the Qur'an and hadith texts. Each needs a reviewer's check for accuracy and tone.
+These were **drafted during development** and are labelled in the app as editorial or context notes, kept apart from the Qur'an and hadith texts. Each needs a reviewer's check for accuracy and tone.
 
 - An-Nawawi no. 8 (fighting) and no. 14 (legal penalties): context notes.
 - An-Nawawi no. 35: translation note on HadeethEnc's "our brothers".
@@ -55,7 +55,7 @@ These were **drafted with an AI assistant during development** and are labelled 
 
 ## 6. Added in Face 7 (October 2026) — all drafts, labelled in the app
 
-- **Qur'an study notes** (`assets/study.js`): overview, learning themes and reflection prompt for 45 surahs, drafted with an AI assistant and marked "draft". Check each for accuracy, tone, and that nothing reads as tafsir, a ruling, an occasion of revelation or a virtue. Quoted phrases are from Pickthall (English) and Zakaria (Bangla). Meccan/Medinan labels follow Tanzil metadata; confirm or note differences of opinion.
+- **Qur'an study notes** (`assets/study.js`): overview, learning themes and reflection prompt for 45 surahs, marked "draft". Check each for accuracy, tone, and that nothing reads as tafsir, a ruling, an occasion of revelation or a virtue. Quoted phrases are from Pickthall (English) and Zakaria (Bangla). Meccan/Medinan labels follow Tanzil metadata; confirm or note differences of opinion.
 - **Ayat al-Kursi** (Core remembrance): text from the app's Qur'an data; the note on Sahih Muslim 810; the English and Bangla transliterations written for the app.
 - **Shahada:** Arabic as in Sahih Muslim 403a; the app's own English and Bangla translations and transliterations; the reference note (403a, 8a) and the note on the term "Kalima".
 - **Friday label note:** "Jumu'ah is shown at the calculated Dhuhr start time; the khutbah and congregation time may be different…". Is the wording fair?

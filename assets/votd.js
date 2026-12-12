@@ -14,7 +14,7 @@
  * local date always gives the same entry. There is no random choice at run time (the order was shuffled once, here).
  *
  * review: "checked" = one of the Phase 5 passages, read in full with the verses before it and the Al-Mukhtasar
- * Bangla tafsir; "selected" = added 11 Dec 2026 (chosen with ChatGPT, checked for overlap and context, ctx where the
+ * Bangla tafsir; "selected" = added 11 Dec 2026 (chosen and checked for overlap and context, ctx where the
  * passage addresses someone); "source" = a HadeethEnc entry graded authentic or good there. None of these means
  * reviewed by a scholar. why: the editorial reason for choosing it (not shown in the app). ctx: an editorial note.
  */

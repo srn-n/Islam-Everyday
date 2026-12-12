@@ -1,6 +1,6 @@
-import subprocess, time, sys, json
+import subprocess, time, sys, json, os
 from playwright.sync_api import sync_playwright
-ROOT="/home/claude/ie4"; PORT=8771
+ROOT=os.environ.get("IE_ROOT", "."); PORT=8771
 FAKE = r"""
 (() => {
   const L = {};

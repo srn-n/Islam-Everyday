@@ -1,7 +1,7 @@
 # Islam Everyday: the pictures behind the prayer (Settings -> Pictures), Nov 2026.
-# The first seven source pictures were generated with Figma's AI image tool (file "Islam Everyday - hero pictures" in
-# the owner's Figma drafts) and exported as PNG. The last five (14 Nov 2026) were generated in Picsart's AI Playground
-# (GPT Image 2.5 Sunburst, 2K, 16:9) on the owner's account and downloaded as PNG (2560 x 1440). This turns them into
+# The first seven source pictures were made in Figma (file "Islam Everyday - hero pictures" in the owner's Figma
+# drafts) and exported as PNG. The last five (14 Nov 2026) were made in Picsart on the owner's account and downloaded
+# as PNG (2560 x 1440). This turns them into
 # the two WebP sizes the app uses (pictures missing from the folder are skipped, so one batch can be redone alone):
 #   python3 tools/hero-pictures.py <folder with <name>.png for the names below>
 import os, sys

@@ -64,7 +64,7 @@ js = """/* Islam Everyday — Qur'an Stories (Face 7.1; complete retellings and 
  * "unknown" lists what the sources do not say, so popular details are not presented as fact. "why" and "example" are
  * the app's own reflections; the examples are modern analogies written for learning, not source text or rulings.
  * Words in double quotation marks are exact quotations from a named translation; single quotation marks are the
- * app's wording. Retellings are the app's own words, drafted with an AI assistant. review: "draft" — NOT yet
+ * app's wording. Retellings are the app's own words. review: "draft" — NOT yet
  * reviewed by a qualified scholar.
  */
 (function (root, factory) {

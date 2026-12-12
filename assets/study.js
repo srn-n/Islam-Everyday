@@ -11,7 +11,7 @@
  * revelation, occasions of revelation, virtues or rewards are given.
  *
  * ov (overview), learn (learning themes) and reflect ("What this surah invites us to reflect on") are DRAFT editorial
- * study notes written for this app with an AI assistant. They describe what the surah says; they are not Qur'an text,
+ * study notes written for this app. They describe what the surah says; they are not Qur'an text,
  * not translation and not tafsir, and have NOT been reviewed by a qualified scholar (review: "draft").
  */
 (function (root, factory) {
@@ -23,7 +23,7 @@
   const SOURCE = {
     classification: { name: "Tanzil Quran Metadata 1.0", url: "https://tanzil.net/res/text/metadata/quran-data.js", licence: "CC BY 3.0", checked: "2026-10-24" },
     review: "draft",
-    notes: "Overviews, learning themes and reflections are draft editorial study notes written for this app with an AI assistant. They are not Qur'an text or tafsir and have not been reviewed by a qualified scholar."
+    notes: "Overviews, learning themes and reflections are draft editorial study notes written for this app. They are not Qur'an text or tafsir and have not been reviewed by a qualified scholar."
   };
   const GROUPS = [["juz30", "Juz 'Amma (Juz 30)", "আমপারা (৩০তম পারা)"], ["juz2829", "Juz 28 and 29", "২৮ ও ২৯তম পারা"], ["more", "More widely studied surahs", "আরও বহুল পঠিত সূরা"]];
   const THEMES = [

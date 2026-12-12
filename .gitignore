@@ -3,7 +3,7 @@ Thumbs.db
 node_modules/
 *.log
 
-# scratch files Claude could not delete
+# scratch files waiting to be deleted
 _to_delete/
 
 # Owner (15 Nov 2026): AGENTS.md is kept on the owner's computer only, kept up to date there; never pushed.

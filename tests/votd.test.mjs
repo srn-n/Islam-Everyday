@@ -108,7 +108,7 @@ test("no random choice anywhere in the Daily Ayah path; language does not change
   assert.match(body, /e\.ctx\[st\.lang\]/, "context note in the current language");
 });
 
-test("hadith days: none repeats a hadith from the Hadith page; removed items stay out (11 Dec 2026 review with ChatGPT)", () => {
+test("hadith days: none repeats a hadith from the Hadith page; removed items stay out (11 Dec 2026 review)", () => {
   const page = read("assets/hadith.js");
   const pageIds = new Set((page.match(/hadeethenc[^"]*?(\d{3,6})/g) || []).map(x => x.match(/(\d{3,6})$/)[1]));
   assert.ok(pageIds.size >= 30, "Hadith page ids found");

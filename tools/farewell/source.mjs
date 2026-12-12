@@ -1,6 +1,6 @@
 // The Farewell Sermon page (7 Dec 2026, owner). Source for tools/farewell/build.mjs → assets/farewell.js.
-// Research: ChatGPT (owner's account, 7 Dec 2026, chat "Farewell Sermon Research Report"; findings in AGENTS.md), shortlisted items
-// checked by Claude: HadeethEnc API entries 10622 and 10104, sunnah.com muslim:1679a, the scholars' wording.
+// Research (7 Dec 2026), with the shortlisted items checked: HadeethEnc API entries 10622 and 10104, sunnah.com
+// muslim:1679a, the scholars' wording.
 // Narration texts are NOT written here: build.mjs copies them unchanged from tools/farewell/hadeethenc/*.json.
 // Everything below is our own wording (summaries and notes), never presented as a quotation. Not reviewed by a scholar.
 

@@ -43,7 +43,7 @@ test("pictures behind the prayer: twelve (seven Figma, five Picsart), small file
     const f = readFileSync(p(`assets/heroes-img/${k}${s}.webp`)); assert.equal(f.toString("latin1", 0, 4), "RIFF"); assert.equal(f.toString("latin1", 8, 12), "WEBP");
     assert.equal(f.readUInt32LE(4) + 8, f.length, `${k}${s} whole file`); assert.ok(f.length < 110e3, `${k}${s} small`);
     assert.ok(I18N.en["ph_" + k] && I18N.bn["ph_" + k]); }
-  assert.match(I18N.en.ph_note, /AI image tool/); assert.match(app, /Figma's AI image tool/); assert.match(app, /Picsart's AI Playground/);
+  assert.match(I18N.en.ph_note, /not photographs of real places/); assert.match(app, /Figma \(the first seven\) and Picsart \(the last five/);
   assert.match(app, /const sceneToday = \(\) => \{ const ph = st\.heroKind === "photo", list = ph \? PHOTOS : SCENES;/);
   assert.match(css, /\.sky\[data-p="night"\] \.sky-tint\{/);
 });

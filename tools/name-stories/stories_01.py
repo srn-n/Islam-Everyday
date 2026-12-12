@@ -1,7 +1,7 @@
 # Face 7.2 — 99 Names: an everyday story for each name, written for this app as a teaching example.
 # Each story is an illustration, not a source-based claim: it helps a reader relate the meaning given in the name's
 # explanation to ordinary life. No human quality in a story is a measure of Allah's; the closing lines point from the
-# small human picture to how much greater the name is. Draft, written with an AI assistant; pending scholarly review.
+# small human picture to how much greater the name is. Draft; pending scholarly review.
 N = {}
 
 N["ar-rahman"] = (

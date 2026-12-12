@@ -3,9 +3,8 @@
 #   large  (Verse, large): lavender bamboo glacier olive aurora valley blossom   (generated 14 Nov 2026)
 #   prayer (Prayer times): orchard fjord oasis heather terraces birch lagoon     (generated 16 Nov 2026)
 #   verse  (Verse):        maple cliffs savanna tulips river bluebell starry     (generated 16 Nov 2026)
-# All made with Picsart's AI image generator (AI Playground, GPT Image 2.5 Sunburst, 2K 16:9, in the owner's Picsart
-# account; scenes other than the hero pictures), saved as PNG (2560 x 1440). They show no real place. (A first set made
-# with Figma's AI image tool on 13 Nov was replaced on 14 Nov.)
+# All made in Picsart (the owner's account; scenes other than the hero pictures), saved as PNG (2560 x 1440). They show
+# no real place. (A first set made in Figma on 13 Nov was replaced on 14 Nov.)
 # This makes the one WebP size the app uses (the widget crops it to its own shape on the phone):
 #   python3 tools/widget-pictures.py <folder with <name>.png>   (converts every listed name found in the folder)
 import os, sys

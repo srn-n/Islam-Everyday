@@ -1,7 +1,7 @@
-import sys, base64
+import sys, base64, os
 from PIL import Image
 from playwright.sync_api import sync_playwright
-S="/home/claude/shots"; FONTS="file:///home/claude/ie4/assets/fonts.css"
+S=os.environ.get("IE_SHOTS", "shots"); FONTS="file://" + os.path.abspath(os.environ.get("IE_ROOT", ".")) + "/assets/fonts.css"
 TH={ # bg top, bg bottom, title ink, sub ink
  "sky":("#eef3f8","#cdd9e6","#132c44","#3d5a78"),
  "mint":("#eef6f3","#cbe3db","#0d3a33","#3c6b61"),

@@ -1,4 +1,4 @@
-# 29 Nov 2026: 25 more surahs (Juz 28-29 and seven widely studied surahs). Drafted with ChatGPT for the owner,
+# 29 Nov 2026: 25 more surahs (Juz 28-29 and seven widely studied surahs). Drafted for the owner,
 # checked for structure and verse ranges (tools/study-notes/raw/check.py). DRAFT, not reviewed by a scholar.
 # Bangla verse numbers in Bangla digits, like the other notes files.
 N = {}

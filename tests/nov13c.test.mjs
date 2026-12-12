@@ -80,7 +80,7 @@ test("widget pictures (16 Nov): each widget its own seven local WebP files, othe
     assert.equal(b.subarray(0, 4).toString("latin1"), "RIFF"); assert.equal(b.subarray(8, 12).toString("latin1"), "WEBP");
     assert.ok(b.length < 160e3, k + " size " + b.length);
   }
-  for (const k of ["wg_set", "wg_set_h", "wg_pics", "wg_ai"]) both(k);
+  for (const k of ["wg_set", "wg_set_h", "wg_pics", "wg_pnote"]) both(k);
   for (const k of ["wg_plain", "wg_auto", "wg_now", "wp_lavender"]) assert.doesNotMatch(app, new RegExp(`t\\("${k}"\\)`));
   assert.match(app, /\$\{NATIVE \? `<li class="set-block" id="set-wg">/, "Settings section only in the Android app");
   assert.doesNotMatch(app, /data-act="wg(kind|auto|pic)"|st\.wgMode =|st\.wgPic =/, "no picture choice in Settings");

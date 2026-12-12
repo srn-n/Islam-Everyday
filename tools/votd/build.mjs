@@ -1,8 +1,8 @@
 // Builds assets/votd.js (the yearly Verse for today schedule) and assets/votd-hadith.js (11 Dec 2026, owner).
 // Run: node tools/votd/build.mjs   then python3 tools/import-rwwad-subset.py <english_rwwad.sqlite> <version>
 //
-// Sources: base-180.json (the reviewed 180 passages of Phase 5, unchanged), new-quran.txt (80 passages chosen with
-// ChatGPT on 11 Dec 2026 and checked against the 180 for overlap), ctx-new.json (context notes, our words),
+// Sources: base-180.json (the reviewed 180 passages of Phase 5, unchanged), new-quran.txt (80 passages chosen on
+// 11 Dec 2026 and checked against the 180 for overlap), ctx-new.json (context notes, our words),
 // hadith.json ([{id: HadeethEnc id, theme}]) with tools/votd/hadeethenc/<id>-{ar,en,bn}.json (HadeethEnc API, unchanged).
 // Order: every entry once per cycle, in one fixed shuffled order (seeded, so every build gives the same order).
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -53,7 +53,7 @@ const js = `/* Islam Everyday — Verse for today: a ${all.length}-day yearly sc
  * local date always gives the same entry. There is no random choice at run time (the order was shuffled once, here).
  *
  * review: "checked" = one of the Phase 5 passages, read in full with the verses before it and the Al-Mukhtasar
- * Bangla tafsir; "selected" = added 11 Dec 2026 (chosen with ChatGPT, checked for overlap and context, ctx where the
+ * Bangla tafsir; "selected" = added 11 Dec 2026 (chosen and checked for overlap and context, ctx where the
  * passage addresses someone); "source" = a HadeethEnc entry graded authentic or good there. None of these means
  * reviewed by a scholar. why: the editorial reason for choosing it (not shown in the app). ctx: an editorial note.
  */

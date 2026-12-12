@@ -1,4 +1,4 @@
-// 11 Dec 2026 (owner): widget pictures once a day, prayer-time lines checked with ChatGPT (and the morning hero),
+// 11 Dec 2026 (owner): widget pictures once a day, prayer-time lines reviewed (and the morning hero),
 // the Verse for today as a yearly cycle with hadith days, Rowwad 1.0.22.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -16,7 +16,7 @@ test("widget pictures change once a day, at midnight, by the phone's own date", 
   assert.match(read(J + "PrayerWidget.java"), /if \(pc > 0 && \(next <= 0 \|\| pc < next\)\) next = pc;/);
 });
 
-test("prayer lines (ChatGPT review): Surah Al-Asr is not an Asr-prayer line; Isha has no bedtime hadith", () => {
+test("prayer lines (review): Surah Al-Asr is not an Asr-prayer line; Isha has no bedtime hadith", () => {
   assert.ok(!refs("asr").includes("Q103:1"), "103 swears by time, not the Asr prayer");
   assert.ok(!refs("asr").includes("Sahih Muslim 251"));
   assert.ok(refs("asr").includes("Sahih Muslim 608"));

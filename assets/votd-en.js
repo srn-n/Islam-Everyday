@@ -36,7 +36,6 @@
  "retrieved": "2026-10-18",
  "url": "https://quranenc.com/api/v1/translation/sura/english_mokhtasar/{s}",
  "kind": "published-tafsir",
- "ai": false,
  "status": "published; not independently reviewed by a qualified scholar for this app",
  "fingerprint": "d69cf3d34f7e3b25",
  "count": 267

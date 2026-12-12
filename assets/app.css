@@ -1527,7 +1527,7 @@ nav.tabs button span{transition:color .25s,transform .35s var(--bounce)}
 .sky[data-kind="photo"][data-p="night"] .sky-photo{filter:saturate(.55) brightness(.85)}
 .sc-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--surface-2)}
 .sc-kind{margin-bottom:12px}
-.sc-ai{margin-top:10px}
+.sc-pnote{margin-top:10px}
 
 /* ---------- Opening (Nov 2026, 14th): four seconds, new style ----------
    The doorway (the logo) stays still while the sky fills it and the sun rises inside it; a soft glow comes up behind

@@ -95,7 +95,7 @@ export const DUHA = [
     h(`${SB} 1178`, `${SBb} ১১৭৮`, "https://sunnah.com/bukhari:1178", "Abu Hurairah said: My dear friend (the Prophet ﷺ) advised me to keep three things until I die: fasting three days every month, the Duha prayer, and praying Witr before I sleep.", "আবু হুরায়রা বলেন: আমার প্রিয় বন্ধু (নবী ﷺ) আমাকে তিনটি কাজের উপদেশ দিয়েছেন, মৃত্যু পর্যন্ত ছাড়ব না: প্রতি মাসে তিন দিন রোজা, দুহার নামাজ, আর ঘুমানোর আগে বিতর।"),
     h(`${SM} 748`, `${SMb} ৭৪৮`, "https://sunnah.com/muslim:748a", "The prayer of those who keep turning back to Allah is when the young camels feel the heat of the sun (the Duha prayer, once the morning has warmed up).", "আল্লাহর দিকে বারবার ফিরে আসা মানুষদের নামাজ হলো যখন উটের বাচ্চারা রোদের তাপ টের পায় (অর্থাৎ সকাল ভালোভাবে গরম হলে দুহার নামাজ)।")
 ];
-// 11 Dec 2026 (owner, ChatGPT review): between sunrise and Dhuhr no prayer is current, and the Today hero showed
+// 11 Dec 2026 (owner, review): between sunrise and Dhuhr no prayer is current, and the Today hero showed
 // Dhuhr's line all morning. It now shows these forenoon lines: the Duha hadiths and Ad-Duha's oath by the forenoon.
 export const FORENOON = [q(93, 1, 2), ...DUHA];
 export const HADITH_HERO = h("Sunan Abi Dawud 3660", "সুনান আবু দাউদ ৩৬৬০", "https://sunnah.com/abudawud:3660",

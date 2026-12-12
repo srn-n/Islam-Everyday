@@ -8,7 +8,7 @@ What has been done so far (checks against sources, not a scholarly review):
 - Hadith, Phase 5.3: 16 more narrations (h25–h40) and an-Nawawi's Forty Hadith (all 42) were retrieved from HadeethEnc.com on 17–18 October 2026; all 504 general and 378 an-Nawawi fields (Arabic, English, Bangla, takhrij and grade) are checked by SHA-256 against the retrieved text (tests/fixtures/hadith-hashes.json). Each an-Nawawi number was opened on sunnah.com/nawawi40 and its Arabic compared with HadeethEnc's; the underlying collection numbers are the ones sunnah.com links.
 - Verse for today: every passage was read with its surrounding verses and the Al-Mukhtasar explanation (QuranEnc). The context notes were written for the app.
 - English translation: compared word by word with three copies of Pickthall's 1930 first edition; see `docs/translation-audit.md`.
-- English explanation under the Verse for today (Phase 5.2): Al-Mukhtasar, English edition, QuranEnc.com, retrieved 2026-10-18; 267 verse explanations stored unchanged and checked by SHA-256 against the publisher's text (fingerprint d69cf3d34f7e3b25). Published commentary, not AI-generated.
+- English explanation under the Verse for today (Phase 5.2): Al-Mukhtasar, English edition, QuranEnc.com, retrieved 2026-10-18; 267 verse explanations stored unchanged and checked by SHA-256 against the publisher's text (fingerprint d69cf3d34f7e3b25). Published commentary.
 - White Days (Hijri calendar, Phase 5.2): four hadith references opened and read on sunnah.com on 18 October 2026; English quotations are sunnah.com's translations; the Bangla lines are summaries written for the app.
 
 ## Reviewer checklist

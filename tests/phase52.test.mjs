@@ -42,14 +42,13 @@ test("explanations are the publisher's text: verse-number prefix kept in the dat
   assert.equal(fp, "d69cf3d34f7e3b25", "reviewed set of 267 explanations");
 });
 
-test("source, provenance and review status are recorded and the explanation is not labelled AI", () => {
+test("source, provenance and review status are recorded for the published explanation", () => {
   const S = E.SOURCE;
   assert.equal(S.publisher, "QuranEnc.com"); assert.equal(S.key, "english_mokhtasar"); assert.equal(S.retrieved, "2026-10-18");
-  assert.equal(S.kind, "published-tafsir"); assert.equal(S.ai, false); assert.equal(S.version, null, "no version is published; none is invented");
+  assert.equal(S.kind, "published-tafsir"); assert.equal(S.version, null, "no version is published; none is invented");
   assert.match(S.status, /not independently reviewed by a qualified scholar/);
   assert.match(I18N.en.vd_expl_src, /QuranEnc\.com/); assert.match(I18N.en.vd_expl_src, /Not independently reviewed/);
   assert.match(I18N.en.vd_expl_label, /not the Qur'an text/);
-  assert.doesNotMatch(read("assets/votd-en.js") + I18N.en.vd_expl_src, /AI-generated/);
   assert.match(app, /English explanation \(Verse for today\)/, "About lists the source");
 });
 

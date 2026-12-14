@@ -57,7 +57,7 @@ test("For women: only in More, confirmed by the woman herself; period days stay 
 test("tracker: a period day keeps the streak without adding to it; excused prayers look different", () => {
   assert.match(app, /for \(let i = 0; i < 400; i\+\+\) \{ const k = dkey\(y, m, d\); if \(full\(k\)\) n\+\+; else if \(!isPd\(k\)\) break;/);
   assert.match(app, /const ex = pd && !o\[p\];/);
-  assert.match(app, /<i class="fg-c\$\{on \? " on" : isPd\(k\) \? " ex" : ""\}/);
+  assert.match(app, /<i class="fg-c p-\$\{p\}\$\{on \? " on" : isPd\(k\) \? " ex" : ""\}/); // 14 Dec 2026: each box knows its prayer
   assert.match(css, /\.tick\.ex\[aria-pressed="false"\] i\{border:1\.8px solid var\(--pd\);background:radial-gradient/, "a ring with a dot, not filled");
   for (const sel of [':root{--pd:', ':root[data-palette="sky"]{--pd:', ':root[data-palette="sandstone"]{--pd:', ':root[data-theme="dark"]{--pd:', ':root[data-palette="indigo"][data-theme="dark"]{--pd:', ':root[data-palette="teal"][data-theme="dark"]{--pd:',
     ':root[data-palette="sage"]{--pd:']) // 11 Dec 2026: Rose, Ember, Violet removed

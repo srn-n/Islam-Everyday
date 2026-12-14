@@ -280,7 +280,7 @@ test("calendar layout: calendar beside a compact side column, White Days full wi
   assert.ok(f.indexOf('class="cal-side"') > f.indexOf('class="card pad cal-card"'));
   assert.ok(f.indexOf('id="cal-detail"') > f.indexOf('class="cal-side"') && f.indexOf('class="card pad cal-plan"') > f.indexOf('id="cal-detail"'));
   assert.ok(f.indexOf("wd-card") > f.indexOf("cal-plan"));
-  assert.match(f, /calFasts\(s\)/); assert.match(fn("calDetail"), /id="fp-note"/, "personal notes are kept");
+  assert.match(f, /calFasts\(s\)/); assert.match(fn("calActHtml"), /id="ca-note"/, "personal notes are kept (14 Dec 2026: in the day's pop-up)");
   assert.match(css, /grid-template-areas:"head head" "cal side" "wd wd"/);
   assert.match(css, /\.wd-card>\.wd-src\{grid-column:1\/-1;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
   for (const k of ["up_title", "fp_list", "fp_none", "up_dates"]) { assert.ok(I18N.en[k]); assert.ok(I18N.bn[k]); }

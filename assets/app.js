@@ -482,7 +482,7 @@ function fardGraph(s) {
   const dnum = k => num(XT.parts(k)[2]);
   const head = days.map(k => { const [yy, mm, dd] = XT.parts(k), isT = k === s.key, sel = k === tk, o = st.log[k] || {}, c = PRAYERS.filter(p => o[p]).length;
     return `<button type="button" class="fg-day${isT ? " today" : ""}${sel ? " sel" : ""}" data-act="tsel" data-k="${k}" aria-pressed="${sel}" aria-label="${esc(t("fg_pick").replace("{d}", longDay(k)))}, ${esc(`${num(c)}/${num(5)}`)}"><span class="fg-wd">${esc(fmt.format(new Date(Date.UTC(yy, mm - 1, dd, 12))))}</span><b>${dnum(k)}</b>${isT ? `<small class="sr">${t("t_today")}</small><i class="fg-tbar" aria-hidden="true"></i>` : ""}</button>`; }).join("");
-  const rows = PRAYERS.map(p => `<span class="fg-p">${t(p)}</span>${days.map(k => { const on = !!(st.log[k] || {})[p]; return `<i class="fg-c${on ? " on" : isPd(k) ? " ex" : ""}${k === tk ? " sel" : ""}${k === s.key ? " today" : ""}"></i>`; }).join("")}`).join("");
+  const rows = PRAYERS.map(p => `<span class="fg-p">${t(p)}</span>${days.map(k => { const on = !!(st.log[k] || {})[p]; return `<i class="fg-c p-${p}${on ? " on" : isPd(k) ? " ex" : ""}${k === tk ? " sel" : ""}${k === s.key ? " today" : ""}"></i>`; }).join("")}`).join("");
   const tot = days.map(k => { const o = st.log[k] || {}; return `<span class="fg-n${k === tk ? " sel" : ""}">${num(PRAYERS.filter(p => o[p]).length)}</span>`; }).join("");
   const sr = days.map(k => { const o = st.log[k] || {}, got = PRAYERS.filter(p => o[p]); return `${longDay(k)}: ${t("fg_sr").replace("{n}", num(got.length))}${got.length ? " (" + got.map(p => t(p)).join(", ") + ")" : ""}${isPd(k) ? ", " + t("pd_btn") : ""}`; }).join(". ");
   return `<figure class="fg" aria-labelledby="fg-h">
@@ -2089,7 +2089,67 @@ const calLoc = () => LT();
 function calInfo(y, m, d, s) {
   const h = hijri(localNoon(y, m, d)), k = dkey(y, m, d), evs = eventsOn(h);
   const wh = !!(h && h.d >= 13 && h.d <= 15), tash = !!(h && h.m === 12 && h.d >= 11 && h.d <= 13);
-  return { y, m, d, k, h, evs, major: evs.filter(e => !e.minor), wh, tash, ram: !!(h && h.m === 9), today: k === s.key, plan: st.fplan[k] || null };
+  // 14 Dec 2026: no fasting on Eid al-Fitr (1 Shawwal), Eid al-Adha (10 Dhul Hijjah) or the days of Tashriq (11–13).
+  const forb = !!(h && ((h.m === 10 && h.d === 1) || (h.m === 12 && h.d >= 10 && h.d <= 13)));
+  const plan = st.fplan[k] || null, fasted = !!((plan && plan.d) || (st.xlog[k] && st.xlog[k].fast));
+  return { y, m, d, k, h, evs, major: evs.filter(e => !e.minor), wh, tash, forb, ram: !!(h && h.m === 9), today: k === s.key, past: k < s.key, plan, fasted, planned: !fasted && !!(plan && plan.f), note: (plan && plan.n) || "" };
+}
+/* 14 Dec 2026 (owner: "when someone clicks a date, a small pop-up just beneath it, not the whole screen, with I have
+   fasted, I want to fast, and a note; each marked in its own colour on the calendar"). Fasts kept are saved with the
+   day (st.fplan[k].d) and, for the 120 days the tracker keeps, also as that day's voluntary fast in the tracker, so
+   the two always agree. A plan (f) is for today and the days ahead; a kept fast (d) for today and the days before. */
+const calCls = i => `${i.fasted ? " fd" : ""}${i.planned ? " fp" : ""}${i.note ? " fn" : ""}`;
+function calActHtml(i) {
+  const noDone = i.forb || (!i.today && !i.past), noPlan = i.forb || i.past;
+  const why = i.forb ? t("ca_forb") : !i.today && !i.past ? t("ca_future") : i.past ? t("ca_past") : "";
+  const df = DTF(calLoc(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(i.y, i.m - 1, i.d, 12)));
+  return `<span class="ca-arrow" aria-hidden="true"></span>
+    <div class="ca-head"><p id="ca-h"><b>${esc(df)}</b><small>${esc(hLong(i.h))}</small></p><button type="button" class="ca-x" data-act="calx" aria-label="${esc(t("ca_close"))}">${ic("x")}</button></div>
+    <div class="ca-btns">
+      <button type="button" class="ca-b ca-d" data-act="calmark" data-v="d" data-k="${i.k}" aria-pressed="${i.fasted}"${noDone ? " disabled" : ""}><i aria-hidden="true"></i><span>${t("ca_done")}</span></button>
+      <button type="button" class="ca-b ca-f" data-act="calmark" data-v="f" data-k="${i.k}" aria-pressed="${i.planned}"${noPlan ? " disabled" : ""}><i aria-hidden="true"></i><span>${t("ca_plan")}</span></button>
+      <button type="button" class="ca-b ca-n" data-act="calnote" data-k="${i.k}" aria-expanded="${!!i.note}" aria-controls="ca-nw"><i aria-hidden="true"></i><span>${t("ca_note")}</span></button>
+    </div>
+    <div class="ca-nw" id="ca-nw"${i.note ? "" : " hidden"}><input type="text" id="ca-note" class="field" data-k="${i.k}" maxlength="140" autocomplete="off" placeholder="${esc(t("fp_note"))}" aria-label="${esc(t("fp_note"))}" value="${esc(i.note)}"><button type="button" class="btn sm" data-act="calx">${t("ca_ok")}</button></div>
+    ${why ? `<p class="ca-why">${why}</p>` : ""}`;
+}
+let calActK = null;
+function showAct(cell) {
+  const pop = $("cal-act"); if (!pop || !cell) return;
+  const [y, m, d] = XT.parts(cell.dataset.k), i = calInfo(y, m, d, snap || snapshot());
+  hidePop(); calActK = i.k; pop.innerHTML = calActHtml(i); pop.hidden = false;
+  const card = cell.closest(".cal-card"), box = card.getBoundingClientRect(), r = cell.getBoundingClientRect(), pw = pop.offsetWidth;
+  const cx = r.left - box.left + r.width / 2; let left = cx - pw / 2; left = Math.max(8, Math.min(left, box.width - pw - 8));
+  pop.style.left = left + "px"; pop.style.top = (r.bottom - box.top + 10) + "px"; pop.style.setProperty("--ax", (cx - left) + "px");
+  cell.setAttribute("aria-expanded", "true");
+  requestAnimationFrame(() => { const q = pop.getBoundingClientRect(), nb = document.querySelector("nav.tabs"), lim = (nb ? nb.getBoundingClientRect().top : innerHeight) - 12;
+    if (q.bottom > lim) scrollBy({ top: q.bottom - lim, behavior: moving() ? "smooth" : "auto" }); });
+}
+function hideAct(focus) {
+  const pop = $("cal-act"); if (!pop || pop.hidden) return; pop.hidden = true;
+  const c = calActK && document.querySelector(`.cal .c[data-k="${calActK}"]`); if (c) { c.removeAttribute("aria-expanded"); if (focus) c.focus({ preventScroll: true }); }
+  calActK = null;
+}
+/* After a mark: the day's cell, the open pop-up, the details and the lists, redrawn in place. */
+function calRefresh(k) {
+  const [y, m, d] = XT.parts(k), s = snap || snapshot(), i = calInfo(y, m, d, s), c = document.querySelector(`.cal .c[data-k="${k}"]`);
+  if (c) { c.classList.toggle("fd", i.fasted); c.classList.toggle("fp", i.planned); c.classList.toggle("fn", !!i.note);
+    const pen = c.querySelector(".c-pen"); if (i.note && !pen) c.insertAdjacentHTML("beforeend", '<i class="c-pen" aria-hidden="true"></i>'); else if (!i.note && pen) pen.remove(); }
+  const pop = $("cal-act"); if (pop && !pop.hidden && calActK === k) for (const b of pop.querySelectorAll("[data-act=calmark]")) b.setAttribute("aria-pressed", b.dataset.v === "d" ? i.fasted : i.planned);
+  const det = $("cal-detail"); if (det && calSel === k) det.innerHTML = calDetail(i);
+  const cf = $("cp-fasts"); if (cf) cf.innerHTML = calFasts(s);
+}
+function calMark(k, v) {
+  const s = snap || snapshot(), o = Object.assign({}, st.fplan[k]), [y, m, d] = XT.parts(k), i = calInfo(y, m, d, s);
+  let on;
+  if (v === "d") {
+    on = !i.fasted; if (on) { o.d = true; delete o.f; } else delete o.d;
+    // The tracker's voluntary fast for the same day, while the tracker keeps it (today and the 119 days before).
+    const keep = new Set(lastDays(s, 120));
+    if (keep.has(k)) { const x = Object.assign({}, st.xlog[k]); if (on) x.fast = true; else delete x.fast; const lg = Object.assign({}, st.xlog); if (Object.keys(x).length) lg[k] = x; else delete lg[k]; st.xlog = XT.prune(lg, keep); }
+  } else { on = !i.planned; if (on) { o.f = true; delete o.d; } else delete o.f; }
+  if (o.f || o.d || o.n) st.fplan[k] = o; else delete st.fplan[k];
+  save(); calRefresh(k); toast(t(v === "d" ? (on ? "ca_done_on" : "ca_done_off") : (on ? "fp_on" : "fp_off")));
 }
 const calLong = i => DTF(calLoc(), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(i.y, i.m - 1, i.d, 12)));
 const hLong = h => h ? `${num(h.d)} ${HM[st.lang][h.m - 1]} ${num(h.y)} ${t("ah")}` : "";
@@ -2098,7 +2158,7 @@ function calMethod() {
   return t("cal_method").replace("{adj}", a ? t("cal_adj").replace("{n}", num((a > 0 ? "+" : "−") + Math.abs(a))) : t("cal_noadj"));
 }
 function calPopHtml(i) {
-  return `<b>${esc(calLong(i))}</b><span>${esc(hLong(i.h))}</span>${i.today ? `<span class="pp">${t("t_today")}</span>` : ""}${i.wh ? `<span class="pp wh">${t("wd_badge")}</span>` : ""}${i.major.map(e => `<span class="pp ev">${esc(L(e))}</span>`).join("")}${i.plan && i.plan.f ? `<span class="pp fp">${t("fp_planned")}</span>` : ""}<small>${t("cal_calc")}</small>`;
+  return `<b>${esc(calLong(i))}</b><span>${esc(hLong(i.h))}</span>${i.today ? `<span class="pp">${t("t_today")}</span>` : ""}${i.wh ? `<span class="pp wh">${t("wd_badge")}</span>` : ""}${i.major.map(e => `<span class="pp ev">${esc(L(e))}</span>`).join("")}${i.fasted ? `<span class="pp fd">${t("ca_fasted")}</span>` : i.planned ? `<span class="pp fp">${t("fp_planned")}</span>` : ""}<small>${t("cal_calc")}</small>`;
 }
 function calDetail(i) {
   const p = i.plan || {};
@@ -2108,8 +2168,9 @@ function calDetail(i) {
     ${i.wh && i.tash ? `<p class="cd-warn" role="note">${t("wd_tash")}</p>` : i.wh && i.ram ? `<p class="note">${t("wd_ram")}</p>` : i.wh ? `<p class="note">${t("wd_day")} <button type="button" class="linkish" data-act="jumpto" data-to="wd-h">${t("wd_more")}</button></p>` : ""}
     <p class="note">${t("cal_eve")}</p>
     <div class="fplan">
-      <label class="fp-row"><input type="checkbox" id="fp-check" data-k="${i.k}"${p.f ? " checked" : ""}${i.tash ? " disabled" : ""}> ${t("fp_check")}</label>
-      <label class="fp-note">${t("fp_note")}<input type="text" id="fp-note" class="field" data-k="${i.k}" maxlength="140" autocomplete="off" value="${esc(p.n || "")}"></label>
+      ${i.fasted || i.planned ? `<p class="fp-st ${i.fasted ? "fd" : "fp"}"><i aria-hidden="true"></i>${t(i.fasted ? "ca_fasted" : "fp_planned")}</p>` : ""}
+      ${p.n ? `<p class="fp-nt"><b>${t("ca_note")}:</b> ${esc(p.n)}</p>` : ""}
+      <button type="button" class="btn ghost sm fp-open" data-act="calopen" data-k="${i.k}">${t("ca_open")}</button>
       <p class="note">${t("fp_h")}</p>
     </div>`;
 }
@@ -2135,8 +2196,8 @@ function vCalendar() {
   for (let d = 1; d <= dim; d++) {
     const i = calInfo(y, m, d, s); if (i.h) hms.add(i.h.m + "/" + i.h.y);
     if (i.k === calSel) sel = i;
-    const label = `${calLong(i)}, ${hLong(i.h)}${i.today ? ", " + t("todayl") : ""}${i.wh ? ", " + t("wd_badge") : ""}${i.evs.length ? ", " + i.evs.map(L).join(", ") : ""}${i.plan && i.plan.f ? ", " + t("fp_planned") : ""}`;
-    cells += `<button type="button" class="c${i.today ? " today" : ""}${i.major.length ? " ev" : ""}${i.wh ? " wh" : ""}${i.h && i.h.d === 1 ? " h1" : ""}${i.plan && i.plan.f ? " fp" : ""}" data-act="calday" data-k="${i.k}" aria-label="${esc(label)}" aria-pressed="${i.k === calSel}"${i.today ? ' aria-current="date"' : ""} tabindex="${i.k === calSel ? 0 : -1}"><b aria-hidden="true">${num(d)}</b><small aria-hidden="true">${i.h ? (i.h.d === 1 ? esc(HM[st.lang][i.h.m - 1].split(/[\s']/)[0]) : num(i.h.d)) : ""}</small></button>`;
+    const label = `${calLong(i)}, ${hLong(i.h)}${i.today ? ", " + t("todayl") : ""}${i.wh ? ", " + t("wd_badge") : ""}${i.evs.length ? ", " + i.evs.map(L).join(", ") : ""}${i.fasted ? ", " + t("ca_fasted") : i.planned ? ", " + t("fp_planned") : ""}${i.note ? ", " + t("ca_note") + ": " + i.note : ""}`;
+    cells += `<button type="button" class="c${i.today ? " today" : ""}${i.major.length ? " ev" : ""}${i.wh ? " wh" : ""}${i.h && i.h.d === 1 ? " h1" : ""}${calCls(i)}" data-act="calday" data-k="${i.k}" aria-label="${esc(label)}" aria-pressed="${i.k === calSel}"${i.today ? ' aria-current="date"' : ""} tabindex="${i.k === calSel ? 0 : -1}"><b aria-hidden="true">${num(d)}</b><small aria-hidden="true">${i.h ? (i.h.d === 1 ? esc(HM[st.lang][i.h.m - 1].split(/[\s']/)[0]) : num(i.h.d)) : ""}</small>${i.note ? '<i class="c-pen" aria-hidden="true"></i>' : ""}</button>`;
   }
   const hm = [...hms].map(k => { const [mm, yy] = k.split("/"); return `<span class="nowrap-m">${esc(HM[st.lang][mm - 1])} ${num(yy)}</span>`; }).join(" – "); // each month name stays on one line
   const up = []; let [a, b, c] = [s.p.year, s.p.month, s.p.day];
@@ -2150,13 +2211,15 @@ function vCalendar() {
     <div class="cal-tools"><button type="button" class="btn ghost sm" data-act="caltoday">${t("cal_today")}</button><p class="note cal-hint">${t("cal_hint")}</p></div>
     <div class="cal" role="group" aria-labelledby="cal-title" aria-describedby="cal-method">${head}${cells}</div>
     <div id="cal-pop" class="cal-pop" role="tooltip" hidden></div>
-    <p class="cal-legend"><span><i class="lg-td" aria-hidden="true"></i>${t("t_today")}</span><span><i class="lg-sel" aria-hidden="true"></i>${t("cal_sel")}</span><span><i class="lg-wh" aria-hidden="true"></i>${t("whitedays")}</span><span><i class="lg-ev" aria-hidden="true"></i>${t("events")}</span><span><i class="lg-fp" aria-hidden="true"></i>${t("fp_planned")}</span></p>
+    <div id="cal-act" class="cal-act" role="group" aria-labelledby="ca-h" hidden></div>
+    <p class="cal-legend"><span><i class="lg-td" aria-hidden="true"></i>${t("t_today")}</span><span><i class="lg-sel" aria-hidden="true"></i>${t("cal_sel")}</span><span><i class="lg-wh" aria-hidden="true"></i>${t("whitedays")}</span><span><i class="lg-ev" aria-hidden="true"></i>${t("events")}</span><span><i class="lg-fd" aria-hidden="true"></i>${t("ca_fasted")}</span><span><i class="lg-fp" aria-hidden="true"></i>${t("fp_planned")}</span><span><i class="lg-fn c-pen" aria-hidden="true"></i>${t("ca_note")}</span></p>
     <p class="note" id="cal-method">${calMethod()}</p>
   </section>
   <div class="cal-side">
   <section class="card pad cal-detail" id="cal-detail" aria-live="polite" aria-labelledby="cal-dt">${sel ? calDetail(sel) : ""}</section>
   <section class="card pad cal-plan" aria-labelledby="up-h">
     <h3 class="sec-title" id="up-h">${t("up_title")}</h3>
+    <p class="cp-kept"><i aria-hidden="true"></i>${t("fd_month").replace("{n}", `<b>${num(Array.from({ length: dim }, (_, j) => calInfo(y, m, j + 1, s)).filter(x => x.fasted).length)}</b>`).replace("{m}", esc(DTF(loc, { month: "long", timeZone: "UTC" }).format(first)))}</p>
     <h4 class="cp-sub">${t("fp_list")}</h4>
     <div id="cp-fasts">${calFasts(s)}</div>
     <h4 class="cp-sub">${t("up_dates")}</h4>
@@ -2181,7 +2244,7 @@ function vCalendar() {
 }
 /* Move the selection to a date key, changing month if needed, and keep keyboard focus on that day. */
 function calGo(k, focus) {
-  const [y, m] = XT.parts(k); calM = [y, m]; calSel = k; hidePop(); render(false);
+  const [y, m] = XT.parts(k); calM = [y, m]; calSel = k; hidePop(); hideAct(); render(false);
   if (focus) { const el = document.querySelector(`.cal .c[data-k="${k}"]`); if (el) el.focus({ preventScroll: true }); }
 }
 function showPop(cell) {
@@ -2196,6 +2259,7 @@ function showPop(cell) {
 }
 function hidePop() { const pop = $("cal-pop"); if (pop) pop.hidden = true; document.querySelectorAll('.cal .c[aria-describedby="cal-pop"]').forEach(c => c.removeAttribute("aria-describedby")); }
 let popPointer = "mouse";
+document.addEventListener("pointerdown", e => { if (!calActK || !e.target.closest) return; if (!e.target.closest(".cal-act") && !e.target.closest(".cal .c[data-k]")) hideAct(); }, true);
 document.addEventListener("pointerdown", e => { popPointer = e.pointerType || "mouse"; }, true);
 document.addEventListener("pointerover", e => { const c = e.target.closest && e.target.closest(".cal .c[data-k]"); if (c && e.pointerType === "mouse") showPop(c); });
 document.addEventListener("pointerout", e => { const c = e.target.closest && e.target.closest(".cal .c[data-k]"); if (c && e.pointerType === "mouse" && !c.contains(e.relatedTarget) && document.activeElement !== c) hidePop(); });
@@ -2392,7 +2456,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.1.1", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.1.2", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2790,7 +2854,10 @@ function act(a, d, b) {
       // If the date has changed since the page was drawn, redraw for the new day instead of recording on the old one.
       if (snapshot().key !== snap.key) { render(false); break; }
       const k = d.k, r = XT.toggle(st.xlog, snap.key, k);
-      st.xlog = XT.prune(r.log, new Set(lastDays(snap, 120))); save();
+      st.xlog = XT.prune(r.log, new Set(lastDays(snap, 120)));
+      // 14 Dec 2026: a voluntary fast ticked here is the same day's "I fasted" on the calendar, and the other way round.
+      if (k === "fast") { const o = Object.assign({}, st.fplan[snap.key]); if (r.done) { o.d = true; delete o.f; } else delete o.d; if (o.f || o.d || o.n) st.fplan[snap.key] = o; else delete st.fplan[snap.key]; }
+      save();
       // Update the row in place so keyboard focus stays on the button; the effect runs only after the state is saved.
       const li = b.closest("li"), c = li && li.querySelector(".xc"), xs = li && li.querySelector(".xs");
       b.setAttribute("aria-pressed", r.done); if (c) c.textContent = xCount(k, snap); if (xs) xs.outerHTML = xStrip(k, snap);
@@ -2857,10 +2924,16 @@ function act(a, d, b) {
     case "shjpg": shJpg(false); break;
     case "shjpgshare": shJpg(true); break;
     case "shpdf": shPdf(); break;
-    case "cal": { let [y, m] = calM; m += +d.d; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } calM = [y, m]; hidePop(); render(false); break; }
+    case "cal": { let [y, m] = calM; m += +d.d; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } calM = [y, m]; hidePop(); hideAct(); render(false); break; }
     case "calday": { calSel = d.k; document.querySelectorAll(".cal .c[data-k]").forEach(c => { const on = c.dataset.k === d.k; c.setAttribute("aria-pressed", on); c.tabIndex = on ? 0 : -1; });
       const [y, m, dd] = XT.parts(d.k), det = $("cal-detail"); if (det) det.innerHTML = calDetail(calInfo(y, m, dd, snap || snapshot()));
-      if (popPointer === "touch") hidePop(); break; }
+      if (popPointer === "touch") hidePop();
+      // The day's own pop-up, just beneath it; tapping the same day again closes it.
+      if (calActK === d.k && !$("cal-act").hidden) hideAct(); else showAct(b); break; }
+    case "calmark": if (!b.disabled) calMark(d.k, d.v); break;
+    case "calnote": { const w = $("ca-nw"); if (!w) break; w.hidden = !w.hidden; b.setAttribute("aria-expanded", !w.hidden); if (!w.hidden) { const f = $("ca-note"); f.focus(); f.setSelectionRange(f.value.length, f.value.length); } break; }
+    case "calx": hideAct(true); break;
+    case "calopen": { const c = document.querySelector(`.cal .c[data-k="${d.k}"]`); if (c) { c.scrollIntoView({ block: "center", behavior: moving() ? "smooth" : "auto" }); showAct(c); } break; }
     case "caltoday": { const s = snapshot(); calGo(s.key, true); break; }
     case "calgo": calGo(d.k, true); break;
     case "school": st.school = d.k; save(); render(false); break;
@@ -2871,7 +2944,7 @@ function act(a, d, b) {
 }
 $("scrim").addEventListener("click", closeSheet);
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { closeSheet(); return; }
+  if (e.key === "Escape") { if (calActK) { hideAct(true); return; } closeSheet(); return; }
   if (e.key === "Tab") { trapSheet(e); return; }
   const tg = e.target, typing = tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable);
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -2908,14 +2981,12 @@ document.addEventListener("input", e => {
   else if (el.id === "c-search") { $("city-list").innerHTML = locSheet(el.value); }
   else if (el.id === "vol") { st.vol = +el.value; save(); if (SND) SND.setVolume(st.vol); }
   else if (el.id === "ar-size") { st.ar = +el.value; save(); document.documentElement.style.setProperty("--ar-scale", st.ar); }
-  else if (el.id === "fp-note") { const k = el.dataset.k, v = el.value.slice(0, 140), o = Object.assign({}, st.fplan[k]); if (v) o.n = v; else delete o.n; if (o.f || o.n) st.fplan[k] = o; else delete st.fplan[k]; save(); const cf = $("cp-fasts"); if (cf) cf.innerHTML = calFasts(snap || snapshot()); }
+  else if (el.id === "ca-note") { const k = el.dataset.k, v = el.value.slice(0, 140), o = Object.assign({}, st.fplan[k]); if (v.trim()) o.n = v; else delete o.n; if (o.f || o.d || o.n) st.fplan[k] = o; else delete st.fplan[k]; save(); calRefresh(k); }
   else if (el.dataset.zk) { st.zk.v[el.dataset.zk] = el.value; save(); $("zk-result").innerHTML = zakatCalc(); }
   else if (el.dataset.zkp) { st.zk.price = el.value; save(); $("zk-result").innerHTML = zakatCalc(); }
 });
 document.addEventListener("change", e => {
   const el = e.target;
-  if (el.id === "fp-check") { const k = el.dataset.k, o = Object.assign({}, st.fplan[k]); if (el.checked) o.f = true; else delete o.f; if (o.f || o.n) st.fplan[k] = o; else delete st.fplan[k]; save();
-    const c = document.querySelector(`.cal .c[data-k="${k}"]`); if (c) c.classList.toggle("fp", !!o.f); const cf = $("cp-fasts"); if (cf) cf.innerHTML = calFasts(snap || snapshot()); toast(t(el.checked ? "fp_on" : "fp_off")); return; }
   if (el.id === "method") { st.method = el.value; save(); toast(t("saved2")); nfSync(); }
   else if (el.id === "zk-cur") { st.zk.cur = el.value; save(); $("zk-result").innerHTML = zakatCalc(); }
 });

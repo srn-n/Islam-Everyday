@@ -204,7 +204,7 @@ test("White Days: 13–15 marked, verified evidence with grades, Tashriq excepti
   assert.match(I18N.en.wd_h2, /the hadith itself says three days a month/);
   assert.match(I18N.en.cal_method, /calculated dates, not moon-sighting announcements/);
   assert.match(I18N.bn.wd_ev, /অনুবাদ নয়/, "Bangla summaries are labelled as summaries, not translations");
-  assert.match(I18N.en.fp_h, /not a record of fasts kept/);
+  assert.match(I18N.en.fp_h, /Saved on this device only/); // 14 Dec 2026: the calendar now also records fasts kept
 });
 
 /* ---------- Day chart ---------- */

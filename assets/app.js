@@ -59,7 +59,7 @@ const KEY = "dinsathi.web.v1";
 const NF_SND = ["default", "drop", "ripple", "bubble"]; // Nov 2026: "tap" and "breeze" were replaced
 const NF_OLD = ["tap", "breeze"]; // their channels are removed from the phone
 const DEF = { lang: "en", loc: "en-IN", mode: "system", lightTheme: "sandstone", darkTheme: "jade", glass: "balanced", motion: "subtle", scene: "landscape", sceneAuto: false, heroKind: "anim", photo: "mosque", city: "syd", gps: null, method: "MWL", asr: 1, hadj: 0, ar: 1, tl: true,
-  school: null, vib: "light", snd: true, sndK: "soft", vol: 60, nfSnd: "default", nf: { pray: false, forb: false, thu: false, tahajjud: false, duha: false }, nfAsk: false, pray: null, log: {}, xlog: {}, women: 0, pd: {}, wnf: true, fplan: {}, gloss: false, last: null, read: [], bm: [], fav: [], tab: "today", hcol: "general", nwread: [], hread: [], dread: [], rdAt: {},
+  school: null, vib: "light", snd: true, sndK: "soft", vol: 60, nfSnd: "default", nf: { pray: false, forb: false, thu: false, tahajjud: false, duha: false }, nfAsk: false, pray: null, log: {}, xlog: {}, women: 0, pd: {}, wnf: true, fplan: {}, gloss: false, last: null, read: [], bm: [], fav: [], hfav: [], nfav: [], tab: "today", hcol: "general", nwread: [], hread: [], dread: [], rdAt: {},
   zk: { cur: "AUD", basis: "silver", w: "tola", price: "", v: {} } };
 let st = JSON.parse(JSON.stringify(DEF));
 try {
@@ -71,6 +71,8 @@ try {
     if (!st.pd || typeof st.pd !== "object" || Array.isArray(st.pd)) st.pd = {};
   }
   if (!["off", "light", "medium", "strong"].includes(st.vib)) st.vib = "light";
+  // 17 Dec 2026: favourite hadith (ids, and "nw<n>" for An-Nawawi's Forty) and favourite Names of Allah (their index)
+  if (!Array.isArray(st.hfav)) st.hfav = []; if (!Array.isArray(st.nfav)) st.nfav = [];
   st.vol = Math.max(0, Math.min(100, +st.vol || 0));
   delete st["amb"]; delete st["ambK"]; // background sounds were removed (Nov 2026)
   if (st.sndK === "air") st.sndK = "bubble"; // Light air was replaced (Nov 2026)
@@ -172,7 +174,7 @@ const P = {
   names: '<rect x="4.4" y="4.4" width="15.2" height="15.2" rx=".8"/><path d="M12 1.25 22.75 12 12 22.75 1.25 12Z"/>', // drawn here: two overlapping squares, the eight-pointed Rub el Hizb star
   guide: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8.5 18v-7c0 -1.6 1.6 -2.8 3.5 -5c1.9 2.2 3.5 3.4 3.5 5v7Z"/><path d="M6 1.75V3"/><path d="M9 1.75V3"/><path d="M12 1.75V3"/><path d="M15 1.75V3"/><path d="M18 1.75V3"/><path d="M6 21v1.25"/><path d="M9 21v1.25"/><path d="M12 21v1.25"/><path d="M15 21v1.25"/><path d="M18 21v1.25"/>', // Islamicons: prayer-mat
   women: '<path d="M3.19 17.12C5.03 16.3 5.95 14.97 5.95 12.51V8.11a6.05 6.05 0 0 1 12.1 0v4.41c0 2.46 0.92 3.79 2.77 4.61"/><path d="M3.19 17.12C5.95 18.97 8.82 19.89 12 19.89s6.05 -0.92 8.81 -2.77"/><path d="M3.19 17.12c-0.92 0.41 -1.33 1.23 -1.33 2.46V22.25h20.3v-2.67c0 -1.23 -0.41 -2.05 -1.33 -2.46"/><path d="M7.39 9.54Q12 7.08 16.61 9.54C16.61 13.85 14.66 16.71 12 16.71s-4.61 -2.87 -4.61 -7.17Z"/><path d="M7.39 9.54Q12 3.6 16.61 9.54"/>', // Islamicons: user-hijab
-  farewell: '<path d="M1.75 21.23h20.5"/><path d="M2.77 21.23l3.28 -4.92l2.15 -0.92L10.56 13.03h2.87l2.25 2.25l2.36 1.02l3.18 4.92"/><path d="M10.97 13.03V5.34a1.02 1.02 0 0 1 2.05 0V13.03"/><path d="m6.67 21.23l1.74 -2.46"/><path d="m16.61 21.23l-1.23 -2.05"/>', // Islamicons: arafat
+  farewell: '<path d="M2 20.5h20"/><path d="M3.5 20.5l5.25-7.5 3 3.25 2.25-2.5 6.5 6.75"/><path d="M13.25 4.25h6.5a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3.5l-2.25 1.75v-1.75h-.75a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M15.25 6.75h3"/><path d="M8.75 13V8.5"/>', // drawn here: Mount Arafat with a speech bubble, the sermon given there (17 Dec 2026)
   hcal: '<rect x="2.77" y="3.8" width="18.45" height="18.45" rx="2.05"/><path d="M16.1 1.75v4.1"/><path d="M7.9 1.75v4.1"/><path d="M2.77 8.93h18.45"/><path d="M12.89 12.01A3.59 3.59 0 1 0 15.83 16.78A2.87 2.87 0 0 1 12.89 12.01Z" fill="currentColor"/>', // Islamicons: hijri-calendar
   qibla: '<circle cx="12" cy="12" r="10.25"/><path d="M10.46 6.36L12 3.8l1.54 2.56Z"/><path d="M12 19.69V22.25"/><path d="M1.75 12h2.56"/><path d="M19.69 12H22.25"/><path d="M8.08 10.19L12 8.67l3.92 1.52v4.79L12 16.51l-3.92 -1.52Z"/><path d="m8.08 10.19l3.92 1.52l3.92 -1.52"/><path d="M12 11.72V16.51"/>', // Islamicons: qibla-compass
   zakat: '<path d="M2.21 13.54h3.08v8.2H2.21"/><path d="M5.29 20.71h9.74l6.15 -5.12a1.84 1.84 0 0 0 -2.46 -2.77L15.48 15.23"/><path d="M5.29 14.56h2.56c1.23 0 2.05 -0.82 3.59 -0.82h2.05a1.84 1.84 0 0 1 0 3.69H10.41"/><path d="M10.41 5.34h3.08"/><path d="M10.41 5.34L8.87 2.26h6.15L13.49 5.34"/><path d="M10.41 5.34C7.64 7.18 6.31 8.82 6.31 10.26c0 0.82 0.41 1.23 1.23 1.23h8.81c0.82 0 1.23 -0.41 1.23 -1.23c0 -1.44 -1.33 -3.08 -4.1 -4.92"/>', // Islamicons: zakat
@@ -597,7 +599,9 @@ const canVT = () => !!document.startViewTransition && !reduce && st.motion !== "
 function paint(prev, then, back) {
   if (!canVT()) { render(true); then && then(); return; }
   const a = TABS.indexOf(prev.tab), b = TABS.indexOf(R.tab), la = lvl(prev), lb = lvl(R);
-  const dir = back || lb < la || (lb === la && a !== b && b < a) ? "right" : "left";
+  // 17 Dec 2026 (Notion: "a new section page opening should have a smooth transition"): opening a page within a tab
+  // (a More page, a surah, a story) comes forward from a little behind; going back sinks it away. Tabs still slide.
+  const dir = a === b && la !== lb ? (lb > la && !back ? "in" : "out") : back || lb < la || (lb === la && a !== b && b < a) ? "right" : "left";
   if (vt) { try { vt.skipTransition(); } catch (e) {} }
   const h = document.documentElement; h.dataset.vt = dir;
   let t;
@@ -711,7 +715,14 @@ function lgMap(w, h, r, band) {
   }
   x.putImageData(im, 0, 0); return c.toDataURL();
 }
+/* 17 Dec 2026 (Notion: "optimize for lower-end devices; on mid-range phones section switching is not as smooth").
+   A phone that reports 4 GB of memory or less (Android rounds 6 GB down to 4) or 4 cores or fewer gets html.lite: the
+   bars keep their frosted glass but skip the refraction filter, which is redrawn on every frame of a scroll, and blurs
+   are lighter. Everything else looks the same. */
+const LITE = (() => { try { const m = navigator.deviceMemory, c = navigator.hardwareConcurrency; return (NATIVE || phone()) && ((m && m <= 4) || (c && c <= 4)); } catch (e) { return false; } })();
+document.documentElement.classList.toggle("lite", LITE);
 function liquidGlass() {
+  if (LITE) return;
   const ua = navigator.userAgent, chromium = /Chrome\/|Chromium\//.test(ua) && !/Firefox\/|FxiOS|CriOS|EdgiOS/.test(ua) && !/iP(hone|ad|od)/.test(ua);
   if (!chromium || !window.CSS || !CSS.supports("backdrop-filter", "url(#a) blur(1px)")) return;
   let svg = document.getElementById("lg-defs");
@@ -990,11 +1001,11 @@ function skyQuote(cur, nx) {
 }
 function hadithHero() {
   const x = HR && HR.HADITH_HERO; if (!x) return "";
-  return `<section class="card pad hero-q" aria-label="${esc(t("hh_eyebrow"))}"><p class="eyebrow">${t("hh_eyebrow")}</p><blockquote lang="${st.lang}">${heroHtml(x)}</blockquote><p class="hero-ref">${heroRefEl(x)} · ${t("hq_sahih")}</p><p class="note">${t("hq_hnote")}</p></section>`;
+  return `<section class="card pad hero-q hh" aria-label="${esc(t("hh_eyebrow"))}"><p class="eyebrow">${t("hh_eyebrow")}</p><blockquote lang="${st.lang}">${heroHtml(x)}</blockquote><p class="hero-ref">${heroRefEl(x)} · ${t("hq_sahih")}</p><p class="note">${t("hq_hnote")}</p></section>`;
 }
 function quranHero() {
   if (!HR) return ""; const s = snap || snapshot(), x = HR.forWeek(HR.dayNo(s.p.year, s.p.month, s.p.day));
-  return `<section class="card pad hero-q" aria-label="${esc(t("qh_eyebrow"))}"><p class="eyebrow">${t("qh_eyebrow")}</p>${x.k === "q" ? `<p class="ar hero-ar" lang="ar" dir="rtl">${x.ar.join(" ")}</p>` : ""}<blockquote lang="${st.lang}">${heroHtml(x)}</blockquote><p class="hero-ref">${heroRefEl(x)}${x.k === "h" ? ` · ${t("hq_meaning")}` : ""}</p><p class="note">${t("qh_note")}</p></section>`;
+  return `<section class="card pad hero-q qh" aria-label="${esc(t("qh_eyebrow"))}"><p class="eyebrow">${t("qh_eyebrow")}</p>${x.k === "q" ? `<p class="ar hero-ar" lang="ar" dir="rtl">${x.ar.join(" ")}</p>` : ""}<blockquote lang="${st.lang}">${heroHtml(x)}</blockquote><p class="hero-ref">${heroRefEl(x)}${x.k === "h" ? ` · ${t("hq_meaning")}` : ""}</p><p class="note">${t("qh_note")}</p></section>`;
 }
 /* Reminders card on Today (phones and the app): shown until answered once; Settings has the full controls. */
 function nfCard() {
@@ -1656,7 +1667,8 @@ const hRef = x => `${HCOLL[x.c][st.lang]} ${num(x.label || x.n)}`;
 /* Bangla translations quote some Arabic phrases inline; mark those runs as Arabic so they render right to left. */
 const arRuns = s => esc(s).replace(/([؀-ۿ][؀-ۿً-ٰٟ\s،؛:\-]*[؀-ۿً-ٰٟ])/g, '<span class="ar-in" lang="ar" dir="rtl">$1</span>');
 function hadithList() {
-  const list = HD.HADITH.filter(h => hCat === "all" || h.cats.includes(hCat));
+  const list = HD.HADITH.filter(h => hCat === "all" || (hCat === "fav" ? st.hfav.includes(h.id) : h.cats.includes(hCat)));
+  if (!list.length && hCat === "fav") return `<p class="note hd-none">${t("hfav_none")}</p>`;
   const card = h => {
     const done = st.hread.includes(h.id);
     const tr = h[st.lang], refs = h.refs.filter(x => x.wording !== "similar"), sim = h.refs.filter(x => x.wording === "similar");
@@ -1671,7 +1683,7 @@ function hadithList() {
         <button type="button" class="linkish clamp-more" data-act="hdmore" data-id="${h.id}" aria-expanded="${open}" aria-controls="hd-b-${h.id}">${t(open ? "readless" : "readmore")}</button>
       </div>
       <p class="hd-ref">${refs.map(x => `<a href="${x.url}" target="_blank" rel="noopener noreferrer">${esc(hRef(x))}</a>`).join(" · ")} <span class="badge cur">${esc(h.grade.he[st.lang])}</span></p>
-      <div class="act-row">${shActs("hadith", h.id, hRef(refs[0] || h.refs[0]))}${rdBtn("h", h.id, done)}</div>
+      <div class="act-row">${shActs("hadith", h.id, hRef(refs[0] || h.refs[0]))}<span class="act-end">${favBtn("hfav", h.id, st.hfav.includes(h.id), hRef(refs[0] || h.refs[0]))}${rdBtn("h", h.id, done)}</span></div>
       <details class="fn"><summary>${t("hd_src")}</summary><div>
         <p><b>${t("hd_narr")}:</b> ${esc(h.narrator[st.lang])}</p>
         <p><b>${t("hd_grade")}:</b> ${esc(h.grade.collection[st.lang])}. HadeethEnc: ${esc(h.attribution[st.lang])}, ${esc(h.grade.he[st.lang])}</p>
@@ -1717,7 +1729,7 @@ function nawawiList() {
         ${r.also.length || r.shared ? `<p><b>${t("nw_also")}:</b> ${[r.shared].concat(r.also).filter(Boolean).map(x => `<button type="button" class="linkish" data-act="hgo" data-id="${x}">${esc(hRef(HD.HADITH.find(h => h.id === x).refs[0]))}</button>`).join(", ")}</p>` : ""}
         <p><b>${t("hd_trans")}:</b> <a href="${r.source[st.lang]}" target="_blank" rel="noopener noreferrer">HadeethEnc.com</a> (${t("hd_expl")})</p>
       </div></details>
-      <div class="nw-foot"><button type="button" class="btn ghost sm nw-mark${done ? " soft" : ""}" data-act="nwread" data-n="${n}" aria-pressed="${done}">${done ? "✓ " + t("nw_done") : t("nw_mark")}</button>
+      <div class="nw-foot">${favBtn("hfav", "nw" + n, st.hfav.includes("nw" + n), t("nw_no").replace("{n}", num(n)).replace("{t}", num(NW_N)))}<button type="button" class="btn ghost sm nw-mark${done ? " soft" : ""}" data-act="nwread" data-n="${n}" aria-pressed="${done}">${done ? "✓ " + t("nw_done") : t("nw_mark")}</button>
         <span class="nw-nav">${n > 1 ? `<button type="button" class="linkish" data-act="nwgo" data-n="${n - 1}" aria-label="${esc(t("nw_no").replace("{n}", num(n - 1)).replace("{t}", num(NW_N)))}">← ${num(n - 1)}</button>` : ""}${n < NW_N ? `<button type="button" class="linkish" data-act="nwgo" data-n="${n + 1}" aria-label="${esc(t("nw_no").replace("{n}", num(n + 1)).replace("{t}", num(NW_N)))}">${num(n + 1)} →</button>` : ""}</span></div>
     </article>`;
   }).join("");
@@ -1738,7 +1750,7 @@ function vHadith() {
   ${hadithHero()}
   ${NW ? sel : ""}
   <section class="card pad hd-intro"><p>${t("hd_intro")}</p><p class="note">${t("hd_review")}</p></section>
-  <div class="chips hd-cats" role="group" aria-label="${esc(t("hd_cats"))}">${[["all", t("all") + " (" + num(HD.HADITH.length) + ")"]].concat(HD.CATEGORIES.map(c => [c[0], (bn() ? c[2] : c[1]) + " (" + num(counts[c[0]]) + ")"])).map(([k, l]) => `<button type="button" class="chip" data-act="hcat" data-k="${k}" aria-pressed="${hCat === k}">${esc(l)}</button>`).join("")}</div>
+  <div class="chips hd-cats" role="group" aria-label="${esc(t("hd_cats"))}">${[["all", t("all") + " (" + num(HD.HADITH.length) + ")"], ["fav", "♥ " + t("saved") + " (" + num(st.hfav.filter(x => !/^nw/.test(x)).length) + ")"]].concat(HD.CATEGORIES.map(c => [c[0], (bn() ? c[2] : c[1]) + " (" + num(counts[c[0]]) + ")"])).map(([k, l]) => `<button type="button" class="chip" data-act="hcat" data-k="${k}" aria-pressed="${hCat === k}">${esc(l)}</button>`).join("")}</div>
   <div id="hadith-list" class="hd-list">${hadithList()}</div>`;
 }
 function nwGo(n) {
@@ -1807,7 +1819,7 @@ async function trkShare() {
 const vFarewell = () => window.IE_FAREWELL ? window.IE_FAREWELL.view({ t, esc, back, bn: bn(), lang: st.lang }) : vMore();
 function vDev() {
   const d = LG && LG.DEV && LG.DEV[st.lang === "bn" ? "bn" : "en"];
-  return `<div class="page-head">${back()}<h2>${t("dev")}</h2></div>${d ? `<section class="card pad legal"><h3 class="sec-title">${esc(d.title)}</h3>
+  return `<div class="page-head">${back()}<h2>${t("dev")}</h2></div>${d ? `<section class="card pad legal dev-card"><h3 class="sec-title">${esc(d.title)}</h3>
   ${d.p.map(p => `<p>${esc(p)}</p>`).join("")}<p class="note">${esc(d.sign)}</p>
   <p><button type="button" class="btn" data-act="go" data-tab="more" data-sub="feedback">${t("feedback")}</button></p></section>` : ""}`;
 }
@@ -1824,22 +1836,24 @@ function installCard() {
   if (!installEvt && !ios) return "";
   return `<section class="card pad install"><img src="icons/icon-192.png" alt="" width="44" height="44"><span class="grow"><b>${t("inst_t")}</b><small>${t(ios ? "inst_ios" : "inst_s")}</small></span>${ios ? "" : `<button type="button" class="btn" data-act="install">${t("inst_btn")}</button>`}</section>`;
 }
-let nQuery = "";
+let nQuery = "", nFavOnly = false;
 const nameMatch = (x, q) => !q || [x.tl, x.bt, x.en, x.bn, x.ar, x.id, String(x.n), num(x.n)].concat(skel(x.ar)).join(" ").toLowerCase().includes(q);
 const skel = s => String(s).replace(/[ً-ٰٟـ]/g, "").replace(/[آأإٱ]/g, "ا");
 function namesList() {
   const q = skel(nQuery.trim().toLowerCase());
-  const l = NAMES.map((x, i) => [x, i]).filter(([x]) => nameMatch(x, q));
+  const l = NAMES.map((x, i) => [x, i]).filter(([x, i]) => nameMatch(x, q) && (!nFavOnly || st.nfav.includes(i)));
   $("names-count") && ($("names-count").textContent = countText(l.length));
-  return l.length ? l.map(([x, i]) => `<button type="button" class="card name" data-act="name" data-i="${i}" aria-haspopup="dialog" aria-label="${esc(`${num(x.n)}. ${bn() ? x.bt : x.tl}: ${bn() ? x.bn : x.en}`)}"><span class="i">${num(x.n)}</span><span class="ar" lang="ar">${x.ar}</span><b>${esc(bn() ? x.bt : x.tl)}</b><small>${esc(bn() ? x.bn : x.en)}</small>${x.status === "none" ? `<span class="pill muted">${t("noexpl")}</span>` : ""}</button>`).join("") : `<p class="note">${t("none")}</p>`;
+  if (!l.length && nFavOnly && !q) return `<p class="note nm-none">${t("nfav_none")}</p>`;
+  return l.length ? l.map(([x, i]) => `<button type="button" class="card name" data-act="name" data-i="${i}" aria-haspopup="dialog" aria-label="${esc(`${num(x.n)}. ${bn() ? x.bt : x.tl}: ${bn() ? x.bn : x.en}${st.nfav.includes(i) ? ", " + t("fav_saved") : ""}`)}"><span class="i">${num(x.n)}</span>${st.nfav.includes(i) ? `<span class="nm-heart" aria-hidden="true">${ic("heart")}</span>` : ""}<span class="ar" lang="ar">${x.ar}</span><b>${esc(bn() ? x.bt : x.tl)}</b><small>${esc(bn() ? x.bn : x.en)}</small>${x.status === "none" ? `<span class="pill muted">${t("noexpl")}</span>` : ""}</button>`).join("") : `<p class="note">${t("none")}</p>`;
 }
 const countText = k => bn() ? `${num(99)}টির মধ্যে ${num(k)}টি নাম` : `${k} of 99 names`;
 function vNames() {
   return `<div class="page-head">${back()}<h2>${t("names99")}</h2></div>
   <div class="search">${ic("search")}<input id="n-search" class="field" type="search" autocomplete="off" placeholder="${esc(t("nsearch"))}" aria-label="${esc(t("nsearch"))}" aria-controls="names-list" value="${esc(nQuery)}"></div>
-  <p class="note" id="names-count" aria-live="polite">${countText(NAMES.filter(x => nameMatch(x, skel(nQuery.trim().toLowerCase()))).length)}</p>
+  <div class="chips nm-chips" role="group" aria-label="${esc(t("names99"))}">${[[0, t("all")], [1, "♥ " + t("saved") + " (" + num(st.nfav.length) + ")"]].map(([k, l]) => `<button type="button" class="chip" data-act="nmfav" data-k="${k}" aria-pressed="${!!k === nFavOnly}">${l}</button>`).join("")}</div>
+  <p class="note" id="names-count" aria-live="polite">${countText(NAMES.filter((x, i) => nameMatch(x, skel(nQuery.trim().toLowerCase())) && (!nFavOnly || st.nfav.includes(i))).length)}</p>
   <div class="names" id="names-list">${namesList()}</div>
-  <section class="card pad"><h3 class="sec-title">${t("aboutlist")}</h3><p style="margin-top:6px">${esc(L(NM.meta.collection.note))}</p><p style="margin-top:8px">${esc(L(NM.meta.reviewText))}</p>${citeList(NM.meta.collection.note.src.concat(NM.meta.collection.hadith).concat(NM.meta.collection.quran.map(x => "quran:" + x.ref)))}</section>`;
+  <section class="card pad nm-about"><h3 class="sec-title">${t("aboutlist")}</h3><p style="margin-top:6px">${esc(L(NM.meta.collection.note))}</p><p style="margin-top:8px">${esc(L(NM.meta.reviewText))}</p>${citeList(NM.meta.collection.note.src.concat(NM.meta.collection.hadith).concat(NM.meta.collection.quran.map(x => "quran:" + x.ref)))}</section>`;
 }
 /* A citation id is "work:locator". Returns {label, url, title}. */
 function cite(id) {
@@ -1870,7 +1884,7 @@ function nameSheet(i, opener) {
     <h3 class="ns-title">${esc(bn() ? x.bt : x.tl)}</h3>
     <p class="ar ns-ar" lang="ar" dir="rtl">${x.ar}</p>
     <dl class="ns-mean"><div><dt>English</dt><dd lang="en">${esc(x.en)}</dd></div><div><dt>বাংলা</dt><dd lang="bn">${esc(x.bn)}</dd></div></dl>
-    ${shActs("name", i, bn() ? x.bt : x.tl)}
+    <div class="ns-acts">${shActs("name", i, bn() ? x.bt : x.tl)}${favBtn("nfav", i, st.nfav.includes(i), bn() ? x.bt : x.tl)}</div>
     <section aria-labelledby="ns-ev"><h4 id="ns-ev">${t("evidence")}</h4>
       ${ev ? `<ul class="ev">${ev}</ul>` : ""}${had ? `<ul class="ev had">${had}</ul>` : ""}${!ev && !had ? `<p class="note">${t("noevidence")}</p>` : ""}</section>
     <section aria-labelledby="ns-ex"><h4 id="ns-ex">${t(x.status === "commentary" ? "explanation" : "explanation2")}</h4><p>${esc(L(x.expl))}</p>
@@ -1933,6 +1947,15 @@ function shText(o) {
   if (o.ref) out.push("", "— " + o.ref);
   if (o.extra) out.push("", o.extra);
   return out.join("\n");
+}
+/* 17 Dec 2026 (Notion: "a love icon next to Mark as read, with a small popping animation"; owner: the same for the 99
+   Names). The heart pops and sends out a small ring when it is turned on. */
+const favBtn = (act, key, on, label) => `<button type="button" class="mini fav" data-act="${act}" data-key="${esc(String(key))}" aria-pressed="${on}" aria-label="${esc(t("fav_add").replace("{t}", label))}" title="${esc(t(on ? "fav_saved" : "save"))}">${ic("heart")}</button>`;
+function favPop(b, on) {
+  b.setAttribute("aria-pressed", on); b.title = t(on ? "fav_saved" : "save");
+  if (!on || reduce) return; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); buzz(12);
+  b.animate && b.animate([{ transform: "scale(1)" }, { transform: "scale(1.32)" }, { transform: "scale(.94)" }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.34,1.56,.64,1)" });
+  setTimeout(() => b.classList.remove("pop"), 600);
 }
 const shActs = (kind, key, label) => `<div class="sh-acts"><button type="button" class="btn ghost sm" data-act="shcopyitem" data-k="${kind}" data-key="${esc(key)}" aria-label="${esc(t("sh_copyof").replace("{t}", label))}">${ic("copy")}<span>${t("copy")}</span></button><button type="button" class="btn ghost sm" data-act="share" data-k="${kind}" data-key="${esc(key)}" aria-haspopup="dialog" aria-label="${esc(t("sh_shareof").replace("{t}", label))}">${ic("share")}<span>${t("share")}</span></button></div>`;
 const canFiles = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([""], "a.jpg", { type: "image/jpeg" })] })); } catch (e) { return false; } };
@@ -2456,7 +2479,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.1.2", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.1.3", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2639,19 +2662,19 @@ function nfPlan(days) {
        with prayer reminders on (and the gentle ones not turned off), three come instead, at Dhuhr, Asr and Isha time:
        her worth in Islam, a remembrance and a good deed (assets/women.js). They never mention the period. */
     if (pd) {
-      if (st.nf.pray && st.wnf !== false && WM) WM.forDay(n).forEach((x, j) => out.push({ id: n * 16 + 13 + j, at: D.abs(["dhuhr", "asr", "isha"][j]), ch: "gentle", title: t("wn_t" + j), body: wNote(x) }));
-      if (st.nf.thu && new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 4) out.push({ id: n * 16 + 10, at: D.base + 20 * 36e5, ch: "thu", title: t("nf_thu_t"), body: heroNote(HR.forWeek(n)) });
+      if (st.nf.pray && st.wnf !== false && WM) WM.forDay(n).forEach((x, j) => out.push({ id: n * 16 + 13 + j, at: D.abs(["dhuhr", "asr", "isha"][j]), ch: "gentle", go: "today", title: t("wn_t" + j), body: wNote(x) }));
+      if (st.nf.thu && new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 4) out.push({ id: n * 16 + 10, at: D.base + 20 * 36e5, ch: "thu", go: "quran", title: t("nf_thu_t"), body: heroNote(HR.forWeek(n)) });
       continue;
     }
-    if (st.nf.pray) PRAYERS.forEach((k, j) => { const x = heroFor(k, D); out.push({ id: n * 16 + j, at: D.abs(k), ch: "pray", title: `${pName(k, isFriD(D))} · ${clock(tm[k])}`, body: x ? heroNote(x) : "" }); });
+    if (st.nf.pray) PRAYERS.forEach((k, j) => { const x = heroFor(k, D); out.push({ id: n * 16 + j, at: D.abs(k), ch: "pray", go: "today", title: `${pName(k, isFriD(D))} · ${clock(tm[k])}`, body: x ? heroNote(x) : "" }); });
     if (st.nf.forb) [["fsun", D.abs("sunrise"), tm.sunrise + 0.25], ["fzaw", D.abs("dhuhr") - 6e5, tm.dhuhr], ["fset", D.abs("maghrib") - 9e5, tm.maghrib]]
-      .forEach(([w, at, end], j) => out.push({ id: n * 16 + 6 + j, at, ch: "forb", title: t("nf_forb_t"), body: t("nf_forb_b").replace("{w}", t(w)).replace("{e}", clock(end)) }));
-    if (st.nf.thu && new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 4) out.push({ id: n * 16 + 10, at: D.base + 20 * 36e5, ch: "thu", title: t("nf_thu_t"), body: heroNote(HR.forWeek(n)) });
+      .forEach(([w, at, end], j) => out.push({ id: n * 16 + 6 + j, at, ch: "forb", go: "forb", title: t("nf_forb_t"), body: t("nf_forb_b").replace("{w}", t(w)).replace("{e}", clock(end)) }));
+    if (st.nf.thu && new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 4) out.push({ id: n * 16 + 10, at: D.base + 20 * 36e5, ch: "thu", go: "quran", title: t("nf_thu_t"), body: heroNote(HR.forWeek(n)) });
     /* Voluntary prayers (Nov 2026). Tahajjud: when the last third of the night begins (Isha's night from this
        Maghrib to the next Fajr). Duha: halfway from sunrise to Dhuhr, when the sun is well up. */
     if (st.nf.tahajjud) { const D1 = dayTimes(c, ...shiftDay(y, m, d, 1)); if (timesOk(D1)) { const mg = D.abs("maghrib"), fj = D1.abs("fajr"), at = fj - (fj - mg) / 3;
-      out.push({ id: n * 16 + 11, at, ch: "nafl", title: t("nf_tahajjud_t"), body: t("nf_tahajjud_b").replace("{f}", clock(D1.tm.fajr)) + nfNafl("NIGHT", n) }); } }
-    if (st.nf.duha) { const sr = D.abs("sunrise"), dh = D.abs("dhuhr"); out.push({ id: n * 16 + 12, at: sr + (dh - sr) / 2, ch: "nafl", title: t("nf_duha_t"), body: (window.IE_REMIND ? nfNafl("DUHA", n).slice(1) + " " : "") + t("nf_duha_b").replace("{e}", clock(tm.dhuhr - 0.17)) }); }
+      out.push({ id: n * 16 + 11, at, ch: "nafl", go: "extra", title: t("nf_tahajjud_t"), body: t("nf_tahajjud_b").replace("{f}", clock(D1.tm.fajr)) + nfNafl("NIGHT", n) }); } }
+    if (st.nf.duha) { const sr = D.abs("sunrise"), dh = D.abs("dhuhr"); out.push({ id: n * 16 + 12, at: sr + (dh - sr) / 2, ch: "nafl", go: "extra", title: t("nf_duha_t"), body: (window.IE_REMIND ? nfNafl("DUHA", n).slice(1) + " " : "") + t("nf_duha_b").replace("{e}", clock(tm.dhuhr - 0.17)) }); }
   }
   return out.filter(x => x.at > now + 5000).sort((a, b) => a.at - b.at);
 }
@@ -2706,7 +2729,7 @@ function nfRun() {
   nat("LocalNotifications", "getPending").then(r => { const ns = ((r && r.notifications) || []).map(x => ({ id: x.id })); return ns.length ? nat("LocalNotifications", "cancel", { notifications: ns }) : 0; }).catch(() => {})
     .then(() => { if (!nfAny()) return 0;
       nfChannels();
-      const s = st.nfSnd, list = nfPlan(NF_DAYS).map(x => ({ id: x.id, title: x.title, body: x.body, largeBody: x.body, channelId: nfCh(x.ch, s), smallIcon: "ic_stat_door", iconColor: "#0E6B5C", sound: s === "default" ? undefined : "ie_" + s + ".wav", schedule: { at: new Date(x.at).toISOString(), allowWhileIdle: true } }));
+      const s = st.nfSnd, list = nfPlan(NF_DAYS).map(x => ({ id: x.id, title: x.title, body: x.body, extra: { go: x.go || "today" }, largeBody: x.body, channelId: nfCh(x.ch, s), smallIcon: "ic_stat_door", iconColor: "#0E6B5C", sound: s === "default" ? undefined : "ie_" + s + ".wav", schedule: { at: new Date(x.at).toISOString(), allowWhileIdle: true } }));
       return list.length ? nat("LocalNotifications", "schedule", { notifications: list }) : 0; }).catch(() => {}).then(nfExactAsk);
 }
 /* Android fixes a channel's sound when the channel is first made, so each sound has its own channels: "pray" keeps the
@@ -2885,6 +2908,12 @@ function act(a, d, b) {
     case "markread": { const i = R.surah; const was = st.read.includes(i); st.read = was ? st.read.filter(x => x !== i) : st.read.concat(i); save(); if (!was) { const rc = b.getBoundingClientRect(); burst(rc.left + rc.width / 2, rc.top); fx(20); } b.classList.toggle("soft", !was); b.textContent = !was ? "✓ " + t("readmark") : t("markread"); break; }
     case "bm": { const id = d.id, on = st.bm.includes(id); st.bm = on ? st.bm.filter(x => x !== id) : st.bm.concat(id); save(); b.setAttribute("aria-pressed", !on); toast(on ? t("bmremoved") : t("bmadded")); break; }
     case "copyayah": { const k = +d.k, i = R.surah, ar = QS["ar:" + i], tr = QS[st.lang + ":" + i]; if (!ar) break; copyText(`${ar[k]}\n${tr ? tr.t[k] + "\n" : ""}— ${sname(i)} ${i}:${k + 1}\n${trCredit()}`); break; }
+    case "hfav": { const k = d.key, on = !st.hfav.includes(k); st.hfav = on ? st.hfav.concat(k) : st.hfav.filter(x => x !== k); save(); favPop(b, on); toast(t(on ? "fav_on" : "fav_off"));
+      const ch = document.querySelector('[data-act="hcat"][data-k="fav"]'); if (ch) ch.textContent = "♥ " + t("saved") + " (" + num(st.hfav.filter(x => !/^nw/.test(x)).length) + ")";
+      if (hCat === "fav" && !on) { const c = b.closest("article"); if (c) c.remove(); if (!document.querySelector("#hadith-list article")) $("hadith-list").innerHTML = hadithList(); } break; }
+    case "nfav": { const i = +d.key, on = !st.nfav.includes(i); st.nfav = on ? st.nfav.concat(i) : st.nfav.filter(x => x !== i); save(); favPop(b, on); toast(t(on ? "fav_on" : "fav_off"));
+      const nl = $("names-list"); if (nl) { nl.innerHTML = namesList(); const ch = document.querySelector('[data-act="nmfav"][data-k="1"]'); if (ch) ch.textContent = "♥ " + t("saved") + " (" + num(st.nfav.length) + ")"; } break; }
+    case "nmfav": nFavOnly = d.k === "1"; document.querySelectorAll('[data-act="nmfav"]').forEach(x => x.setAttribute("aria-pressed", (x.dataset.k === "1") === nFavOnly)); $("names-list").innerHTML = namesList(); break;
     case "hcat": hCat = d.k; document.querySelectorAll('[data-act="hcat"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.k === hCat)); $("hadith-list").innerHTML = hadithList(); fitClamps(); break;
     case "hcol": if (st.hcol !== d.k) { st.hcol = d.k; save(); render(false); scrollTo(0, 0); fitClamps(); } break;
     case "nwgo": nwGo(+d.n); break;
@@ -3021,7 +3050,7 @@ if (NATIVE) { const seen = () => { try { localStorage.setItem("ie.seen", String(
   seen(); document.addEventListener("visibilitychange", () => { if (document.hidden) seen(); }); addEventListener("pagehide", seen); setInterval(() => { if (!document.hidden) seen(); }, 6e4); }
 if (NATIVE) { const rg = m => { ringer = (m && m.mode) || "normal"; if (SND) SND.setMuted(ringer !== "normal"); const el = $("snd-prof"); if (el) el.textContent = sndProfile(); };
   const ask = () => nat("Ringer", "getMode").then(rg, () => {}); ask();
-  try { window.Capacitor.addListener("Ringer", "ringerChange", rg); window.Capacitor.addListener("App", "resume", () => { ask(); nfSync(); widgetSync(); }); } catch (e) {} }
+  try { window.Capacitor.addListener("Ringer", "ringerChange", rg); window.Capacitor.addListener("App", "resume", () => { ask(); nfSync(); widgetSync(); widgetGo(); }); } catch (e) {} }
 nfSync();
 (() => { const sp = $("splash"), h = document.documentElement;
   let first = true; try { first = !sessionStorage.getItem("ie.splash"); sessionStorage.setItem("ie.splash", "1"); } catch (e) {}
@@ -3056,6 +3085,27 @@ nfSync();
   // (window.__spT0). If it has not run, the clock starts now.
   if (!window.__spT0) { window.__spT0 = performance.now(); natQ("SplashScreen", "hide", { fadeOutDuration: 0 }); }
   if (sp) arm(window.__spT0); })();
+/* 17 Dec 2026 (Notion: "opening from a notification should open that card; the same for widgets"). A prayer reminder
+   opens Today at the top (its verse or hadith is the hero), an avoided-time one the avoided-times card, Tahajjud and Duha
+   the Extra worship card, the Thursday reminder the Qur'an tab's weekly verse; the Prayer times widget opens the prayer
+   times card, the Verse widget the verse for today. The card is brought into view and glows once. */
+const GO = { today: ["today", null], times: ["today", ".a-times"], votd: ["today", ".a-verse"], forb: ["today", ".a-forb"], extra: ["today", ".a-extra"], quran: ["quran", ".hero-q"] };
+function openGo(g) {
+  const tg = GO[g]; if (!tg) return;
+  afterSplash(() => {
+    if ($("sheet").classList.contains("on")) closeSheet();
+    const same = R.tab === tg[0] && !R.sub && !R.surah && !R.study && !R.story;
+    if (!same) go({ tab: tg[0] });
+    setTimeout(() => { const el = tg[1] && document.querySelector("#view " + tg[1]);
+      if (!el) { if (same) scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); return; }
+      scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - 84), behavior: reduce ? "auto" : "smooth" });
+      el.classList.remove("go-glow"); void el.offsetWidth; el.classList.add("go-glow"); setTimeout(() => el.classList.remove("go-glow"), 1800); }, same ? 60 : 480);
+  })();
+}
+/* A page's data starts loading as soon as its button is pressed, so it is usually there by the time the tap ends. */
+document.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest('[data-act="go"][data-sub]'); if (b) need(routeGroup({ tab: b.dataset.tab || "more", sub: b.dataset.sub })).catch(() => {}); }, { capture: true, passive: true });
+const widgetGo = () => { if (NATIVE) nat("Widgets", "takeGo").then(r => { if (r && r.go) openGo(r.go); }, () => {}); };
+if (NATIVE) { try { window.Capacitor.addListener("LocalNotifications", "localNotificationActionPerformed", e => { const x = e && e.notification && e.notification.extra; openGo((x && x.go) || "today"); }); } catch (e) {} widgetGo(); }
 /* Android app: the Back button and leaving the app. Back closes an open sheet, then steps back through pages, then returns
    to Today; on Today the app closes into its door (a short fade into the doorway) and Android takes it to the background.
    Coming back reverses that fade. Presses while it is closing are ignored. */

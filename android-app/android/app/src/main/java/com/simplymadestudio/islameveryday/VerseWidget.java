@@ -44,7 +44,7 @@ public class VerseWidget extends AppWidgetProvider {
 
     private RemoteViews build(Context c, AppWidgetManager m, int id, JSONObject d, JSONObject vs, String pic) {
         RemoteViews v = new RemoteViews(c.getPackageName(), layout());
-        v.setOnClickPendingIntent(R.id.wg_root, WidgetData.open(c));
+        v.setOnClickPendingIntent(R.id.wg_root, WidgetData.open(c, "votd"));
         if (vs == null || vs.optString("t").isEmpty()) {
             v.setViewVisibility(R.id.wg_body, View.GONE);
             v.setViewVisibility(R.id.wg_empty, View.VISIBLE);

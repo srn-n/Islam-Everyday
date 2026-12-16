@@ -59,8 +59,9 @@ test("version: versionName is 1.<tens>.<units> of versionCode (owner, 12 Dec 202
 
 test("UI rework (11 Dec 2026, owner): section icons from Islamicons + Phosphor duotone (MIT), on lit tiles", () => {
   const css = read("assets/app.css");
-  for (const [k, n] of [["today", "mosque"], ["quran", "rehal"], ["hadith", "hadith-book"], ["duas", "dua"], ["guide", "prayer-mat"], ["farewell", "arafat"], ["hcal", "hijri-calendar"], ["qibla", "qibla-compass"]])
+  for (const [k, n] of [["today", "mosque"], ["quran", "rehal"], ["hadith", "hadith-book"], ["duas", "dua"], ["guide", "prayer-mat"], ["hcal", "hijri-calendar"], ["qibla", "qibla-compass"]])
     assert.ok(app.includes(`  ${k}: '`) && app.includes(`// Islamicons: ${n}`), k);
+  assert.match(app, /^  farewell: '<path[^\n]*drawn here: Mount Arafat with a speech bubble/m); // 17 Dec 2026: redrawn
   for (const n of ["squares-four", "gear-six", "envelope-open", "chat-circle-dots", "shield-check", "file-text"]) assert.ok(app.includes(`// Phosphor duotone: ${n}`), n);
   assert.match(read("assets/icons-licenses/Islamicons-MIT.txt"), /MIT License[^]*Nureddin Haji/);
   assert.match(read("assets/icons-licenses/Phosphor-MIT.txt"), /MIT License[^]*Phosphor Icons/);

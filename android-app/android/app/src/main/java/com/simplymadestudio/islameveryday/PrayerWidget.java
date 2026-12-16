@@ -79,7 +79,7 @@ public class PrayerWidget extends AppWidgetProvider {
 
     private static RemoteViews build(Context c, AppWidgetManager m, int id, JSONObject d, JSONObject day, int nx, long now, String pic, Object[] fb) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer);
-        v.setOnClickPendingIntent(R.id.wg_root, WidgetData.open(c));
+        v.setOnClickPendingIntent(R.id.wg_root, WidgetData.open(c, "times"));
         if (day == null) {
             v.setViewVisibility(R.id.wg_body, View.GONE);
             v.setViewVisibility(R.id.wg_empty, View.VISIBLE);

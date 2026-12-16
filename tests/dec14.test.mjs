@@ -51,9 +51,8 @@ test("calendar: words in English and Bangla", () => {
 test("tracker: art on the whole tracker card and the extra-worship card; lighter signs in each box", () => {
   assert.match(app, /<i class="fg-c p-\$\{p\}/);
   for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) assert.match(css, new RegExp(`\\.fg-body \\.fg-c\\.p-${p}::after\\{-webkit-mask:url\\("data:image\\/svg\\+xml`));
-  assert.match(css, /\.a-track::before\{[^}]*background:var\(--gold\);opacity:\.13/, "a rosette in the card's top right corner");
-  assert.match(css, /\.a-extra::before\{[^}]*background:var\(--gold\);opacity:\.11/, "mihrab arches on the extra-worship card");
-  assert.match(css, /\.fg-body \.fg-c\.on::after\{background:var\(--on-accent\);opacity:\.78\}/);
-  assert.match(css, /@media \(prefers-contrast:more\)\{\.a-track::before,\.a-track::after,\.a-extra::before,\.a-extra::after\{display:none\}\}/);
+  // 17 Dec 2026: the card art now comes from one shared rule with two corners (see dec17.test.mjs)
+  assert.match(css, /\.a-track\{--art-a:var\(--art-rosette8\);--art-b:var\(--art-circles\)\}/);
+  assert.match(css, /\.a-extra\{--art-a:var\(--art-arches\);--art-b:var\(--art-vine\)\}/);
   assert.doesNotMatch(css, /\.fg::before/);
 });

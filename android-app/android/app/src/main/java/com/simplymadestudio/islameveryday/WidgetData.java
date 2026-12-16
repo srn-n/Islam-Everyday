@@ -211,13 +211,16 @@ final class WidgetData {
         return b;
     }
 
-    /** Tapping a widget opens the app (it starts on Today). */
-    static PendingIntent open(Context c) {
+    /** Tapping a widget opens the app at its card (17 Dec 2026): "times" the prayer times card, "votd" the verse for
+     *  today. The app asks for it once it is up (Widgets.takeGo). Each target has its own request code, so the two
+     *  widgets' intents stay apart. */
+    static PendingIntent open(Context c, String go) {
         Intent i = new Intent(c, MainActivity.class);
         i.setAction(Intent.ACTION_MAIN);
         i.addCategory(Intent.CATEGORY_LAUNCHER);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        return PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        i.putExtra(WidgetsPlugin.GO, go);
+        return PendingIntent.getActivity(c, "votd".equals(go) ? 2 : 1, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     /** Redraws every widget of both kinds now. */

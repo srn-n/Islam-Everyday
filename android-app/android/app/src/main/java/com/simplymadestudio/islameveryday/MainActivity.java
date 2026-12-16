@@ -1,6 +1,7 @@
 package com.simplymadestudio.islameveryday;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.drawable.ColorDrawable;
@@ -43,6 +44,15 @@ public class MainActivity extends BridgeActivity {
         AppearancePlugin.bars(this);
         // Android 13+: the next start's launch screen in the chosen themes' colours (kept by Android between starts).
         AppearancePlugin.applySplash(this);
+        // Opened by tapping a widget: which card to show (17 Dec 2026)
+        WidgetsPlugin.fromIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        // Already running (single task): a widget tap brings the app forward with the card to open
+        WidgetsPlugin.fromIntent(intent);
+        super.onNewIntent(intent);
     }
 
     @Override

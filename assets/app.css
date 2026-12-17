@@ -2027,13 +2027,17 @@ html[data-vt][data-motion="fade"]::view-transition-new(root){animation:vt-fi .34
 html.lite{--glass-blur:saturate(140%) blur(10px)}
 
 /* ---------- 17 Dec 2026, second round (owner) ---------- */
-/* Website: where the page slides up under the floating top bar, it now ends in the bar's own rounded outline instead of
-   two straight cut lines beside the bar's round corners. A ring of the page's ground colour hugs the bar from the very
-   top of the window down to the bar's lower edge, so whatever scrolls up behind it bends round the bar's corners and
-   melts into it. Below the bar nothing changes. Not in the Android app (its top runs on behind the status bar). */
-html:not(.native) .top::before{content:"";position:absolute;inset:0;left:0;right:0;bottom:0;height:auto;background:none;border-radius:inherit;pointer-events:none;z-index:-1;
-  box-shadow:var(--lg-lift,0 0 transparent),0 0 0 240px var(--ground);clip-path:inset(-80px -40px 0 -40px)}
-html.landing:not(.native) .top::before{content:none}
+/* Website (17 Dec 2026, owner, second pass: "keep the fade at the top, I love it; but fade the left and right sides
+   harder, so the page melts away as soon as it passes the top bar"). The page still scrolls on up behind the glass bar
+   and through the soft fade at the top of the window. Beside the bar, two side fades in the page's ground colour run
+   from the top of the window down to the bar's lower edge: solid outside the bar, clearing to nothing a little way in
+   under its rounded ends, and easing out just below it. So the straight sides of the cards never show beside the bar's
+   round corners. (--bar-l, --bar-r: the room either side of the bar; --vt-t: its lower edge; app.js vtBands.) */
+html:not(.native) body::before,html:not(.native) body::after{content:"";position:fixed;z-index:19;top:0;height:calc(var(--vt-t,72px) + 12px);pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
+html:not(.native) body::before{left:0;width:calc(var(--bar-l,10px) + 30px);background:linear-gradient(to right,var(--ground) 0,var(--ground) var(--bar-l,10px),color-mix(in srgb,var(--ground) 0%,transparent) 100%)}
+html:not(.native) body::after{right:0;width:calc(var(--bar-r,10px) + 30px);background:linear-gradient(to left,var(--ground) 0,var(--ground) var(--bar-r,10px),color-mix(in srgb,var(--ground) 0%,transparent) 100%)}
+html.landing:not(.native) body::before,html.landing:not(.native) body::after{content:none}
 /* the cards with artwork never shrink inside a scrolling column (the website's Qur'an list squeezed its top card to one
    line, hiding the verse and the week's reflection) */
 .a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.dev-card,.nm-about,.cal-card{flex-shrink:0}
@@ -2094,3 +2098,33 @@ html.landing:not(.native) .top::before{content:none}
 html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root){
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--vt-t,0px) - 16px),#000 var(--vt-t,0px),#000 calc(100% - var(--vt-b,0px)),transparent calc(100% - var(--vt-b,0px) + 16px));
   mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--vt-t,0px) - 16px),#000 var(--vt-t,0px),#000 calc(100% - var(--vt-b,0px)),transparent calc(100% - var(--vt-b,0px) + 16px))}
+
+/* For the believing women (17 Dec 2026, owner: "a special design for the women's card, different from all the others").
+   The opening card (with its Turn on button) is drawn in the period-day rose of the theme (--pd), not the gold of the
+   other cards: a soft rose wash, a faint lattice of four-petal flowers across the whole card, and a tulip spray in the
+   manner of Iznik tiles rising from the bottom right, with a smaller one from the bottom left. Light and Dark alike. */
+:root{
+  --art-quatrefoil:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'%3E%3Cg%20fill='none'%20stroke='%23000'%20stroke-width='.9'%20stroke-linejoin='round'%3E%3Cpath%20transform='rotate%280%2020%2020%29'%20d='M20%2018%20C26%2013%2026%206%2020%203%20C14%206%2014%2013%2020%2018Z'/%3E%3Cpath%20transform='rotate%2890%2020%2020%29'%20d='M20%2018%20C26%2013%2026%206%2020%203%20C14%206%2014%2013%2020%2018Z'/%3E%3Cpath%20transform='rotate%28180%2020%2020%29'%20d='M20%2018%20C26%2013%2026%206%2020%203%20C14%206%2014%2013%2020%2018Z'/%3E%3Cpath%20transform='rotate%28270%2020%2020%29'%20d='M20%2018%20C26%2013%2026%206%2020%203%20C14%206%2014%2013%2020%2018Z'/%3E%3Ccircle%20cx='20'%20cy='20'%20r='1.6'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='2.4'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='2.4'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='2.4'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='2.4'/%3E%3C/g%3E%3C/svg%3E");
+  --art-tulip:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20120%20160'%3E%3Cg%20fill='none'%20stroke='%23000'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M60%20158C58%20124%2062%2094%2060%2064'/%3E%3Cpath%20d='M60%2064C45%2060%2040%2042%2045%2026C51%2035%2055%2036%2060%2022C65%2036%2069%2035%2075%2026C80%2042%2075%2060%2060%2064Z'/%3E%3Cpath%20d='M60%2060C56%2050%2056%2040%2060%2030C64%2040%2064%2050%2060%2060Z'/%3E%3Cpath%20d='M59%20124C40%20116%2028%2098%2030%2080C43%2092%2052%20104%2059%20116'/%3E%3Cpath%20d='M61%20104C79%2096%2090%2080%2088%2062C75%2074%2067%2086%2061%2096'/%3E%3Cpath%20d='M60%2092C72%2084%2084%2082%2096%2086C92%2096%2080%20100%2070%2096'/%3E%3Ccircle%20cx='101'%20cy='82'%20r='4'/%3E%3Ccircle%20cx='22'%20cy='70'%20r='3'/%3E%3Ccircle%20cx='34'%20cy='58'%20r='2'/%3E%3C/g%3E%3C/svg%3E");
+  --art-khatam:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'%3E%3Cg%20fill='none'%20stroke='%23000'%20stroke-width='1.1'%20stroke-linejoin='round'%3E%3Cpath%20d='M11.7%200%20L28.3%200%20L40%2011.7%20L40%2028.3%20L28.3%2040%20L11.7%2040%20L0%2028.3%20L0%2011.7Z'/%3E%3Cpath%20d='M20.00%2011.00%20L22.07%2015.01%20L26.36%2013.64%20L24.99%2017.93%20L29.00%2020.00%20L24.99%2022.07%20L26.36%2026.36%20L22.07%2024.99%20L20.00%2029.00%20L17.93%2024.99%20L13.64%2026.36%20L15.01%2022.07%20L11.00%2020.00%20L15.01%2017.93%20L13.64%2013.64%20L17.93%2015.01Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.w-intro{position:relative;isolation:isolate;overflow:hidden;flex-shrink:0}
+.w-intro::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--pd);opacity:var(--w-o,.3);
+  -webkit-mask:var(--art-tulip) right -8px bottom -14px/118px 157px no-repeat,var(--art-tulip) left -14px bottom -22px/80px 106px no-repeat,var(--art-quatrefoil) center/30px 30px repeat,radial-gradient(120% 90% at 100% 100%,rgba(0,0,0,.8) 0%,rgba(0,0,0,.4) 45%,rgba(0,0,0,.2) 85%);
+  -webkit-mask-composite:source-over,source-over,source-in,source-over;
+  mask:var(--art-tulip) right -8px bottom -14px/118px 157px no-repeat,var(--art-tulip) left -14px bottom -22px/80px 106px no-repeat,var(--art-quatrefoil) center/30px 30px repeat,radial-gradient(120% 90% at 100% 100%,rgba(0,0,0,.8) 0%,rgba(0,0,0,.4) 45%,rgba(0,0,0,.2) 85%);
+  mask-composite:add,add,intersect,add}
+.w-intro::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(80% 60% at 100% 100%,color-mix(in srgb,var(--pd) 14%,transparent) 0%,transparent 75%),radial-gradient(60% 45% at 0% 0%,color-mix(in srgb,var(--pd) 9%,transparent) 0%,transparent 70%)}
+:root[data-theme="dark"] .w-intro{--w-o:.36}
+:root[data-theme="dark"] .w-intro::after{background:radial-gradient(80% 60% at 100% 100%,color-mix(in srgb,var(--pd) 16%,transparent) 0%,transparent 75%),radial-gradient(60% 45% at 0% 0%,color-mix(in srgb,var(--pd) 10%,transparent) 0%,transparent 70%)}
+.w-intro>*{position:relative}
+/* Developer message (17 Dec 2026, owner: "a whole background design on that card"): beside its rosette and vine, a
+   lattice of octagons with eight-point stars (khatam) now runs across the whole card, clearest at the edges and faint
+   behind the words in the middle. (Doubled class: the shared corner-art rule above is more specific.) */
+.dev-card.dev-card::before{
+  -webkit-mask:var(--art-a) right -105px top -105px/270px 270px no-repeat,var(--art-b) left -95px bottom -95px/230px 230px no-repeat,var(--art-khatam) center/36px 36px repeat,radial-gradient(80% 75% at 50% 50%,rgba(0,0,0,.2) 0%,rgba(0,0,0,.34) 55%,rgba(0,0,0,.8) 100%);
+  -webkit-mask-composite:source-over,source-over,source-in,source-over;
+  mask:var(--art-a) right -105px top -105px/270px 270px no-repeat,var(--art-b) left -95px bottom -95px/230px 230px no-repeat,var(--art-khatam) center/36px 36px repeat,radial-gradient(80% 75% at 50% 50%,rgba(0,0,0,.2) 0%,rgba(0,0,0,.34) 55%,rgba(0,0,0,.8) 100%);
+  mask-composite:add,add,intersect,add}
+@media (prefers-contrast:more){.w-intro::before,.w-intro::after{display:none}}

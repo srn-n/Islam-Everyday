@@ -857,8 +857,9 @@ function vtBands() {
   const tp = $("top"), nb = document.querySelector("nav.tabs"); if (!tp) return;
   const sticky = parseFloat(getComputedStyle(tp).top) || 0, tb = Math.round(sticky + tp.offsetHeight);
   const nr = nb && nb.offsetParent !== null ? nb.getBoundingClientRect() : null, bb = nr && nr.height ? Math.max(0, Math.round(innerHeight - nr.top)) : 0;
-  const k = tb + "|" + bb; if (k === vtBandK) return; vtBandK = k;
-  const r = document.documentElement.style; r.setProperty("--vt-t", tb + "px"); r.setProperty("--vt-b", bb + "px");
+  const q = tp.getBoundingClientRect(), bl = Math.round(q.left), br = Math.round(innerWidth - q.right); // the room either side of the header (website side fades)
+  const k = tb + "|" + bb + "|" + bl + "|" + br; if (k === vtBandK) return; vtBandK = k;
+  const r = document.documentElement.style; r.setProperty("--vt-t", tb + "px"); r.setProperty("--vt-b", bb + "px"); r.setProperty("--bar-l", bl + "px"); r.setProperty("--bar-r", br + "px");
 }
 addEventListener("resize", () => requestAnimationFrame(vtBands), { passive: true });
 /* Back to top (17 Dec 2026, owner: "on the long pages — the 99 Names, the Hadith, the Qur'an — after scrolling a while,

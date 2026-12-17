@@ -26,8 +26,16 @@ test("slides: the page's pictures fade out under the header and the tab bar (no 
   assert.match(css, /html\[data-vt\]::view-transition-old\(root\),html\[data-vt\]::view-transition-new\(root\)\{\s*-webkit-mask-image:linear-gradient\(to bottom,transparent 0,transparent calc\(var\(--vt-t,0px\) - 16px\)/);
 });
 
-test("website: the page bends round the header's corners as it scrolls up behind it (not in the app)", () => {
-  assert.match(css, /html:not\(\.native\) \.top::before\{content:"";[^}]*box-shadow:var\(--lg-lift,0 0 transparent\),0 0 0 240px var\(--ground\);clip-path:inset\(-80px -40px 0 -40px\)\}/);
+test("website: the top fade stays; the sides beside the header fade out hard down to its lower edge (not in the app)", () => {
+  assert.doesNotMatch(css, /html:not\(\.native\) \.top::before\{/, "no solid ring round the header any more");
+  assert.match(css, /html:not\(\.native\) body::before,html:not\(\.native\) body::after\{content:"";position:fixed;z-index:19;top:0;height:calc\(var\(--vt-t,72px\) \+ 12px\)/);
+  assert.match(css, /html:not\(\.native\) body::before\{left:0;width:calc\(var\(--bar-l,10px\) \+ 30px\);background:linear-gradient\(to right,var\(--ground\) 0,var\(--ground\) var\(--bar-l,10px\)/);
+  assert.match(app, /r\.setProperty\("--bar-l", bl \+ "px"\); r\.setProperty\("--bar-r", br \+ "px"\)/);
+});
+
+test("For the believing women: its own rose design (tulips and four-petal lattice); developer message: a full khatam lattice", () => {
+  assert.match(css, /\.w-intro::before\{[^}]*background:var\(--pd\)[^}]*var\(--art-tulip\)[^}]*var\(--art-quatrefoil\) center\/30px 30px repeat/);
+  assert.match(css, /\.dev-card\.dev-card::before\{[^}]*var\(--art-khatam\) center\/36px 36px repeat/);
 });
 
 test("website: back to top on long pages only", () => {

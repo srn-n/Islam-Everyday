@@ -2033,11 +2033,18 @@ html.lite{--glass-blur:saturate(140%) blur(10px)}
    from the top of the window down to the bar's lower edge: solid outside the bar, clearing to nothing a little way in
    under its rounded ends, and easing out just below it. So the straight sides of the cards never show beside the bar's
    round corners. (--bar-l, --bar-r: the room either side of the bar; --vt-t: its lower edge; app.js vtBands.) */
-html:not(.native) body::before,html:not(.native) body::after{content:"";position:fixed;z-index:19;top:0;height:calc(var(--vt-t,72px) + 12px);pointer-events:none;
+html:not(.native) body::before,html:not(.native) body::after{content:"";position:fixed;z-index:19;top:0;height:calc(var(--bar-t,10px) + 28px);pointer-events:none;
   -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
 html:not(.native) body::before{left:0;width:calc(var(--bar-l,10px) + 30px);background:linear-gradient(to right,var(--ground) 0,var(--ground) var(--bar-l,10px),color-mix(in srgb,var(--ground) 0%,transparent) 100%)}
 html:not(.native) body::after{right:0;width:calc(var(--bar-r,10px) + 30px);background:linear-gradient(to left,var(--ground) 0,var(--ground) var(--bar-r,10px),color-mix(in srgb,var(--ground) 0%,transparent) 100%)}
 html.landing:not(.native) body::before,html.landing:not(.native) body::after{content:none}
+/* ...and right beside the header, the page follows its rounded ends exactly: a ring of ground colour hugs the bar's
+   outline, but only level with the bar itself (not above it, where the top fade shows the page, nor below it), so a card
+   reaching the bar's corner is cut along the curve instead of showing a square corner. The bar's own soft shadow is
+   drawn again on top of the ring. */
+html:not(.native) .top::before{content:"";position:absolute;inset:0;left:0;right:0;bottom:0;height:auto;background:none;border-radius:inherit;pointer-events:none;z-index:-1;
+  box-shadow:var(--lg-lift,0 0 transparent),0 0 0 44px var(--ground);clip-path:inset(0 -44px 0 -44px)}
+html.landing:not(.native) .top::before{content:none}
 /* the cards with artwork never shrink inside a scrolling column (the website's Qur'an list squeezed its top card to one
    line, hiding the verse and the week's reflection) */
 .a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.dev-card,.nm-about,.cal-card{flex-shrink:0}

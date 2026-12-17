@@ -157,7 +157,7 @@ test("every palette, light and dark, defines every colour token the primary them
   const need = Object.keys(THEMES.dark);
   for (const n of Object.keys(THEMES).filter(n => n !== "light" && n !== "dark")) for (const k of need) assert.ok(THEMES[n][k], `${n}: --${k}`);
   assert.match(app, /const MODES = \["system", "light", "dark"\]/);
-  assert.match(app, /LIGHT_TH = \["sandstone", "sage", "sky"\], DARK_TH = \["jade", "indigo", "teal"\]/); // 11 Dec 2026: three each
+  assert.match(app, /LIGHT_TH = \["sandstone"\], DARK_TH = \["teal"\]/); // 17 Dec 2026 (owner): two themes; the palette CSS of the others stays, unused
   assert.ok(!css.includes('[data-palette="burgundy"]') && !css.includes('[data-palette="sky"][data-theme="dark"]') && !css.includes('[data-palette="emerald"]') && !css.includes('[data-palette="plum"]'), "no light/dark crossover sets remain");
   assert.match(css, /:root:not\(\[data-theme\]\)\{/, "the system dark fallback applies only when no mode has been set");
 });

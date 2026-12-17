@@ -15,11 +15,12 @@
   var lt = st.lightTheme, dt = st.darkTheme;
   // 11 Dec 2026 (owner): six themes. Removed ones move to the nearest kept one (same table as app.js): Emerald → Sky Blue,
   // Classic Teal and Dusty Rose → Sandstone Teal, Plum/Burgundy/Ember → Kiswah Black, Violet → Midnight Navy.
-  var MOVED = { emerald: "sky", classic: "sandstone", rose: "sandstone", plum: "teal", burgundy: "teal", ember: "teal", violet: "indigo" };
+  // 17 Dec 2026 (owner): two themes, Sandstone Teal (light) and Kiswah Black (dark); the others move to them.
+  var MOVED = { emerald: "sandstone", classic: "sandstone", rose: "sandstone", sage: "sandstone", sky: "sandstone", plum: "teal", burgundy: "teal", ember: "teal", violet: "teal", jade: "teal", indigo: "teal" };
   lt = MOVED[lt] || lt; dt = MOVED[dt] || dt;
   // A new install starts on Sandstone Teal.
-  if (["sandstone", "sage", "sky"].indexOf(lt) < 0) lt = pal === "emerald" ? "sky" : "sandstone";
-  if (["jade", "indigo", "teal"].indexOf(dt) < 0) dt = pal === "indigo" ? "indigo" : pal === "burgundy" ? "teal" : "jade";
+  if (lt !== "sandstone") lt = "sandstone";
+  if (dt !== "teal") dt = "teal";
   // A host app (the Android wrapper) may set data-theme before this runs; keep it as the "system" answer.
   var host = r.getAttribute("data-host-theme") || r.getAttribute("data-theme");
   if (host) r.setAttribute("data-host-theme", host);

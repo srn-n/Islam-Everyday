@@ -1958,11 +1958,11 @@ svg .ph{fill:currentColor;stroke:none}
   --art-star8:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M74 74L26 74L26 26L74 26z'/%3E%3Cpath d='M50 84L16 50L50 16L84 50z'/%3E%3Ccircle cx='50' cy='50' r='12'/%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.hd-intro,.dev-card,.nm-about{position:relative;isolation:isolate;overflow:hidden}
-:is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.hd-intro,.dev-card,.nm-about)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--gold);opacity:var(--art-o,.27);
+.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.dev-card,.nm-about{position:relative;isolation:isolate;overflow:hidden}
+:is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.dev-card,.nm-about)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--gold);opacity:var(--art-o,.27);
   -webkit-mask:var(--art-a) right -105px top -105px/270px 270px no-repeat,var(--art-b) left -95px bottom -95px/230px 230px no-repeat;
   mask:var(--art-a) right -105px top -105px/270px 270px no-repeat,var(--art-b) left -95px bottom -95px/230px 230px no-repeat}
-:is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.hd-intro,.dev-card,.nm-about)::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.75;
+:is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.dev-card,.nm-about)::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.75;
   background:radial-gradient(70% 45% at 100% 0%,var(--gold-soft) 0%,transparent 70%),radial-gradient(60% 40% at 0% 100%,var(--gold-soft) 0%,transparent 70%)}
 .a-times{--art-a:var(--art-shamsa);--art-b:var(--art-crescent)}
 .a-verse{--art-a:var(--art-lattice8);--art-b:var(--art-medallion)}
@@ -1970,17 +1970,16 @@ svg .ph{fill:currentColor;stroke:none}
 .a-extra{--art-a:var(--art-arches);--art-b:var(--art-vine)}
 .hero-q.qh{--art-a:var(--art-rosette12);--art-b:var(--art-vine)}
 .hero-q.hh{--art-a:var(--art-medallion);--art-b:var(--art-arches)}
-.hd-intro{--art-a:var(--art-kufic);--art-b:var(--art-circles)}
 .dev-card{--art-a:var(--art-rosette8);--art-b:var(--art-vine)}
 .nm-about{--art-a:var(--art-rosette12);--art-b:var(--art-lattice8)}
 
-:root[data-theme="dark"] :is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.hd-intro,.dev-card,.nm-about)::before{--art-o:.28}
-:root[data-theme="dark"] :is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.hd-intro,.dev-card,.nm-about)::after{opacity:.5}
+:root[data-theme="dark"] :is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.dev-card,.nm-about)::before{--art-o:.28}
+:root[data-theme="dark"] :is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.dev-card,.nm-about)::after{opacity:.5}
 /* each name's tile: a small eight-point star in its top-right corner */
 .names .name{position:relative;isolation:isolate;overflow:hidden}
 .names .name::before{content:"";position:absolute;top:-16px;right:-16px;width:66px;height:66px;z-index:-1;pointer-events:none;background:var(--gold);opacity:.16;-webkit-mask:var(--art-star8) center/100% no-repeat;mask:var(--art-star8) center/100% no-repeat}
 :root[data-theme="dark"] .names .name::before{opacity:.22}
-@media (prefers-contrast:more){:is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.hd-intro,.dev-card,.nm-about)::before,:is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.hd-intro,.dev-card,.nm-about)::after,.names .name::before{display:none}}
+@media (prefers-contrast:more){:is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.dev-card,.nm-about)::before,:is(.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.dev-card,.nm-about)::after,.names .name::before{display:none}}
 /* 17 Dec 2026 (owner: "the blur behind a Name of Allah is too aggressive; make it glass, liquid"). Behind every sheet and
    pop-up the page now stays recognisable: a light frosting (6px) with more colour, a little lift in brightness and a soft
    tint from the top, like looking through water, instead of the heavy 14px blur and dark veil. */
@@ -2026,3 +2025,72 @@ html[data-vt][data-motion="fade"]::view-transition-new(root){animation:vt-fi .34
 @media (prefers-reduced-motion:reduce){.go-glow{animation:none;outline:2px solid var(--accent);outline-offset:2px}}
 /* lower-end phones (html.lite, set in app.js): lighter frosting on the bars */
 html.lite{--glass-blur:saturate(140%) blur(10px)}
+
+/* ---------- 17 Dec 2026, second round (owner) ---------- */
+/* Website: where the page slides up under the floating top bar, it now ends in the bar's own rounded outline instead of
+   two straight cut lines beside the bar's round corners. A ring of the page's ground colour hugs the bar from the very
+   top of the window down to the bar's lower edge, so whatever scrolls up behind it bends round the bar's corners and
+   melts into it. Below the bar nothing changes. Not in the Android app (its top runs on behind the status bar). */
+html:not(.native) .top::before{content:"";position:absolute;inset:0;left:0;right:0;bottom:0;height:auto;background:none;border-radius:inherit;pointer-events:none;z-index:-1;
+  box-shadow:var(--lg-lift,0 0 transparent),0 0 0 240px var(--ground);clip-path:inset(-80px -40px 0 -40px)}
+html.landing:not(.native) .top::before{content:none}
+/* the cards with artwork never shrink inside a scrolling column (the website's Qur'an list squeezed its top card to one
+   line, hiding the verse and the week's reflection) */
+.a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.dev-card,.nm-about,.cal-card{flex-shrink:0}
+/* The General library's introduction card (Hadith) is plain again: only the top card of each page carries artwork. */
+/* Hijri calendar (17 Dec 2026, owner, second pass: "the whole calendar card with a background design, more refined,
+   not just two corners"). The card is laid out like a manuscript page: an eight-point-star lattice runs across the
+   whole card, clearest round the month heading and the legend and faint behind the days; a crescent with stars rises
+   off the top right and a twelve-point rosette off the bottom left; a fine gold frame runs just inside the edge; a soft
+   gold glow sits under the heading. All in the theme's own gold, so it reads in Light and Dark alike. The day squares
+   sit above it. The card does not clip (the day pop-up hangs below it). */
+.cal-card{isolation:isolate;z-index:1;--cal-lat:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2048'%3E%3Cg%20fill='none'%20stroke='%23000'%20stroke-width='1'%20stroke-linejoin='round'%3E%3Cpath%20d='M24.00%2014.00%20L26.37%2018.27%20L31.07%2016.93%20L29.73%2021.63%20L34.00%2024.00%20L29.73%2026.37%20L31.07%2031.07%20L26.37%2029.73%20L24.00%2034.00%20L21.63%2029.73%20L16.93%2031.07%20L18.27%2026.37%20L14.00%2024.00%20L18.27%2021.63%20L16.93%2016.93%20L21.63%2018.27Z%20M24%200V14.0%20M24%2034.0V48%20M0%2024H14.0%20M34.0%2024H48%20M0%206L6%200%20M42%200L48%206%20M48%2042L42%2048%20M6%2048L0%2042%20M16.93%2016.93L6%206%20M31.07%2016.93L42%206%20M31.07%2031.07L42%2042%20M16.93%2031.07L6%2042'/%3E%3Ccircle%20cx='24'%20cy='24'%20r='3.2'/%3E%3C/g%3E%3C/svg%3E");--cal-o:.2}
+.cal-act.up{transform-origin:var(--ax,50%) 100%}
+.cal-card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--gold);opacity:var(--cal-o);
+  -webkit-mask:var(--art-crescent) right -90px top -96px/290px 290px no-repeat,var(--art-rosette12) left -100px bottom -100px/250px 250px no-repeat,var(--cal-lat) center top/34px 34px repeat,linear-gradient(to bottom,#000 0,rgba(0,0,0,.55) 150px,rgba(0,0,0,.22) 46%,rgba(0,0,0,.22) 70%,rgba(0,0,0,.7) 100%);
+  -webkit-mask-composite:source-over,source-over,source-in,source-over;
+  mask:var(--art-crescent) right -90px top -96px/290px 290px no-repeat,var(--art-rosette12) left -100px bottom -100px/250px 250px no-repeat,var(--cal-lat) center top/34px 34px repeat,linear-gradient(to bottom,#000 0,rgba(0,0,0,.55) 150px,rgba(0,0,0,.22) 46%,rgba(0,0,0,.22) 70%,rgba(0,0,0,.7) 100%);
+  mask-composite:add,add,intersect,add}
+.cal-card::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 0 0 7px var(--surface),inset 0 0 0 8px color-mix(in srgb,var(--gold) 34%,transparent),inset 0 0 0 11px var(--surface),inset 0 0 0 11.5px color-mix(in srgb,var(--gold) 18%,transparent);
+  background:radial-gradient(60% 150px at 50% 0%,var(--gold-soft) 0%,transparent 100%),radial-gradient(55% 35% at 100% 0%,var(--gold-soft) 0%,transparent 70%),radial-gradient(55% 30% at 0% 100%,var(--gold-soft) 0%,transparent 70%),var(--surface)}
+:root[data-theme="dark"] .cal-card{--cal-o:.26}
+:root[data-theme="dark"] .cal-card::after{box-shadow:inset 0 0 0 7px var(--surface),inset 0 0 0 8px color-mix(in srgb,var(--gold) 38%,transparent),inset 0 0 0 11px var(--surface),inset 0 0 0 11.5px color-mix(in srgb,var(--gold) 20%,transparent);
+  background:radial-gradient(60% 150px at 50% 0%,color-mix(in srgb,var(--gold) 14%,transparent) 0%,transparent 100%),radial-gradient(55% 35% at 100% 0%,color-mix(in srgb,var(--gold) 10%,transparent) 0%,transparent 70%),radial-gradient(55% 30% at 0% 100%,color-mix(in srgb,var(--gold) 10%,transparent) 0%,transparent 70%),var(--surface)}
+/* The day's pop-up (I fasted / I plan to fast / Note) carries the same soft theme shade as the hadith cards. */
+.cal-act,.cal-pop{background-image:linear-gradient(158deg,color-mix(in srgb,var(--accent) 15%,transparent) 0%,color-mix(in srgb,var(--accent) 6%,transparent) 34%,transparent 70%)}
+:root[data-theme="dark"] :is(.cal-act,.cal-pop){background-image:linear-gradient(158deg,color-mix(in srgb,var(--gold) 17%,transparent) 0%,color-mix(in srgb,var(--gold) 6%,transparent) 34%,transparent 70%)}
+/* 99 Names: each tile now has a full background: a large eight-fold rosette centred behind the name, fading out to the
+   tile's edges, over a soft gold wash rising from the bottom (it replaces the small corner star). */
+.names .name::before{inset:-18%;top:-18%;right:-18%;width:auto;height:auto;opacity:.13;
+  -webkit-mask:var(--art-rosette8) center/100% 100% no-repeat;mask:var(--art-rosette8) center/100% 100% no-repeat}
+.names .name::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(90% 70% at 50% 110%,var(--gold-soft) 0%,transparent 75%)}
+:root[data-theme="dark"] .names .name::before{opacity:.18}
+:root[data-theme="dark"] .names .name::after{opacity:.7}
+/* Hadith cards and Qur'an story cards: a soft shade of the theme fading across the card from its top corner (Sandstone
+   Teal's teal mist in Light, Kiswah Black's warm gold in Dark). Colour only, no pattern. */
+.hadith.card,.sg-card.card{--shade:color-mix(in srgb,var(--accent) 15%,transparent);background-image:linear-gradient(158deg,var(--shade) 0%,color-mix(in srgb,var(--accent) 6%,transparent) 32%,transparent 66%)}
+:root[data-theme="dark"] :is(.hadith.card,.sg-card.card){--shade:color-mix(in srgb,var(--gold) 17%,transparent);background-image:linear-gradient(158deg,var(--shade) 0%,color-mix(in srgb,var(--gold) 6%,transparent) 32%,transparent 66%)}
+@media (prefers-contrast:more){.cal-card::before,.cal-card::after,.names .name::after{display:none}.cal-act,.cal-pop{background-image:none}:is(.hadith.card,.sg-card.card){background-image:none}}
+/* Back to top (website, long pages): a round glass button centred above the tab bar (on a computer: at the foot of the
+   page area, beside the side menu). It rises and fades in; with Motion off it simply appears. */
+.to-top{position:fixed;z-index:22;left:50%;bottom:calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 100px);width:46px;height:46px;margin-left:-23px;
+  display:grid;place-items:center;border-radius:50%;border:1px solid var(--glass-edge,var(--line));color:var(--accent);cursor:pointer;
+  background:color-mix(in srgb,var(--surface) 86%,transparent);-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);
+  box-shadow:var(--shadow-up);opacity:0;transform:translateY(14px) scale(.85);pointer-events:none;visibility:hidden;
+  transition:opacity .22s ease,transform .32s var(--spring,cubic-bezier(.34,1.56,.64,1)),visibility 0s linear .32s}
+.to-top.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .22s ease,transform .32s var(--spring,cubic-bezier(.34,1.56,.64,1)),visibility 0s}
+.to-top svg{width:22px;height:22px;transform:rotate(-90deg);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.to-top:active{transform:scale(.92)}
+.to-top:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (min-width:1024px){.to-top{left:calc(248px + (100% - 248px) / 2);bottom:28px}}
+:root[data-motion="off"] .to-top{transition:none}
+@media (prefers-reduced-motion:reduce){.to-top{transition:none}}
+:root[data-glass="solid"] .to-top{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* During a slide (phones and the app): the page's pictures fade out under the header and the tab bar, so the cards
+   never show sharp through or around the glass bars (--vt-t: the header's lower edge; --vt-b: the tab bar's height
+   from the bottom of the window; app.js vtBands). */
+html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root){
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--vt-t,0px) - 16px),#000 var(--vt-t,0px),#000 calc(100% - var(--vt-b,0px)),transparent calc(100% - var(--vt-b,0px) + 16px));
+  mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--vt-t,0px) - 16px),#000 var(--vt-t,0px),#000 calc(100% - var(--vt-b,0px)),transparent calc(100% - var(--vt-b,0px) + 16px))}

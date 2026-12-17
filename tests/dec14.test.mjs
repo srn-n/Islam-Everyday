@@ -11,7 +11,7 @@ test("calendar: the day's pop-up has the three choices, beneath the day, closed 
   assert.match(h, /data-act="calmark" data-v="d"/); assert.match(h, /data-act="calmark" data-v="f"/); assert.match(h, /data-act="calnote"/);
   assert.match(h, /id="ca-note"[^>]*maxlength="140"/);
   assert.match(app, /<div id="cal-act" class="cal-act" role="group" aria-labelledby="ca-h" hidden><\/div>/);
-  const sa = fn("showAct"); assert.match(sa, /pop\.style\.top = \(r\.bottom - box\.top \+ 10\) \+ "px"/, "just beneath the day");
+  const sa = fn("showAct"); assert.match(sa, /pop\.style\.top = \(flip \? r\.top - box\.top - 10 - ph : r\.bottom - box\.top \+ 10\) \+ "px"/, "just beneath the day (above it when there is no room below: 17 Dec 2026)");
   assert.match(app, /if \(calActK === d\.k && !\$\("cal-act"\)\.hidden\) hideAct\(\); else showAct\(b\);/);
   assert.match(app, /if \(!e\.target\.closest\(".cal-act"\) && !e\.target\.closest\(".cal .c\[data-k\]"\)\) hideAct\(\);/);
   assert.match(app, /if \(e\.key === "Escape"\) \{ if \(calActK\) \{ hideAct\(true\); return; \}/);

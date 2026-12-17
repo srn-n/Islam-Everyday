@@ -58,7 +58,7 @@ const KEY = "dinsathi.web.v1";
    (res/raw/ie_drop, ie_ripple, ie_bubble; previews in assets/sounds). */
 const NF_SND = ["default", "drop", "ripple", "bubble"]; // Nov 2026: "tap" and "breeze" were replaced
 const NF_OLD = ["tap", "breeze"]; // their channels are removed from the phone
-const DEF = { lang: "en", loc: "en-IN", mode: "system", lightTheme: "sandstone", darkTheme: "jade", glass: "balanced", motion: "subtle", scene: "landscape", sceneAuto: false, heroKind: "anim", photo: "mosque", city: "syd", gps: null, method: "MWL", asr: 1, hadj: 0, ar: 1, tl: true,
+const DEF = { lang: "en", loc: "en-IN", mode: "system", lightTheme: "sandstone", darkTheme: "teal", glass: "balanced", motion: "subtle", scene: "landscape", sceneAuto: false, heroKind: "anim", photo: "mosque", city: "syd", gps: null, method: "MWL", asr: 1, hadj: 0, ar: 1, tl: true,
   school: null, vib: "light", snd: true, sndK: "soft", vol: 60, nfSnd: "default", nf: { pray: false, forb: false, thu: false, tahajjud: false, duha: false }, nfAsk: false, pray: null, log: {}, xlog: {}, women: 0, pd: {}, wnf: true, fplan: {}, gloss: false, last: null, read: [], bm: [], fav: [], hfav: [], nfav: [], tab: "today", hcol: "general", nwread: [], hread: [], dread: [], rdAt: {},
   zk: { cur: "AUD", basis: "silver", w: "tola", price: "", v: {} } };
 let st = JSON.parse(JSON.stringify(DEF));
@@ -193,7 +193,7 @@ const ic = (n, cls) => `<svg viewBox="0 0 24 24" aria-hidden="true"${cls ? ` cla
 /* Appearance (Face 7): the mode (System, Light, Dark) picks the appearance; each remembers its own theme
    (st.lightTheme, st.darkTheme). Older settings (st.theme, st.palette, removed themes and "playful" motion) are migrated
    here without being deleted, by the same rules as assets/theme-boot.js. History: AGENTS.md. */
-const MODES = ["system", "light", "dark"], LIGHT_TH = ["sandstone", "sage", "sky"], DARK_TH = ["jade", "indigo", "teal"]; // 11 Dec 2026 (owner): six themes; THEME_MOVED maps the removed ones
+const MODES = ["system", "light", "dark"], LIGHT_TH = ["sandstone"], DARK_TH = ["teal"]; // 17 Dec 2026 (owner): two themes, Sandstone Teal and Kiswah Black; the appearance picks one; THEME_MOVED maps the removed ones
 const GLASS = ["subtle", "balanced", "high", "solid"], MOTION = ["off", "subtle", "fade"];
 const SCENES = ["landscape", "sky", "mosque", "dunes", "mountains", "sea", "forest", "fields", "canyon"];
 /* Nov 2026 (13th): pictures, as an alternative to the drawn scenes (st.heroKind "photo"). Made for this app in
@@ -215,10 +215,12 @@ const wgDayNo = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5);
   if (!MODES.includes(raw.mode) || !MODES.includes(st.mode)) st.mode = old === "light" || old === "dark" ? old : old === "emerald" ? "light" : old === "indigo" ? "dark" : MODES.includes(raw.mode) ? raw.mode : "system";
   const pal = raw.palette || (old === "emerald" || old === "indigo" ? old : "classic");
   // 11 Dec 2026: Classic Teal and Dusty Rose → Sandstone Teal; Ember → Kiswah Black (warm dark); Violet → Midnight Navy.
-  const THEME_MOVED = { emerald: "sky", classic: "sandstone", rose: "sandstone", plum: "teal", burgundy: "teal", ember: "teal", violet: "indigo" };
+  // 17 Dec 2026 (owner: "keep only two themes, one for bright and one for black"): Sage Green and Sky Blue → Sandstone
+  // Teal; Midnight Jade and Midnight Navy → Kiswah Black. No theme picker any more: Appearance alone decides.
+  const THEME_MOVED = { emerald: "sandstone", classic: "sandstone", rose: "sandstone", sage: "sandstone", sky: "sandstone", plum: "teal", burgundy: "teal", ember: "teal", violet: "teal", jade: "teal", indigo: "teal" };
   const lt0 = THEME_MOVED[raw.lightTheme] || raw.lightTheme, dt0 = THEME_MOVED[raw.darkTheme] || raw.darkTheme;
-  st.lightTheme = LIGHT_TH.includes(lt0) ? lt0 : pal === "emerald" ? "sky" : "sandstone"; // new installs: Sandstone Teal
-  st.darkTheme = DARK_TH.includes(dt0) ? dt0 : pal === "indigo" ? "indigo" : pal === "burgundy" ? "teal" : "jade";
+  st.lightTheme = LIGHT_TH.includes(lt0) ? lt0 : "sandstone"; // every install: Sandstone Teal
+  st.darkTheme = DARK_TH.includes(dt0) ? dt0 : "teal"; // and Kiswah Black
   if (!GLASS.includes(st.glass)) st.glass = "balanced";
   if (!MOTION.includes(st.motion)) st.motion = "subtle"; // includes the removed "playful"
   if (!SCENES.includes(st.scene)) st.scene = "landscape";
@@ -229,15 +231,23 @@ const darkMq = (() => { try { return matchMedia("(prefers-color-scheme: dark)");
 const schemeNow = () => st.mode === "system" ? (hostTheme ? hostTheme : (darkMq.matches ? "dark" : "light")) : st.mode;
 const themeNow = () => schemeNow() === "dark" ? st.darkTheme : st.lightTheme;
 let barStyle = "", natMode = "";
+// 17 Dec 2026 (owner: "switching is still not smooth"): every page change called this, and setting the root's attributes
+// and its --ar-scale property again, even to the same values, made the browser restyle the whole page once more right
+// when the slide should start. Now only what really changed is written.
+const setA = (r, k, v) => { if (v == null) { if (r.hasAttribute(k)) r.removeAttribute(k); } else if (r.getAttribute(k) !== v) r.setAttribute(k, v); };
+let themeKey = "";
 function applyTheme() {
-  const r = document.documentElement, sc = schemeNow(), th = themeNow();
-  r.setAttribute("data-theme", sc);
-  if (th !== "classic" && th !== "jade") r.setAttribute("data-palette", th); else r.removeAttribute("data-palette");
-  r.setAttribute("data-glass", st.glass);
-  r.setAttribute("data-motion", st.motion);
-  r.style.colorScheme = sc;
-  r.lang = bn() ? "bn" : LOC.variant(st.loc);
-  r.style.setProperty("--ar-scale", st.ar);
+  const r = document.documentElement, sc = schemeNow(), th = themeNow(), lg = bn() ? "bn" : LOC.variant(st.loc);
+  const key = [sc, th, st.glass, st.motion, lg, st.ar].join("|");
+  if (key === themeKey && r.getAttribute("data-theme") === sc) return;
+  themeKey = key;
+  setA(r, "data-theme", sc);
+  setA(r, "data-palette", th !== "classic" && th !== "jade" ? th : null);
+  setA(r, "data-glass", st.glass);
+  setA(r, "data-motion", st.motion);
+  if (r.style.colorScheme !== sc) r.style.colorScheme = sc;
+  if (r.lang !== lg) r.lang = lg;
+  if (r.style.getPropertyValue("--ar-scale") !== String(st.ar)) r.style.setProperty("--ar-scale", st.ar);
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.content = getComputedStyle(r).getPropertyValue("--ground").trim() || "#F3EADB";
   const cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.content = sc;
@@ -638,14 +648,17 @@ addEventListener("popstate", e => { depth = Math.max(0, depth - 1);
 try { history.replaceState(R, ""); } catch (e) {}
 
 /* ---------------- shell ---------------- */
+let headHtml = "";
 function header() {
   const c = city();
-  $("top").innerHTML = `
+  // 17 Dec 2026: written only when it changed (the date, the place, the language), not on every page change
+  const h = `
     <button type="button" class="brand" data-act="home" aria-label="${esc(t("brand"))}">${LOGO}<b>${t("brand")}</b></button>
     <span class="hdate">${esc(dateLine())}</span>
     <button type="button" class="chip-btn" data-act="loc" aria-label="${esc(cname(c) + ", " + t("chooseloc"))}">${ic("pin")}<span>${esc(cname(c))}</span></button>
     <button type="button" class="icon-btn lang-btn" data-act="lang" aria-label="${(bn() ? "EN" : "বাং") + ", " + esc(t("langswitch"))}">${bn() ? "EN" : "বাং"}</button>
     <button type="button" class="icon-btn" data-act="go" data-tab="more" data-sub="settings" aria-label="${esc(t("settings"))}">${ic("gear")}</button>`;
+  const el = $("top"); if (h !== headHtml || !el.firstElementChild) { headHtml = h; el.innerHTML = h; }
 }
 /* Tab bar (Nov 2026): built once and then only updated, so the pill really slides from one section to the next (it used
    to be rebuilt on every page change and simply reappeared in its new place). On the way it stretches a little and
@@ -829,8 +842,46 @@ function render(anim, viaVT) {
   segThumbs();
   fitClamps();
   todayGrid();
+  toTop(null);
+  if (!vtBandK) requestAnimationFrame(vtBands);
   if (fd) { const el = [...v.querySelectorAll("[data-act]")].find(x => x.dataset.act === fd.act && x.dataset.k === fd.k && x.dataset.i === fd.i && x.dataset.s === fd.s); if (el) el.focus({ preventScroll: true }); }
 }
+/* 17 Dec 2026 (owner: "going back to a section I had scrolled, square corners flash at the top and bottom for a
+   second"). During a slide the header and the tab bar are pictures, and a picture cannot blur what is behind it, so the
+   sliding page showed sharp through and around the two glass bars: the square corners of the cards under them. The
+   page's pictures are now faded out where the bars sit (app.css: --vt-t, --vt-b), so only the plain ground shows
+   behind the bars until the slide ends. The two heights change only with the window, so they are set then, not on
+   every page change (a property on the root restyles the whole page). */
+let vtBandK = "";
+function vtBands() {
+  const tp = $("top"), nb = document.querySelector("nav.tabs"); if (!tp) return;
+  const sticky = parseFloat(getComputedStyle(tp).top) || 0, tb = Math.round(sticky + tp.offsetHeight);
+  const nr = nb && nb.offsetParent !== null ? nb.getBoundingClientRect() : null, bb = nr && nr.height ? Math.max(0, Math.round(innerHeight - nr.top)) : 0;
+  const k = tb + "|" + bb; if (k === vtBandK) return; vtBandK = k;
+  const r = document.documentElement.style; r.setProperty("--vt-t", tb + "px"); r.setProperty("--vt-b", bb + "px");
+}
+addEventListener("resize", () => requestAnimationFrame(vtBands), { passive: true });
+/* Back to top (17 Dec 2026, owner: "on the long pages — the 99 Names, the Hadith, the Qur'an — after scrolling a while,
+   an arrow in the middle that takes you back up"). Website only. It rises into view once the page (or, on a wide screen,
+   the scrolling list column) is about a screen and a half down, and sinks away again near the top. */
+const longPage = () => !NATIVE && (R.tab === "hadith" || R.sub === "names" || (R.tab === "quran" && !R.story));
+let ttEl = null, ttSc = null, ttOn = false, ttRaf = 0;
+function toTop(sc) {
+  if (NATIVE) return;
+  if (!ttEl) { ttEl = document.createElement("button"); ttEl.type = "button"; ttEl.className = "to-top"; ttEl.dataset.act = "totop"; document.body.appendChild(ttEl); ttOn = true; }
+  if (ttEl.dataset.l !== st.lang) { ttEl.dataset.l = st.lang; ttEl.innerHTML = ic("chev"); ttEl.setAttribute("aria-label", t("to_top")); }
+  if (sc === null) ttSc = null; // a new page: the window is the scroller until a list column scrolls
+  const y = sc ? sc.scrollTop : scrollY, on = longPage() && y > Math.max(900, innerHeight * 1.5);
+  if (sc !== undefined && sc && on) ttSc = sc;
+  if (on === ttOn) return;
+  ttOn = on; ttEl.classList.toggle("on", on); ttEl.tabIndex = on ? 0 : -1; ttEl.setAttribute("aria-hidden", on ? "false" : "true");
+}
+document.addEventListener("scroll", e => {
+  if (NATIVE || ttRaf) return;
+  const tg = e.target, sc = tg && tg.nodeType === 1 && tg !== document.documentElement && tg !== document.body ? (tg.closest && tg.closest("#view") ? tg : undefined) : 0;
+  if (sc === undefined) return; // a scrolling box outside the page (a sheet, the side menu)
+  ttRaf = requestAnimationFrame(() => { ttRaf = 0; toTop(sc || (ttSc && ttSc.isConnected && ttSc.scrollTop > 0 ? ttSc : 0)); });
+}, { capture: true, passive: true });
 /* Today on the website at desktop widths (19 Nov 2026, Notion: uneven gaps between the boxes): three columns that each
    stack their own boxes, worked out in assets/desk-today.js (LAZY.desk, loaded on computers only, never in the app). */
 let DT = null;
@@ -2143,10 +2194,19 @@ function showAct(cell) {
   hidePop(); calActK = i.k; pop.innerHTML = calActHtml(i); pop.hidden = false;
   const card = cell.closest(".cal-card"), box = card.getBoundingClientRect(), r = cell.getBoundingClientRect(), pw = pop.offsetWidth;
   const cx = r.left - box.left + r.width / 2; let left = cx - pw / 2; left = Math.max(8, Math.min(left, box.width - pw - 8));
-  pop.style.left = left + "px"; pop.style.top = (r.bottom - box.top + 10) + "px"; pop.style.setProperty("--ax", (cx - left) + "px");
+  pop.style.left = left + "px"; pop.style.setProperty("--ax", (cx - left) + "px");
   cell.setAttribute("aria-expanded", "true");
-  requestAnimationFrame(() => { const q = pop.getBoundingClientRect(), nb = document.querySelector("nav.tabs"), lim = (nb ? nb.getBoundingClientRect().top : innerHeight) - 12;
-    if (q.bottom > lim) scrollBy({ top: q.bottom - lim, behavior: moving() ? "smooth" : "auto" }); });
+  // 17 Dec 2026 (owner: "on the website, tapping a date makes the page jump"): the page stays where it is. The pop-up
+  // opens below the day, or above it when there is no room below; only if it fits neither way does the page move, and
+  // then just enough. (The jump came from the tab bar: hidden on a wide screen, its top read as 0, so the page was
+  // always scrolled.) The bottom limit is the tab bar only when it is on screen, otherwise the window's edge.
+  const nb = document.querySelector("nav.tabs"), nr = nb && nb.offsetParent !== null ? nb.getBoundingClientRect() : null;
+  const lim = (nr && nr.height && nr.top > 0 ? nr.top : innerHeight) - 12, tb = $("top"), up0 = (tb ? tb.getBoundingClientRect().bottom : 0) + 8;
+  const ph = pop.offsetHeight, below = r.bottom + 10 + ph <= lim, above = r.top - 10 - ph >= up0;
+  const flip = !below && above;
+  pop.classList.toggle("up", flip);
+  pop.style.top = (flip ? r.top - box.top - 10 - ph : r.bottom - box.top + 10) + "px";
+  if (!below && !above) requestAnimationFrame(() => { const q = pop.getBoundingClientRect(); if (q.bottom > lim) scrollBy({ top: Math.min(q.bottom - lim, q.top - up0), behavior: moving() ? "smooth" : "auto" }); });
 }
 function hideAct(focus) {
   const pop = $("cal-act"); if (!pop || pop.hidden) return; pop.hidden = true;
@@ -2339,20 +2399,9 @@ function vZakat() {
     <p class="note">${t("zk_checked")}</p>
   </section>`;
 }
-/* Face 7 settings previews. Theme cards draw a miniature of the real tokens (ground, card, ink, accent, gold);
-   the selected card is marked with a check and the word "Chosen", not colour alone. */
-const TH_PREV = { sandstone: ["#F3EADB", "#FCF7EE", "#2A2118", "#0F5C66", "#874C12"], sage: ["#EDF0E6", "#FAFBF6", "#1D2519", "#42652A", "#85560F"], sky: ["#EDF3FA", "#FFFFFF", "#0F1E33", "#1D5FAE", "#8A5A0E"], jade: ["#08120F", "#101C18", "#F1EADB", "#5DCAAE", "#E6BA62"], indigo: ["#0B1320", "#121C2C", "#E8EDF5", "#7FA7D9", "#E0BC6C"], teal: ["#121110", "#1B1916", "#F1EADB", "#D3B56F", "#D3B56F"] };
+/* Settings previews: the selected card is marked with a check and the word "Chosen", not colour alone. 17 Dec 2026:
+   the theme cards were removed with the theme picker (two themes; Appearance picks one). */
 const CHECK = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-function themeCards() {
-  const now = themeNow();
-  const card = (k, grp) => { const [g, sf, ink, ac, gd] = TH_PREV[k], on = (grp === "light" ? st.lightTheme : st.darkTheme) === k;
-    // Nov 2026: only the theme on screen now gets the strong outline; the other appearance's choice keeps its tick.
-    return `<button type="button" class="th-card${on && now === k ? " in-use" : ""}" data-act="setth" data-g="${grp}" data-k="${k}" aria-pressed="${on}">
-      <span class="th-prev" aria-hidden="true" style="--p-g:${g};--p-s:${sf};--p-i:${ink};--p-a:${ac};--p-o:${gd}"><i class="p-bar"></i><span class="p-card"><b>${t("th_sample")}</b><i class="p-l"></i><i class="p-l s"></i><span class="p-row"><i class="p-btn"></i><i class="p-dot"></i></span></span></span>
-      <span class="th-name">${t("pl_" + k)}</span>
-      <span class="th-state">${on && now === k ? CHECK + t("th_chosen") : ""}</span></button>`; }; // Nov 2026 (13th): only the theme in use is marked
-  return `<div class="th-groups">${[["light", LIGHT_TH], ["dark", DARK_TH]].map(([grp, ks]) => `<div class="th-group" role="group" aria-labelledby="thg-${grp}"><p class="th-h" id="thg-${grp}">${t("th_" + grp)}</p><div class="th-grid">${ks.map(k => card(k, grp)).join("")}</div></div>`).join("")}</div>`;
-}
 const SC_PREV = {
   landscape: '<path d="M0 46 L14 38 L26 42 L40 32 L54 40 L66 34 L80 41 V60 H0Z" class="f1"/><path d="M0 52 L18 46 L34 50 L50 44 L66 49 L80 46 V60 H0Z" class="f2"/><path d="M0 56 L30 53 L56 55 L80 52 V60 H0Z" class="f3"/>',
   sky: '<path d="M14 50 Q40 6 66 50" class="arcp"/><circle cx="52" cy="24" r="4" class="sun"/><path d="M0 50 H80" class="hzn"/><rect y="50" width="80" height="10" class="f3"/>',
@@ -2385,7 +2434,6 @@ function vSettings() {
   <ul class="card set">
     <li><span class="lb">${t("language")}<small>${t("lang_h")}</small></span><div style="width:100%">${segb("setlang", bn() ? "bn" : LOC.variant(st.loc), LOC.VARIANTS.map(x => [x.id, `<span lang="${x.lang === "bn" ? "bn" : x.id}">${esc(x.label)}</span>`]))}</div></li>
     <li><span class="lb">${t("appearance")}<small>${t("appearance_h")}</small></span><div style="width:100%">${segb("setmode", st.mode, MODES.map(k => [k, t("md_" + k)]))}</div></li>
-    <li class="set-block"><span class="lb">${t("theme")}<small>${t("theme_h")}</small></span>${themeCards()}</li>
     <li class="set-block"><span class="lb">${t("scene")}<small>${t("scene_h")}</small></span>${sceneCards()}</li>
     ${NATIVE ? `<li class="set-block" id="set-wg"><span class="lb">${t("wg_set")}<small>${t("wg_set_h")}</small></span>${widgetCards()}</li>` : ""}
     <li><span class="lb">${t("glass")}<small>${t("glass_h")}</small></span><div style="width:100%">${segb("setglass", st.glass, GLASS.map(k => [k, t("gl_" + k)]))}</div></li>
@@ -2479,7 +2527,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.1.3", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.1.4", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2803,6 +2851,7 @@ function act(a, d, b) {
     case "go": go({ tab: d.tab, sub: d.sub || null }); break;
     case "install": if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); (ev.userChoice || Promise.resolve()).then(() => render(false), () => render(false)); } break;
     case "home": go({ tab: "today" }); break;
+    case "totop": { const sc = ttSc && ttSc.isConnected ? ttSc : window; sc.scrollTo({ top: 0, behavior: moving() ? "smooth" : "auto" }); const f = $("view"); if (f) f.focus({ preventScroll: true }); break; }
     case "back": if (depth > 0) { try { history.back(); break; } catch (x) {} } go(R.story ? { tab: "quran", sub: "stories" } : { tab: R.tab }, false); break;
     case "lang": switchLang(() => { st.lang = bn() ? "en" : "bn"; }); break;
     case "setlang": switchLang(() => { if (d.k === "bn") st.lang = "bn"; else { st.lang = "en"; st.loc = LOC.variant(d.k); } }); break;

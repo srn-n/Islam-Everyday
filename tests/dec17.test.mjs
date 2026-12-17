@@ -9,7 +9,7 @@ const J = "android-app/android/app/src/main/java/com/simplymadestudio/islamevery
 
 test("art: each card wears a top-right and a different bottom-left motif in the theme's gold", () => {
   const cards = { ".a-times": ["shamsa", "crescent"], ".a-verse": ["lattice8", "medallion"], ".a-track": ["rosette8", "circles"], ".a-extra": ["arches", "vine"],
-    ".hero-q.qh": ["rosette12", "vine"], ".hero-q.hh": ["medallion", "arches"], ".hd-intro": ["kufic", "circles"], ".dev-card": ["rosette8", "vine"], ".nm-about": ["rosette12", "lattice8"] };
+    ".hero-q.qh": ["rosette12", "vine"], ".hero-q.hh": ["medallion", "arches"], ".dev-card": ["rosette8", "vine"], ".nm-about": ["rosette12", "lattice8"] };
   for (const [c, [a, b]] of Object.entries(cards)) {
     assert.ok(css.includes(`${c}{--art-a:var(--art-${a});--art-b:var(--art-${b})}`), c);
     assert.notEqual(a, b);

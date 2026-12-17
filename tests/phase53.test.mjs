@@ -180,9 +180,9 @@ test("themes (11 Dec 2026, owner, second pass): six themes — Sandstone Teal, S
   for (const k of ["classic", "rose", "ember", "violet", "emerald", "plum", "burgundy"]) assert.ok(!I18N.en["pl_" + k] && !I18N.bn["pl_" + k], "removed: " + k);
   assert.match(I18N.en.th_light, /Recommended for light appearance/); assert.match(I18N.en.th_dark, /Recommended for dark appearance/);
   assert.equal(Object.keys(SETS).length, 7, "six offered + the Classic base tokens");
-  assert.match(app, /LIGHT_TH = \["sandstone", "sage", "sky"\], DARK_TH = \["jade", "indigo", "teal"\]/);
-  for (const [o, n] of [["classic", "sandstone"], ["rose", "sandstone"]]) assert.equal(boot({ mode: "light", lightTheme: o }).palette, n, o);
-  for (const [o, n] of [["ember", "teal"], ["violet", "indigo"]]) assert.equal(boot({ mode: "dark", darkTheme: o }).palette, n, o);
+  assert.match(app, /LIGHT_TH = \["sandstone"\], DARK_TH = \["teal"\]/); // 17 Dec 2026 (owner): Sandstone Teal and Kiswah Black only
+  for (const o of ["classic", "rose", "sage", "sky", "emerald"]) assert.equal(boot({ mode: "light", lightTheme: o }).palette, "sandstone", o);
+  for (const o of ["ember", "violet", "jade", "indigo", "plum"]) assert.equal(boot({ mode: "dark", darkTheme: o }).palette, "teal", o);
 });
 
 test("palettes: focus ring, controls and text keep contrast in every palette and mode", () => {
@@ -213,17 +213,17 @@ test("theme boot: mode and palette applied before paint, system preference follo
   // Deep Teal; light falls back to Classic Teal.
   assert.equal(boot({ mode: "dark", palette: "burgundy" }).palette, "teal");
   assert.equal(boot({ mode: "dark", darkTheme: "plum" }).palette, "teal", "Plum Dusk users get Deep Teal");
-  assert.equal(boot({ mode: "light", lightTheme: "emerald" }).palette, "sky", "Emerald Ivory users get Sky Blue");
+  assert.equal(boot({ mode: "light", lightTheme: "emerald" }).palette, "sandstone", "17 Dec 2026: every light theme is Sandstone Teal");
   assert.equal(boot({ motion: "playful" }).motion, "subtle", "the removed Playful motion becomes Slide"); assert.equal(boot({ motion: "fade" }).motion, "fade");
   assert.equal(boot({ mode: "light", palette: "burgundy" }).palette, "sandstone"); // 11 Dec 2026: no Classic Teal to fall back to
-  assert.equal(boot({ mode: "dark", palette: "emerald" }).palette, "classic", "emerald has no dark set: dark uses Midnight Jade (base tokens, no data-palette)");
+  assert.equal(boot({ mode: "dark", palette: "emerald" }).palette, "teal", "17 Dec 2026: every dark theme is Kiswah Black");
   assert.equal(boot({ mode: "light", palette: "sandstone" }).palette, "sandstone");
-  assert.equal(boot({ mode: "dark", lightTheme: "emerald", darkTheme: "indigo" }).palette, "indigo");
+  assert.equal(boot({ mode: "dark", lightTheme: "emerald", darkTheme: "indigo" }).palette, "teal");
   assert.equal(boot({ mode: "light", lightTheme: "sandstone", darkTheme: "indigo", palette: "burgundy" }).palette, "sandstone", "saved Face 7 themes win over the old palette");
   assert.equal(boot({ glass: "solid", motion: "off" }).glass, "solid"); assert.equal(boot({ glass: "x", motion: "off" }).motion, "off");
   assert.equal(boot({ mode: "dark", palette: "burgundy" }).theme, "dark");
-  assert.deepEqual([boot({ theme: "emerald" }).theme, boot({ theme: "emerald" }).palette], ["light", "sky"]);
-  assert.deepEqual([boot({ theme: "indigo" }).theme, boot({ theme: "indigo" }).palette], ["dark", "indigo"]);
+  assert.deepEqual([boot({ theme: "emerald" }).theme, boot({ theme: "emerald" }).palette], ["light", "sandstone"]);
+  assert.deepEqual([boot({ theme: "indigo" }).theme, boot({ theme: "indigo" }).palette], ["dark", "teal"]);
   assert.equal(boot({ theme: "dark" }).theme, "dark");
   assert.equal(boot({ theme: "system" }, { prefersDark: true }).theme, "dark");
   const h = boot({ mode: "system" }, { host: "dark" }); assert.equal(h.theme, "dark"); assert.equal(h.host, "dark");

@@ -10,8 +10,8 @@ test("An-Nawawi cards wrap on phones (the month-name no-wrap rule no longer matc
   assert.match(css, /\.nowrap-m\{white-space:nowrap\}/); assert.match(app, /class="nowrap-m"/);
 });
 
-test("theme cards: only the theme on screen has the strong outline", () => {
-  assert.match(app, /class="th-card\$\{on && now === k \? " in-use" : ""\}"/);
+test("theme cards: only the theme on screen has the strong outline (17 Dec 2026: the theme cards are gone; Appearance picks the theme)", () => {
+  assert.doesNotMatch(app, /function themeCards|class="th-card/);
   assert.match(css, /\.th-card\.in-use,\.sc-card\[aria-pressed="true"\]\{border:2px solid var\(--accent\)/);
   assert.doesNotMatch(css, /\.th-card\[aria-pressed="true"\],\.sc-card/);
 });

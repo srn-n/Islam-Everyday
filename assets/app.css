@@ -2009,16 +2009,21 @@ svg .ph{fill:currentColor;stroke:none}
 /* 17 Dec 2026 (Notion: a smooth transition when a new page opens): a page opened within a tab (a More page, a surah, a
    story) comes forward from slightly behind and settles; going back, the page sinks away and the one under it rises.
    Snapshots only, transform and opacity, like the tab slides. Motion: Fade keeps its cross-fade. */
-html[data-vt="in"]::view-transition-old(root){animation:vt-in-o .16s cubic-bezier(.4,0,1,1) both}
-html[data-vt="in"]::view-transition-new(root){animation:vt-in-n .36s cubic-bezier(.16,1,.3,1) .05s both}
-html[data-vt="out"]::view-transition-old(root){animation:vt-out-o .16s cubic-bezier(.4,0,1,1) both}
-html[data-vt="out"]::view-transition-new(root){animation:vt-out-n .34s cubic-bezier(.16,1,.3,1) .04s both}
+/* 17 Dec 2026, later (owner: "going back from Duas or the 99 Names to More just vanishes and goes blurry"): the
+   scaled pictures went soft, and the page under it simply faded in. Now it is the familiar push and pop: the new page
+   slides in from the right edge over the one below, which drifts a little to the left and dims; going back, the page
+   slides away to the right and the one below comes back from the left. Nothing is scaled (so nothing blurs), both
+   pages stay sharp, and only position and opacity change. */
+html[data-vt="in"]::view-transition-old(root){animation:vt-push-o .34s cubic-bezier(.32,.72,0,1) both}
+html[data-vt="in"]::view-transition-new(root){animation:vt-push-n .34s cubic-bezier(.32,.72,0,1) both;box-shadow:-10px 0 26px -14px rgba(0,0,0,.28)}
+html[data-vt="out"]::view-transition-old(root){animation:vt-pop-o .3s cubic-bezier(.32,.72,0,1) both;z-index:1;box-shadow:-10px 0 26px -14px rgba(0,0,0,.28)}
+html[data-vt="out"]::view-transition-new(root){animation:vt-pop-n .3s cubic-bezier(.32,.72,0,1) both}
+@keyframes vt-push-o{to{transform:translateX(-24%);opacity:.8}}
+@keyframes vt-push-n{from{transform:translateX(100%)}}
+@keyframes vt-pop-o{to{transform:translateX(100%)}}
+@keyframes vt-pop-n{from{transform:translateX(-24%);opacity:.8}}
 html[data-vt][data-motion="fade"]::view-transition-old(root){animation:vt-fo .18s linear both}
 html[data-vt][data-motion="fade"]::view-transition-new(root){animation:vt-fi .34s cubic-bezier(.2,.7,.2,1) .12s both}
-@keyframes vt-in-o{to{opacity:0;transform:scale(.985)}}
-@keyframes vt-in-n{from{opacity:0;transform:translateY(18px) scale(.965)}}
-@keyframes vt-out-o{to{opacity:0;transform:translateY(14px) scale(.975)}}
-@keyframes vt-out-n{from{opacity:0;transform:scale(1.02)}}
 /* a card opened from a notification or a widget glows once */
 .go-glow{animation:go-glow 1.6s ease-out}
 @keyframes go-glow{0%,30%{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 55%,transparent),var(--shadow)}100%{box-shadow:0 0 0 0 transparent,var(--shadow)}}
@@ -2027,24 +2032,20 @@ html[data-vt][data-motion="fade"]::view-transition-new(root){animation:vt-fi .34
 html.lite{--glass-blur:saturate(140%) blur(10px)}
 
 /* ---------- 17 Dec 2026, second round (owner) ---------- */
-/* Website (17 Dec 2026, owner, second pass: "keep the fade at the top, I love it; but fade the left and right sides
-   harder, so the page melts away as soon as it passes the top bar"). The page still scrolls on up behind the glass bar
-   and through the soft fade at the top of the window. Beside the bar, two side fades in the page's ground colour run
-   from the top of the window down to the bar's lower edge: solid outside the bar, clearing to nothing a little way in
-   under its rounded ends, and easing out just below it. So the straight sides of the cards never show beside the bar's
-   round corners. (--bar-l, --bar-r: the room either side of the bar; --vt-t: its lower edge; app.js vtBands.) */
-html:not(.native) body::before,html:not(.native) body::after{content:"";position:fixed;z-index:19;top:0;height:calc(var(--bar-t,10px) + 28px);pointer-events:none;
-  -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
-html:not(.native) body::before{left:0;width:calc(var(--bar-l,10px) + 30px);background:linear-gradient(to right,var(--ground) 0,var(--ground) var(--bar-l,10px),color-mix(in srgb,var(--ground) 0%,transparent) 100%)}
-html:not(.native) body::after{right:0;width:calc(var(--bar-r,10px) + 30px);background:linear-gradient(to left,var(--ground) 0,var(--ground) var(--bar-r,10px),color-mix(in srgb,var(--ground) 0%,transparent) 100%)}
+/* Website top edge (17 Dec 2026, owner, third pass: "don't make the page disappear at the bar's lower ends; let it
+   go right up, and only fade it hard at the top, to the left and right of the bar"). The page scrolls up behind the
+   glass bar and through the soft fade at the top of the window, untouched below and level with the bar's lower half.
+   Only beside the bar's upper part do two fades in the page's ground colour come in: solid outside the bar, clearing a
+   little way in under its rounded ends, and strongest at the top of the window, easing out to nothing two thirds of
+   the way down the bar. So whatever rises past the bar's ends melts away at the top instead of being cut off.
+   (--bar-l, --bar-r: the room either side of the bar; --bar-t: its top; --vt-t: its lower edge; app.js vtBands.) */
+html:not(.native) body::before,html:not(.native) body::after{content:"";position:fixed;z-index:19;top:0;pointer-events:none;
+  height:calc(var(--bar-t,10px) + (var(--vt-t,72px) - var(--bar-t,10px)) * .68);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--bar-t,10px) + 4px),rgba(0,0,0,.55) 62%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--bar-t,10px) + 4px),rgba(0,0,0,.55) 62%,transparent 100%)}
+html:not(.native) body::before{left:0;width:calc(var(--bar-l,10px) + 40px);background:linear-gradient(to right,var(--ground) 0,var(--ground) var(--bar-l,10px),color-mix(in srgb,var(--ground) 55%,transparent) calc(var(--bar-l,10px) + 14px),color-mix(in srgb,var(--ground) 0%,transparent) 100%)}
+html:not(.native) body::after{right:0;width:calc(var(--bar-r,10px) + 40px);background:linear-gradient(to left,var(--ground) 0,var(--ground) var(--bar-r,10px),color-mix(in srgb,var(--ground) 55%,transparent) calc(var(--bar-r,10px) + 14px),color-mix(in srgb,var(--ground) 0%,transparent) 100%)}
 html.landing:not(.native) body::before,html.landing:not(.native) body::after{content:none}
-/* ...and right beside the header, the page follows its rounded ends exactly: a ring of ground colour hugs the bar's
-   outline, but only level with the bar itself (not above it, where the top fade shows the page, nor below it), so a card
-   reaching the bar's corner is cut along the curve instead of showing a square corner. The bar's own soft shadow is
-   drawn again on top of the ring. */
-html:not(.native) .top::before{content:"";position:absolute;inset:0;left:0;right:0;bottom:0;height:auto;background:none;border-radius:inherit;pointer-events:none;z-index:-1;
-  box-shadow:var(--lg-lift,0 0 transparent),0 0 0 44px var(--ground);clip-path:inset(0 -44px 0 -44px)}
-html.landing:not(.native) .top::before{content:none}
 /* the cards with artwork never shrink inside a scrolling column (the website's Qur'an list squeezed its top card to one
    line, hiding the verse and the week's reflection) */
 .a-times,.a-verse,.a-track,.a-extra,.hero-q.qh,.hero-q.hh,.dev-card,.nm-about,.cal-card{flex-shrink:0}

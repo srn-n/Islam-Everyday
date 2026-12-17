@@ -1385,6 +1385,10 @@ function animateArc(f, force) {
   const setP = x => { const pt = setPt(x); o.setAttribute("cx", pt.x.toFixed(1)); o.setAttribute("cy", pt.y.toFixed(1)); if (mg) mg.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`); if (gl) { gl.setAttribute("cx", pt.x.toFixed(1)); gl.setAttribute("cy", pt.y.toFixed(1)); } tr.setAttribute("stroke-dasharray", `${(x * 100).toFixed(2)} 100`); };
   if (reduce || st.motion === "off") { setP(f); return; }
   if (!heroAnim && !force) { setP(f); return; }
+  // 17 Dec 2026 (owner: "switching from More to Today is still not smooth"): during a slide the new page is drawn live,
+  // so the sun gliding along its arc (a redraw of the whole picture every frame) made the slide itself stutter. The
+  // sun now waits at the start of its path until the slide has finished, then glides.
+  if (vt && !force) { const t = vt; t.finished.then(() => requestAnimationFrame(() => { if ($("orb") === o) animateArc(f, true); }), () => {}); return; }
   // The path is sampled once, so each frame only moves the dot (getPointAtLength on every frame forced a layout each time).
   const N = 90, pts = []; for (let j = 0; j <= N; j++) { const q = setPt(f * j / N); pts.push([q.x, q.y]); }
   const at = x => { const u = Math.max(0, Math.min(N, x * N)), j = Math.min(N - 1, Math.floor(u)), r = u - j, a = pts[j], c = pts[j + 1]; return [a[0] + (c[0] - a[0]) * r, a[1] + (c[1] - a[1]) * r]; };

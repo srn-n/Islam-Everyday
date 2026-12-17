@@ -13,7 +13,7 @@
  * and version are named here and in the app; QuranEnc is to be told of any note on the translation; newer
  * versions are to be used when issued (re-run the tool); no advertisements alongside it.
  *
- * Coverage: only the 407 verses the app shows outside the reader (Verse for today, Thursday/Friday entries,
+ * Coverage: only the 408 verses the app shows outside the reader (Verse for today, Thursday/Friday entries,
  * Ayat al-Kursi, the Qur'an verses of the heroes and reminders). The Qur'an reader keeps Pickthall (1930).
  */
 (function (root, factory) {
@@ -366,6 +366,7 @@
     "88:18": ["and the sky, how it is raised high;", ""],
     "88:19": ["and the mountains, how they are firmly set up;", ""],
     "88:20": ["and the earth, how it is spread out?", ""],
+    "89:1": ["By the dawn,", ""],
     "89:24": ["He will say, “Would that I had sent forth something for my [eternal] life!”", ""],
     "89:27": ["[It will be said to the believer,] “O tranquil soul!", ""],
     "89:28": ["Return to your Lord, well pleased and pleasing [to Him].", ""],

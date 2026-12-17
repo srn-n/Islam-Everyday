@@ -26,11 +26,11 @@ test("slides: the page's pictures fade out under the header and the tab bar (no 
   assert.match(css, /html\[data-vt\]::view-transition-old\(root\),html\[data-vt\]::view-transition-new\(root\)\{\s*-webkit-mask-image:linear-gradient\(to bottom,transparent 0,transparent calc\(var\(--vt-t,0px\) - 16px\)/);
 });
 
-test("website: the top fade stays; the sides beside the header fade out hard, and a ring follows its rounded ends (not in the app)", () => {
-  assert.match(css, /html:not\(\.native\) \.top::before\{[^}]*box-shadow:var\(--lg-lift,0 0 transparent\),0 0 0 44px var\(--ground\);clip-path:inset\(0 -44px 0 -44px\)\}/, "the ring only level with the bar (not above it)");
-  assert.match(css, /html:not\(\.native\) body::before,html:not\(\.native\) body::after\{content:"";position:fixed;z-index:19;top:0;height:calc\(var\(--bar-t,10px\) \+ 28px\)/);
-  assert.match(css, /html:not\(\.native\) body::before\{left:0;width:calc\(var\(--bar-l,10px\) \+ 30px\);background:linear-gradient\(to right,var\(--ground\) 0,var\(--ground\) var\(--bar-l,10px\)/);
-  assert.match(app, /r\.setProperty\("--bar-l", bl \+ "px"\); r\.setProperty\("--bar-r", br \+ "px"\)/);
+test("website: the top fade stays; the page goes right up and fades only beside the bar's upper part (18 Dec 2026)", () => {
+  assert.doesNotMatch(css, /html:not\(\.native\) \.top::before\{content:""/, "no ring cutting the page at the bar's lower ends");
+  assert.match(css, /html:not\(\.native\) body::before,html:not\(\.native\) body::after\{content:"";position:fixed;z-index:19;top:0;pointer-events:none;\s*height:calc\(var\(--bar-t,10px\) \+ \(var\(--vt-t,72px\) - var\(--bar-t,10px\)\) \* \.68\)/);
+  assert.match(css, /html:not\(\.native\) body::before\{left:0;width:calc\(var\(--bar-l,10px\) \+ 40px\)/);
+  assert.match(app, /r\.setProperty\("--bar-l", bl \+ "px"\); r\.setProperty\("--bar-r", br \+ "px"\); r\.setProperty\("--bar-t"/);
 });
 
 test("For the believing women: its own rose design (tulips and four-petal lattice); developer message: a full khatam lattice", () => {

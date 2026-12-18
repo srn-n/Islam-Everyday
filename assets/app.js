@@ -194,7 +194,9 @@ const ic = (n, cls) => `<svg viewBox="0 0 24 24" aria-hidden="true"${cls ? ` cla
    (st.lightTheme, st.darkTheme). Older settings (st.theme, st.palette, removed themes and "playful" motion) are migrated
    here without being deleted, by the same rules as assets/theme-boot.js. History: AGENTS.md. */
 const MODES = ["system", "light", "dark"], LIGHT_TH = ["sandstone"], DARK_TH = ["teal"]; // 17 Dec 2026 (owner): two themes, Sandstone Teal and Kiswah Black; the appearance picks one; THEME_MOVED maps the removed ones
-const GLASS = ["subtle", "balanced", "high", "solid"], MOTION = ["off", "subtle", "fade"];
+const GLASS_AT = { solid: 0, subtle: 30, balanced: 62, high: 100 };
+const glassOf = lv => lv <= 0 ? "solid" : lv < 40 ? "subtle" : lv < 80 ? "balanced" : "high";
+const GLASS = ["subtle", "balanced", "high", "solid"], MOTION = ["off", "subtle", "bubbly", "fade"]; // 18 Dec 2026: Bubbly (owner: "more butter, more bubble")
 const SCENES = ["landscape", "sky", "mosque", "dunes", "mountains", "sea", "forest", "fields", "canyon"];
 /* Nov 2026 (13th): pictures, as an alternative to the drawn scenes (st.heroKind "photo"). Made for this app in
    Figma (the first seven) and Picsart (the last five, 14 Nov 2026); they show no real place. assets/heroes-img/<k>.webp (1200 px) and <k>-s.webp (720 px). */
@@ -222,6 +224,8 @@ const wgDayNo = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5);
   st.lightTheme = LIGHT_TH.includes(lt0) ? lt0 : "sandstone"; // every install: Sandstone Teal
   st.darkTheme = DARK_TH.includes(dt0) ? dt0 : "teal"; // and Kiswah Black
   if (!GLASS.includes(st.glass)) st.glass = "balanced";
+  // 18 Dec 2026: the glass is a slider now (0 = solid … 100 = most liquid); the four old steps sit at 0, 30, 62, 100.
+  if (!(typeof st.glassLv === "number" && st.glassLv >= 0 && st.glassLv <= 100)) st.glassLv = GLASS_AT[st.glass];
   if (!MOTION.includes(st.motion)) st.motion = "subtle"; // includes the removed "playful"
   if (!SCENES.includes(st.scene)) st.scene = "landscape";
   delete st.theme;
@@ -243,7 +247,7 @@ function applyTheme() {
   themeKey = key;
   setA(r, "data-theme", sc);
   setA(r, "data-palette", th !== "classic" && th !== "jade" ? th : null);
-  setA(r, "data-glass", st.glass);
+  setA(r, "data-glass", st.glass); applyGlass();
   setA(r, "data-motion", st.motion);
   if (r.style.colorScheme !== sc) r.style.colorScheme = sc;
   if (r.lang !== lg) r.lang = lg;
@@ -605,20 +609,29 @@ document.addEventListener("pointerdown", e => { if (vt && e.target === document.
 /* The opening is still on screen (it stays in the page, hidden, for a moment after it has faded: see boot). */
 let landEnd = 0; // when the page has finished rising after the opening (see boot)
 const splashUp = () => { const s = $("splash"); return !!s && !s.classList.contains("gone"); };
-const canVT = () => !!document.startViewTransition && !reduce && st.motion !== "off" && (NATIVE || phone()) && !document.hidden && !splashUp();
+const canVT = () => !reduce && st.motion !== "off" && (NATIVE || phone()) && !document.hidden && !splashUp();
+/* 18 Dec 2026 (owner: "switching Today → Hadith or More → Today still feels heavy: it starts, flashes, then the screen
+   updates"; "square corners blink round the floating bars while switching"). Both came from the browser's page
+   pictures (View Transitions): it pictured the old page, drew the new one, pictured that, then slid the two pictures,
+   and a picture of the glass bars cannot blur what is behind it, so square card corners and solid patches showed
+   round the bars until the real page came back. The page now moves itself: the new page is drawn once, in place, and
+   glides in from the side it comes from (a tab to the right from the right, going back from the left; a page within a
+   tab from further right, and going back to More from the left), while the header and the tab bar stay real, live
+   glass the whole time. Only position and opacity change, on the graphics chip, so it stays smooth. A tap during
+   the glide simply lands. */
+let pgT = 0, pgDone = null;
+const PG = ["pg-left", "pg-right", "pg-in", "pg-out"];
+function pgEnd() { clearTimeout(pgT); const v = $("view"); if (v) v.classList.remove(...PG); const d = pgDone; pgDone = null; vt = null; if (d) d(); }
 function paint(prev, then, back) {
-  if (!canVT()) { render(true); then && then(); return; }
+  if (!canVT()) { if (vt) pgEnd(); render(true); then && then(); return; }
   const a = TABS.indexOf(prev.tab), b = TABS.indexOf(R.tab), la = lvl(prev), lb = lvl(R);
-  // 17 Dec 2026 (Notion: "a new section page opening should have a smooth transition"): opening a page within a tab
-  // (a More page, a surah, a story) comes forward from a little behind; going back sinks it away. Tabs still slide.
   const dir = a === b && la !== lb ? (lb > la && !back ? "in" : "out") : back || lb < la || (lb === la && a !== b && b < a) ? "right" : "left";
-  if (vt) { try { vt.skipTransition(); } catch (e) {} }
-  const h = document.documentElement; h.dataset.vt = dir;
-  let t;
-  try { t = document.startViewTransition(() => { render(true, true); then && then(); }); } catch (e) { delete h.dataset.vt; render(true); then && then(); return; }
-  vt = t; vtAt = performance.now(); t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); // a skipped slide is not an error
-  const end = () => { if (vt === t) { vt = null; delete h.dataset.vt; } };
-  t.finished.then(end, end);
+  if (vt) pgEnd();
+  render(true, true); then && then();
+  const v = $("view"); v.classList.remove(...PG); void v.offsetWidth; v.classList.add("pg-" + dir);
+  vtAt = performance.now();
+  vt = { finished: new Promise(r => { pgDone = r; }), skipTransition: pgEnd };
+  pgT = setTimeout(pgEnd, dir === "in" || dir === "out" ? 520 : 460);
 }
 /* A route for a typed or linked hash (#stories, #more/guide, …), or null. */
 const hashRoute = x => { const h = oldHash(x); return TABS.includes(h) ? { tab: h } : h === "quran/all" ? { tab: "quran", sub: "all" } : (h === "stories" || h === "quran/stories") ? { tab: "quran", sub: "stories" }
@@ -750,8 +763,43 @@ function liquidGlass() {
     f.innerHTML = `<feImage href="${lgMap(w, h, r, band)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>` +
       `<feDisplacementMap in="SourceGraphic" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>`;
   };
-  one("lg-top", document.querySelector(".top"), 14, 22); one("lg-tabs", document.querySelector("nav.tabs"), 16, 28);
+  const L = st.glassLv / 100; // 18 Dec 2026: the bend follows the glass slider (62 → 22 and 28, the old Balanced)
+  one("lg-top", document.querySelector(".top"), 14, st.glassLv < 40 ? 0 : Math.round(L * 35.5)); one("lg-tabs", document.querySelector("nav.tabs"), 16, st.glassLv < 40 ? 0 : Math.round(L * 45));
   if (!LGL.on) { LGL.on = true; document.documentElement.classList.add("lg-refract"); addEventListener("resize", () => requestAnimationFrame(liquidGlass), { passive: true }); }
+}
+/* Glass slider (18 Dec 2026, owner: "make the glass a slider, and let the slider itself show how liquid the glass is").
+   0 is solid; sliding right makes the header, tab bar and floating controls clearer, more see-through and, past about
+   two fifths, bend the page behind them like water. Between the four old steps the look is mixed smoothly; at the
+   steps themselves (0, 30, 62, 100) it is exactly the old look. The slider's own bead is a drop of the same glass over
+   a striped track, so you see its blur and clearness change as you slide. */
+let glassK = "";
+function applyGlass() {
+  const r = document.documentElement, lv = Math.round(st.glassLv), k = String(lv); if (k === glassK) return; glassK = k;
+  const st0 = r.style, L = lv / 100, exact = lv in { 0: 1, 30: 1, 62: 1, 100: 1 };
+  if (exact) { r.removeAttribute("data-glk"); for (const p of ["--lg-tint-p", "--lg-blur", "--lg-sat", "--gl-a", "--gl-b", "--gl-top", "--gl-blur", "--gl-sat"]) st0.removeProperty(p); }
+  else {
+    st0.setProperty("--lg-tint-p", (95 - 67 * L).toFixed(1) + "%"); st0.setProperty("--lg-blur", (14 - 10 * L).toFixed(1) + "px"); st0.setProperty("--lg-sat", Math.round(130 + 70 * L) + "%");
+    st0.setProperty("--gl-a", (102 - 48 * L).toFixed(1) + "%"); st0.setProperty("--gl-b", (100 - 28 * L).toFixed(1) + "%"); st0.setProperty("--gl-top", (101 - 57 * L).toFixed(1) + "%");
+    st0.setProperty("--gl-blur", (4 + 18 * L).toFixed(1) + "px"); st0.setProperty("--gl-sat", Math.round(120 + 60 * L) + "%"); r.setAttribute("data-glk", "");
+  }
+  // how far the glass bends the page behind it grows with the slider (the old Balanced step: 22 and 28)
+  const sc = lv < 40 ? 0 : Math.round(L * 35.5), sc2 = Math.round(L * 45);
+  const a = document.querySelector("#lg-top feDisplacementMap"), b = document.querySelector("#lg-tabs feDisplacementMap");
+  if (a) a.setAttribute("scale", sc); if (b) b.setAttribute("scale", sc ? sc2 : 0);
+}
+function glassSlider() {
+  const lv = Math.round(st.glassLv), g = glassOf(lv);
+  return `<div class="gslide" id="gslide" style="--v:${lv}"><div class="gs-track"><input type="range" id="glass-lv" min="0" max="100" step="1" value="${lv}" aria-label="${esc(t("glass"))}" aria-valuetext="${esc(t("gl_" + g))}"></div>
+    <div class="gs-ends"><span>${t("gl_solid")}</span><b id="gs-now">${t("gl_" + g)}</b><span>${t("gl_liquid")}</span></div></div>`;
+}
+let glassRaf = 0, glassNext = 0;
+function glassSet(lv) {
+  glassNext = Math.max(0, Math.min(100, Math.round(lv)));
+  const w = $("gslide"); if (w) w.style.setProperty("--v", glassNext);
+  if (glassRaf) return;
+  glassRaf = requestAnimationFrame(() => { glassRaf = 0; const lv2 = glassNext, g = glassOf(lv2);
+    st.glassLv = lv2; const changed = g !== st.glass; st.glass = g; applyGlass(); if (changed) { document.documentElement.setAttribute("data-glass", g); themeKey = ""; }
+    const n = $("gs-now"), i = $("glass-lv"); if (n) n.textContent = t("gl_" + g); if (i) i.setAttribute("aria-valuetext", t("gl_" + g)); });
 }
 /* Segmented controls (Settings, Hadith collections, Qur'an study/stories): one pill slides under the chosen option,
    also when the choice redraws the page (its last place is remembered for a moment and it springs from there). */
@@ -839,6 +887,9 @@ function render(anim, viaVT) {
   if (anim && !reduce && !viaVT && !held) { v.classList.remove("enter"); [...v.children].forEach((el, i) => el.style.setProperty("--i", Math.min(i, 8))); void v.offsetWidth; v.classList.add("enter"); }
   else v.classList.remove("enter");
   post.forEach(fn => fn());
+  // 18 Dec 2026 (owner): with Motion set to Bubbly, the More page's sections float up in a wave as it opens, each a
+  // beat after the one before, and settle with a little wobble.
+  if (anim && st.motion === "bubbly" && !reduce && R.tab === "more" && !R.sub) { const m = v.querySelector(".card.menu"); if (m) { [...m.children].forEach((li, i) => li.style.setProperty("--w", i)); m.classList.add("wave"); setTimeout(() => m.classList.remove("wave"), 1400); } }
   segThumbs();
   fitClamps();
   todayGrid();
@@ -1388,7 +1439,7 @@ function animateArc(f, force) {
   // 17 Dec 2026 (owner: "switching from More to Today is still not smooth"): during a slide the new page is drawn live,
   // so the sun gliding along its arc (a redraw of the whole picture every frame) made the slide itself stutter. The
   // sun now waits at the start of its path until the slide has finished, then glides.
-  if (vt && !force) { const t = vt; t.finished.then(() => requestAnimationFrame(() => { if ($("orb") === o) animateArc(f, true); }), () => {}); return; }
+  if (vt && !force) { const t = vt; t.finished.then(() => setTimeout(() => { if ($("orb") === o) animateArc(f, true); }, 140), () => {}); return; }
   // The path is sampled once, so each frame only moves the dot (getPointAtLength on every frame forced a layout each time).
   const N = 90, pts = []; for (let j = 0; j <= N; j++) { const q = setPt(f * j / N); pts.push([q.x, q.y]); }
   const at = x => { const u = Math.max(0, Math.min(N, x * N)), j = Math.min(N - 1, Math.floor(u)), r = u - j, a = pts[j], c = pts[j + 1]; return [a[0] + (c[0] - a[0]) * r, a[1] + (c[1] - a[1]) * r]; };
@@ -2441,7 +2492,7 @@ function vSettings() {
     <li><span class="lb">${t("appearance")}<small>${t("appearance_h")}</small></span><div style="width:100%">${segb("setmode", st.mode, MODES.map(k => [k, t("md_" + k)]))}</div></li>
     <li class="set-block"><span class="lb">${t("scene")}<small>${t("scene_h")}</small></span>${sceneCards()}</li>
     ${NATIVE ? `<li class="set-block" id="set-wg"><span class="lb">${t("wg_set")}<small>${t("wg_set_h")}</small></span>${widgetCards()}</li>` : ""}
-    <li><span class="lb">${t("glass")}<small>${t("glass_h")}</small></span><div style="width:100%">${segb("setglass", st.glass, GLASS.map(k => [k, t("gl_" + k)]))}</div></li>
+    <li class="set-block"><span class="lb">${t("glass")}<small>${t("glass_h")}</small></span>${glassSlider()}</li>
     <li><span class="lb">${t("motion")}<small>${t("motion_h")}</small></span><div style="width:100%">${segb("setmotion", st.motion, MOTION.map(k => [k, t("mo_" + k) + (k === moRec() ? `<span class="rec">${t("mo_rec")}</span>` : "")]))}${andVer() ? `<small class="mo-rec">${t("mo_rec_h").replace("{v}", num(andVer())).replace("{m}", t("mo_" + moRec()))}</small>` : ""}</div></li>
     <li><span class="lb">${t("location")}<small>${esc(cname(city()))}</small></span><button type="button" class="btn ghost" data-act="loc">${t("change")}</button></li>
   </ul>
@@ -2532,7 +2583,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.1.4", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.1.5", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2868,7 +2919,7 @@ function act(a, d, b) {
       // Picking from the other group switches the appearance so the choice is visible at once.
       if (schemeNow() !== (lightG ? "light" : "dark")) st.mode = lightG ? "light" : "dark";
       save(); const y = scrollY; render(false); scrollTo(0, y); break; }
-    case "setglass": if (GLASS.includes(d.k)) { st.glass = d.k; save(); const y = scrollY; render(false); scrollTo(0, y); } break;
+    case "setglass": if (GLASS.includes(d.k)) { st.glass = d.k; st.glassLv = GLASS_AT[d.k]; save(); const y = scrollY; render(false); scrollTo(0, y); } break;
     case "setmotion": if (MOTION.includes(d.k)) { st.motion = d.k; save(); const y = scrollY; render(false); scrollTo(0, y); } break;
     case "setvib": if (VIBS.includes(d.k)) { st.vib = d.k; save(); b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); buzz(18); } break;
     case "snd": st.snd = !st.snd; save(); flipSw(b, st.snd); sndApply(); if (SND) SND.tap(); break;
@@ -3056,6 +3107,7 @@ setInterval(() => {
 }, 1000);
 document.addEventListener("input", e => {
   const el = e.target;
+  if (el.id === "glass-lv") { glassSet(+el.value); return; }
   if (el.id === "q-search") { qQuery = el.value; $("surah-list").innerHTML = listRows(); }
   if (el.id === "st-search") { stQuery = el.value; refreshStudy(); }
   else if (el.id === "sg-search") { sgQuery = el.value; refreshStories(); }
@@ -3070,6 +3122,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target;
+  if (el.id === "glass-lv") { glassSet(+el.value); save(); return; }
   if (el.id === "method") { st.method = el.value; save(); toast(t("saved2")); nfSync(); }
   else if (el.id === "zk-cur") { st.zk.cur = el.value; save(); $("zk-result").innerHTML = zakatCalc(); }
 });

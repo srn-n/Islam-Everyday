@@ -36,7 +36,7 @@ test("tabs: a tap during a slide finishes it and reaches the button under the fi
   assert.match(app, /addEventListener\("pointerdown", e => \{ if \(vt && e\.target === document\.documentElement\) \{ try \{ vt\.skipTransition\(\)/);
   assert.match(app, /document\.addEventListener\("click", e => \{\n  const tg = tapTarget\(e\);/);
   assert.match(app, /const b = tg\.closest\("\[data-act\]"\)/);
-  assert.match(app, /vt = t; vtAt = performance\.now\(\);/);
+  assert.match(app, /vtAt = performance\.now\(\);\n  vt = \{ finished: new Promise\(r => \{ pgDone = r; \}\), skipTransition: pgEnd \};/);
   // the decision with a fake page root
   const fn = new Function("performance", "document", "vtAt", tt + "; return tapTarget;");
   const root = { r: 1 }, btn = { getBoundingClientRect: () => ({ width: 90, left: 0, right: 90, top: 760, bottom: 820 }) };

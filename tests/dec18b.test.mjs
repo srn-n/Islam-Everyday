@@ -47,5 +47,5 @@ test("Volume and Arabic text size: expressive split sliders that move in fine st
 });
 
 test("Settings scenes on wide screens share the rows evenly", () => {
-  assert.match(css, /\.v-settings \.sc-card\{flex:1 1 calc\(\(100% - 32px\) \/ 5\);min-width:112px\}/);
+  assert.match(css, /\.v-settings \.sc-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\);gap:8px\}/);
 });

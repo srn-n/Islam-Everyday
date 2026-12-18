@@ -1363,8 +1363,8 @@ html.closing nav.tabs{transform:translateY(12px)}
    The size is a first guess for a card not yet shown; once shown, the browser remembers its real size (auto). */
 @media (pointer:coarse){
   /* the first 8 are always laid out: they are measured as soon as the page is drawn (fitCards in app.js) */
-  #dua-list>.dua:nth-child(n+9),.hd-list>.card.hadith:nth-child(n+9){content-visibility:auto;contain-intrinsic-height:auto 360px}
-  .hd-list>.card.hadith:nth-child(n+9){contain-intrinsic-height:auto 560px}
+  #dua-list>.dua:nth-child(n+4),.hd-list>.card.hadith:nth-child(n+4){content-visibility:auto;contain-intrinsic-height:auto 360px}
+  .hd-list>.card.hadith:nth-child(n+4){contain-intrinsic-height:auto 560px}
 }
 /* Phones (Nov 2026): only the header and the tab bar blur what is behind them. The chips, buttons and segmented controls
    keep their glass colour but not a blur of their own: they sit on the already-blurred header or on a plain page, so
@@ -2161,18 +2161,20 @@ html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root
 @keyframes gh-r{to{opacity:0;transform:translate3d(28px,0,0)}}
 @keyframes gh-in{to{opacity:0;transform:translate3d(-8%,0,0) scale(.985)}}
 @keyframes gh-out{to{opacity:0;transform:translate3d(10%,0,0)}}
-:root[data-motion="bubbly"] .view.pg-left{animation:pg-l .52s var(--bounce) both}
-:root[data-motion="bubbly"] .view.pg-right{animation:pg-r .52s var(--bounce) both}
-:root[data-motion="bubbly"] .view.pg-in{animation:pg-in .55s var(--bounce) both}
-:root[data-motion="bubbly"] .view.pg-out{animation:pg-out .55s var(--bounce) both}
-:root[data-motion="fade"] :is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out){animation:fade-in .3s ease-out both}
+:root[data-motion="bubbly"] .view.pg-left{animation:pg-l .45s var(--bounce) both}
+:root[data-motion="bubbly"] .view.pg-right{animation:pg-r .45s var(--bounce) both}
+:root[data-motion="bubbly"] .view.pg-in{animation:pg-in .48s var(--bounce) both}
+:root[data-motion="bubbly"] .view.pg-out{animation:pg-out .48s var(--bounce) both}
+:root[data-motion="fade"] :is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out){animation:pg-fade .24s cubic-bezier(.3,0,.2,1) both}
+:root[data-motion="fade"] .pg-ghost{animation:gh-fade .18s cubic-bezier(.4,0,.6,1) both}
+@keyframes pg-fade{from{opacity:0}to{opacity:1}}@keyframes gh-fade{to{opacity:0}}
 :root[data-motion="off"] :is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out,.pg-ghost){animation:none}
 :root[data-motion="off"] .pg-ghost{display:none}
 @media (prefers-reduced-motion:reduce){:is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out){animation:none}.pg-ghost{display:none}}
 /* 19 Dec 2026 (owner: the bottom bar dropped and came back when moving to a section on the right). The page sliding in
    from the right stuck out past the screen's right edge for a moment, so the page was wider than the screen and the phone
    shrank the view to fit, moving the fixed bar. Nothing may make the page wider than the screen. */
-.shell{overflow-x:clip}
+.shell{overflow:clip;overflow-clip-margin:16px} /* 19 Dec: up to the screen edge, so the top bar keeps its rounded ends (it sits 6px wider than the page) */
 /* Away (see "away" in app.js): no glass effects and no animations while the app is in the background, and for the
    first moment back, so the screen can be drawn again at once. */
 html.away *,html.away *::before,html.away *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-play-state:paused!important}
@@ -2266,3 +2268,11 @@ html.away :is(.gs-blob,.stars,.sky,.hero){filter:none!important}
   .v-settings .sc-card{flex:1 1 calc((100% - 32px) / 5);min-width:112px}
   .v-settings .sc-card .sc-prev,.v-settings .sc-card .sc-img{aspect-ratio:auto;height:96px;width:100%;object-fit:cover}
 }
+
+/* Light / dark button in the top bar (19 Dec 2026): the same glass as the other top-bar buttons; it turns with a little
+   bounce when pressed. Hidden while "Match phone's theme" is on. */
+.top .mode-btn svg{width:20px;height:20px}
+.top .mode-btn.spin svg{animation:mode-spin .5s var(--bounce-2) both}
+@keyframes mode-spin{from{transform:rotate(-90deg) scale(.6);opacity:.3}to{transform:none;opacity:1}}
+@media (max-width:360px){.top .chip-btn span{display:none}.top .chip-btn{padding-inline:10px}}
+@media (prefers-reduced-motion:reduce){.top .mode-btn.spin svg{animation:none}}

@@ -6,7 +6,7 @@ import { read } from "./helpers.mjs";
 const app = read("assets/app.js"), css = read("assets/app.css");
 
 test("nothing can make the page wider than the screen (the bar used to drop and come back)", () => {
-  assert.match(css, /\n\.shell\{overflow-x:clip\}/);
+  assert.match(css, /\n\.shell\{overflow:clip;overflow-clip-margin:16px\}/);
 });
 
 test("the page left behind slides out while the new one slides in", () => {
@@ -26,4 +26,16 @@ test("after 12 minutes away the app starts from Today", () => {
   assert.match(app, /const AWAY_MS = 12 \* 60 \* 1000;/);
   assert.match(app, /if \(long && !\(R\.tab === "today" && isRoot\(R\)\)\) backHome\(\);/);
   assert.match(app, /TABS\.includes\(st\.tab\) && !\(st\.awayAt && Date\.now\(\) - st\.awayAt >= 12 \* 60 \* 1000\) \? st\.tab : "today"/);
+});
+
+test("Motion: Bubbly (default) and Fade only; Slide → Bubbly, Off → Fade", () => {
+  assert.match(app, /MOTION = \["bubbly", "fade"\];/);
+  assert.match(app, /if \(!MOTION\.includes\(st\.motion\)\) st\.motion = st\.motion === "off" \? "fade" : "bubbly";/);
+  assert.match(css, /:root\[data-motion="fade"\] \.pg-ghost\{animation:gh-fade \.18s/);
+});
+
+test("light/dark: a button in the top bar, and 'Match phone's theme' in Settings hides it", () => {
+  assert.match(app, /\$\{st\.mode === "system" \? "" : `<button type="button" class="icon-btn mode-btn" data-act="flipmode"/);
+  assert.match(app, /case "matchmode": \{ st\.mode = st\.mode === "system" \? schemeNow\(\) : "system";/);
+  assert.doesNotMatch(app, /segb\("setmode"/);
 });

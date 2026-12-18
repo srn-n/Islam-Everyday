@@ -50,7 +50,7 @@ test("places: every country in Asia is listed, grouped by country, with unique i
 });
 
 test("motion: Slide and Fade, with a suggestion from the Android version", () => {
-  assert.match(app, /const moRec = \(\) => \{ const v = andVer\(\); return v == null \? null : v >= 12 \? "subtle" : "fade"; \}/);
+  assert.match(app, /const moRec = \(\) => \{ const v = andVer\(\); return v == null \? null : v >= 12 \? "bubbly" : "fade"; \}/);
   assert.equal(I18N.en.mo_subtle, "Slide"); assert.equal(I18N.en.mo_fade, "Fade");
   assert.match(css, /\.sheet\.pop\.on/); assert.match(css, /\.scrim\.blur/);
 });

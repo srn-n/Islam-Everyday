@@ -15,7 +15,7 @@ test("switching sections keeps one history entry above Today, and a repeat tap a
 test("section slides: phones and the app only, skipped for reduced motion and Motion off, never stacked", () => {
   // 18 Dec 2026: the page glides itself (no View Transition pictures); a new change finishes the last glide first
   assert.match(app, /const canVT = \(\) => !reduce && st\.motion !== "off" && \(NATIVE \|\| phone\(\)\)/);
-  assert.match(app, /if \(vt\) pgEnd\(\);\n  pgGhost = st\.motion === "fade" \? null : pgLift\(dir\);\n  render\(true, true\); then && then\(\);/);
+  assert.match(app, /if \(vt\) pgEnd\(\);\n  pgGhost = pgLift\(dir\);\n  render\(true, true\); then && then\(\);/);
   assert.doesNotMatch(app, /document\.startViewTransition\(/);
   assert.match(css, /::view-transition\{pointer-events:none\}/, "taps pass through a slide");
   assert.match(css, /\n#top\{view-transition-name:ie-top\}/); assert.doesNotMatch(css, /html\[data-vt[^\]]*\] (#top|nav|\.)/);
@@ -77,7 +77,7 @@ test("smooth opening: the splash waits for fonts and the verse, and nothing redr
 test("faster pages on phones: cached date formatters, lazily measured long lists, fewer blurs", () => {
   assert.doesNotMatch(app.replace(/f = new Intl\.DateTimeFormat\(loc, o\)/, ""), /new Intl\.DateTimeFormat\(/, "every date formatter goes through the cache (DTF)");
   assert.match(app, /function fitCards\(cards, fit\)/);
-  assert.match(css, /#dua-list>\.dua:nth-child\(n\+9\),\.hd-list>\.card\.hadith:nth-child\(n\+9\)\{content-visibility:auto;contain-intrinsic-height:auto 360px\}/);
+  assert.match(css, /#dua-list>\.dua:nth-child\(n\+4\),\.hd-list>\.card\.hadith:nth-child\(n\+4\)\{content-visibility:auto;contain-intrinsic-height:auto 360px\}/);
   assert.doesNotMatch(css, /contain-intrinsic-size:auto \d/, "a one-value contain-intrinsic-size would also fix the width");
   assert.match(css, /@media \(pointer:coarse\)\{@supports[^{]*\{\s*\.top \.chip-btn,\.top \.icon-btn,\.seg,\.tnav,\.tpick \.field\{-webkit-backdrop-filter:none;backdrop-filter:none\}/);
 });

@@ -180,6 +180,8 @@ const P = {
   zakat: '<path d="M2.21 13.54h3.08v8.2H2.21"/><path d="M5.29 20.71h9.74l6.15 -5.12a1.84 1.84 0 0 0 -2.46 -2.77L15.48 15.23"/><path d="M5.29 14.56h2.56c1.23 0 2.05 -0.82 3.59 -0.82h2.05a1.84 1.84 0 0 1 0 3.69H10.41"/><path d="M10.41 5.34h3.08"/><path d="M10.41 5.34L8.87 2.26h6.15L13.49 5.34"/><path d="M10.41 5.34C7.64 7.18 6.31 8.82 6.31 10.26c0 0.82 0.41 1.23 1.23 1.23h8.81c0.82 0 1.23 -0.41 1.23 -1.23c0 -1.44 -1.33 -3.08 -4.1 -4.92"/>', // Islamicons: zakat
   stories: '<path d="M1.75 17.12V3.8a2.05 2.05 0 0 1 2.05 -2.05H17.12"/><rect x="4.83" y="4.83" width="17.43" height="17.43" rx="2.05"/><path d="M10.38 12.49V11.06a3.16 3.16 0 0 1 6.31 0V12.49c0 1.84 -1.26 3.56 -3.16 3.9c-1.89 -0.34 -3.16 -2.07 -3.16 -3.9Z"/><path d="M10.38 12.49c0.34 0.98 0.98 1.49 1.84 1.49c0.52 0 0.86 -0.17 1.32 -0.17s0.8 0.17 1.32 0.17c0.86 0 1.49 -0.52 1.84 -1.49c0 1.84 -1.26 3.56 -3.16 3.9c-1.89 -0.34 -3.16 -2.07 -3.16 -3.9Z" fill="currentColor"/><path d="M6.45 22.21A7.17 7.17 0 0 1 9.35 17.5"/><path d="M20.63 22.21A7.17 7.17 0 0 0 17.72 17.5"/>', // Islamicons: biographies
   msg: '<g class="ph" transform="scale(.09375)"><path d="M224,96l-78.55,56h-34.9L32,96l96-64Z" opacity="0.2"/><path d="M228.44,89.34l-96-64a8,8,0,0,0-8.88,0l-96,64A8,8,0,0,0,24,96V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V96A8,8,0,0,0,228.44,89.34ZM96.72,152,40,192V111.53Zm16.37,8h29.82l56.63,40H56.46Zm46.19-8L216,111.53V192ZM128,41.61l81.91,54.61-67,47.78H113.11l-67-47.78Z"/></g>', // Phosphor duotone: envelope-open
+  sun: '<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.35 5.35l1.55 1.55M17.1 17.1l1.55 1.55M5.35 18.65l1.55-1.55M17.1 6.9l1.55-1.55"/></g>',
+  moon: '<path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/>',
   gear: '<g class="ph" transform="scale(.09375)"><path d="M230.1,108.76,198.25,90.62c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.61,104.61,0,0,0,162,32L130,49.89c-1.34,0-2.69,0-4,0L94,32A104.58,104.58,0,0,0,59.89,51.25l-.16,36c-.7,1.12-1.37,2.26-2,3.41l-31.84,18.1a99.15,99.15,0,0,0,0,38.46l31.85,18.14c.64,1.16,1.31,2.29,2,3.41l.12,36A104.61,104.61,0,0,0,94,224l32-17.87c1.34,0,2.69,0,4,0L162,224a104.58,104.58,0,0,0,34.08-19.25l.16-36c.7-1.12,1.37-2.26,2-3.41l31.84-18.1A99.15,99.15,0,0,0,230.1,108.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z" opacity="0.2"/><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.1,8.1,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8,8,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></g>', // Phosphor duotone: gear-six
   about: '<path d="M1.75 21.23h20.5"/><path d="M2.77 21.23V6.88a1.02 1.02 0 0 1 1.02 -1.02h2.56a1.02 1.02 0 0 1 1.02 1.02v14.35"/><path d="M7.39 21.23V3.8a1.02 1.02 0 0 1 1.02 -1.02H10.97a1.02 1.02 0 0 1 1.02 1.02v17.43"/><path d="M12 21.23V8.93a1.02 1.02 0 0 1 1.02 -1.02h2.56a1.02 1.02 0 0 1 1.02 1.02v12.3"/><path d="M16.61 21.23V5.85a1.02 1.02 0 0 1 1.02 -1.02H20.2a1.02 1.02 0 0 1 1.02 1.02v15.38"/><path d="M2.77 9.95h4.61"/><path d="M7.39 6.88h4.61"/><path d="M12 12h4.61"/><path d="M16.61 8.93h4.61"/>', // Islamicons: books
   feedback: '<g class="ph" transform="scale(.09375)"><path d="M224,128A96,96,0,0,1,79.93,211.11h0L42.54,223.58a8,8,0,0,1-10.12-10.12l12.47-37.39h0A96,96,0,1,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-4-1.08,7.85,7.85,0,0,0-2.53.42L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm-44,0a12,12,0,1,1-12-12A12,12,0,0,1,96,128Zm88,0a12,12,0,1,1-12-12A12,12,0,0,1,184,128Z"/></g>', // Phosphor duotone: chat-circle-dots
@@ -196,7 +198,7 @@ const ic = (n, cls) => `<svg viewBox="0 0 24 24" aria-hidden="true"${cls ? ` cla
 const MODES = ["system", "light", "dark"], LIGHT_TH = ["sandstone"], DARK_TH = ["teal"]; // 17 Dec 2026 (owner): two themes, Sandstone Teal and Kiswah Black; the appearance picks one; THEME_MOVED maps the removed ones
 const GLASS_AT = { solid: 0, subtle: 30, balanced: 62, high: 100 };
 const glassOf = lv => lv <= 0 ? "solid" : lv < 40 ? "subtle" : lv < 80 ? "balanced" : "high";
-const GLASS = ["subtle", "balanced", "high", "solid"], MOTION = ["off", "subtle", "bubbly", "fade"]; // 18 Dec 2026: Bubbly (owner: "more butter, more bubble")
+const GLASS = ["subtle", "balanced", "high", "solid"], MOTION = ["bubbly", "fade"]; // 19 Dec 2026 (owner): Bubbly (default) and Fade only; Slide and Off removed. The phone's own "remove animations" still turns motion off.
 const SCENES = ["landscape", "sky", "mosque", "dunes", "mountains", "sea", "forest", "fields", "canyon"];
 /* Nov 2026 (13th): pictures, as an alternative to the drawn scenes (st.heroKind "photo"). Made for this app in
    Figma (the first seven) and Picsart (the last five, 14 Nov 2026); they show no real place. assets/heroes-img/<k>.webp (1200 px) and <k>-s.webp (720 px). */
@@ -226,7 +228,7 @@ const wgDayNo = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5);
   if (!GLASS.includes(st.glass)) st.glass = "balanced";
   // 18 Dec 2026: the glass is a slider now (0 = solid … 100 = most liquid); the four old steps sit at 0, 30, 62, 100.
   if (!(typeof st.glassLv === "number" && st.glassLv >= 0 && st.glassLv <= 100)) st.glassLv = GLASS_AT[st.glass];
-  if (!MOTION.includes(st.motion)) st.motion = "subtle"; // includes the removed "playful"
+  if (!MOTION.includes(st.motion)) st.motion = st.motion === "off" ? "fade" : "bubbly"; // Slide (and the older Playful) → Bubbly, Off → Fade
   if (!SCENES.includes(st.scene)) st.scene = "landscape";
   delete st.theme;
 })();
@@ -645,12 +647,12 @@ function paint(prev, then, back) {
   const a = TABS.indexOf(prev.tab), b = TABS.indexOf(R.tab), la = lvl(prev), lb = lvl(R);
   const dir = a === b && la !== lb ? (lb > la && !back ? "in" : "out") : back || lb < la || (lb === la && a !== b && b < a) ? "right" : "left";
   if (vt) pgEnd();
-  pgGhost = st.motion === "fade" ? null : pgLift(dir);
+  pgGhost = pgLift(dir);
   render(true, true); then && then();
   const v = $("view"); v.classList.remove(...PG); void v.offsetWidth; v.classList.add("pg-" + dir);
   vtAt = performance.now();
   vt = { finished: new Promise(r => { pgDone = r; }), skipTransition: pgEnd };
-  pgT = setTimeout(pgEnd, st.motion === "bubbly" ? 560 : dir === "in" || dir === "out" ? 460 : 420);
+  pgT = setTimeout(pgEnd, st.motion === "fade" ? 300 : 500);
 }
 /* A route for a typed or linked hash (#stories, #more/guide, …), or null. */
 const hashRoute = x => { const h = oldHash(x); return TABS.includes(h) ? { tab: h } : h === "quran/all" ? { tab: "quran", sub: "all" } : (h === "stories" || h === "quran/stories") ? { tab: "quran", sub: "stories" }
@@ -688,6 +690,7 @@ function header() {
     <button type="button" class="brand" data-act="home" aria-label="${esc(t("brand"))}">${LOGO}<b>${t("brand")}</b></button>
     <span class="hdate">${esc(dateLine())}</span>
     <button type="button" class="chip-btn" data-act="loc" aria-label="${esc(cname(c) + ", " + t("chooseloc"))}">${ic("pin")}<span>${esc(cname(c))}</span></button>
+    ${st.mode === "system" ? "" : `<button type="button" class="icon-btn mode-btn" data-act="flipmode" aria-label="${esc(t(schemeNow() === "dark" ? "md_tolight" : "md_todark"))}">${ic(schemeNow() === "dark" ? "moon" : "sun")}</button>`}
     <button type="button" class="icon-btn lang-btn" data-act="lang" aria-label="${(bn() ? "EN" : "বাং") + ", " + esc(t("langswitch"))}">${bn() ? "EN" : "বাং"}</button>
     <button type="button" class="icon-btn" data-act="go" data-tab="more" data-sub="settings" aria-label="${esc(t("settings"))}">${ic("gear")}</button>`;
   const el = $("top"); if (h !== headHtml || !el.firstElementChild) { headHtml = h; el.innerHTML = h; }
@@ -1095,7 +1098,7 @@ const SCENE = (() => {
 /* Motion advice (Nov 2026): Android 12 and newer handle the slide smoothly; older phones get the lighter fade.
    Read from the browser's user agent ("Android 11"); null off Android. */
 const andVer = () => { const m = /Android (\d+)/.exec(navigator.userAgent || ""); return m ? +m[1] : null; };
-const moRec = () => { const v = andVer(); return v == null ? null : v >= 12 ? "subtle" : "fade"; };
+const moRec = () => { const v = andVer(); return v == null ? null : v >= 12 ? "bubbly" : "fade"; };
 const sceneToday = () => { const ph = st.heroKind === "photo", list = ph ? PHOTOS : SCENES;
   if (!st.sceneAuto) return ph ? (PHOTOS.includes(st.photo) ? st.photo : "mosque") : SCENES.includes(st.scene) ? st.scene : "landscape";
   const s = snap || snapshot(); if (isFriD(s.d0)) return "mosque"; // both lists have the mosque, for Fridays
@@ -1423,9 +1426,10 @@ let fitIO = null; const fitQ = new WeakMap();
 function fitCards(cards, fit) {
   if (!phone() || !window.IntersectionObserver) { cards.forEach(fit); return; }
   if (!fitIO) fitIO = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const f = fitQ.get(e.target); fitIO.unobserve(e.target); fitQ.delete(e.target); if (f && e.target.isConnected) f(e.target); }), { rootMargin: "50% 0px" });
-  // The first 8 cards (more than fill the screen, and never skipped: app.css) are measured now, so none on screen changes
-  // after it is shown; the rest when they come within half a screen.
-  [...cards].forEach((c, i) => { if (i < 8) { fitQ.delete(c); fitIO.unobserve(c); fit(c); } else { fitQ.set(c, fit); fitIO.unobserve(c); fitIO.observe(c); } });
+  // The first 3 cards (what can be on screen when a page opens, never skipped: app.css) are measured now, so none on
+  // screen changes after it is shown; the rest when they come within half a screen. (19 Dec 2026: 3, was 8: measuring
+  // eight long Arabic cards was most of the first frame of a page change to Hadith or Duas.)
+  [...cards].forEach((c, i) => { if (i < 3) { fitQ.delete(c); fitIO.unobserve(c); fit(c); } else { fitQ.set(c, fit); fitIO.unobserve(c); fitIO.observe(c); } });
 }
 /* 18 Nov 2026 (owner): a closed hadith or dua shows the start of the Arabic and then the start of the meaning (each cut
    to a few lines, app.css), so someone who does not read Arabic knows what it is before opening it. It counts as
@@ -2564,7 +2568,7 @@ function vSettings() {
   return `<div class="page-head">${back()}<h2>${t("settings")}</h2></div>
   <ul class="card set">
     <li><span class="lb">${t("language")}<small>${t("lang_h")}</small></span><div style="width:100%">${segb("setlang", bn() ? "bn" : LOC.variant(st.loc), LOC.VARIANTS.map(x => [x.id, `<span lang="${x.lang === "bn" ? "bn" : x.id}">${esc(x.label)}</span>`]))}</div></li>
-    <li><span class="lb">${t("appearance")}<small>${t("appearance_h")}</small></span><div style="width:100%">${segb("setmode", st.mode, MODES.map(k => [k, t("md_" + k)]))}</div></li>
+    <li><span class="lb">${t("md_match")}<small>${t(st.mode === "system" ? "md_match_on" : "md_match_off")}</small></span><button type="button" class="switch" role="switch" data-act="matchmode" aria-checked="${st.mode === "system"}" aria-label="${esc(t("md_match"))}"></button></li>
     <li class="set-block"><span class="lb">${t("scene")}<small>${t("scene_h")}</small></span>${sceneCards()}</li>
     ${NATIVE ? `<li class="set-block" id="set-wg"><span class="lb">${t("wg_set")}<small>${t("wg_set_h")}</small></span>${widgetCards()}</li>` : ""}
     <li class="set-block"><span class="lb">${t("glass")}<small>${t("glass_h")}</small></span>${glassSlider()}</li>
@@ -2658,7 +2662,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.1.6", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.1.7", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2986,6 +2990,10 @@ function act(a, d, b) {
     case "back": if (depth > 0) { try { history.back(); break; } catch (x) {} } go(R.story ? { tab: "quran", sub: "stories" } : { tab: R.tab }, false); break;
     case "lang": switchLang(() => { st.lang = bn() ? "en" : "bn"; }); break;
     case "setlang": switchLang(() => { if (d.k === "bn") st.lang = "bn"; else { st.lang = "en"; st.loc = LOC.variant(d.k); } }); break;
+    // 19 Dec 2026 (owner): light/dark is a button in the top bar; Settings has only "Match phone's theme".
+    case "flipmode": { const to = schemeNow() === "dark" ? "light" : "dark"; st.mode = to; save();
+      const y = scrollY; render(false); scrollTo(0, y); const nb = document.querySelector(".top .mode-btn"); if (nb && moving()) { nb.classList.remove("spin"); void nb.offsetWidth; nb.classList.add("spin"); } break; }
+    case "matchmode": { st.mode = st.mode === "system" ? schemeNow() : "system"; save(); const y = scrollY; render(false); scrollTo(0, y); break; }
     case "setmode": if (MODES.includes(d.k)) { st.mode = d.k; save(); const y = scrollY; render(false); scrollTo(0, y); } break;
     case "setth": {
       const lightG = d.g === "light", ok = lightG ? LIGHT_TH.includes(d.k) : DARK_TH.includes(d.k);

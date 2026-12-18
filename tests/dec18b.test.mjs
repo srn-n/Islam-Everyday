@@ -13,7 +13,7 @@ test("page changes: drawn once in place, then glide; the bars stay live glass", 
 });
 
 test("Bubbly motion: a springier glide and the More sections floating up in a wave", () => {
-  assert.match(app, /MOTION = \["off", "subtle", "bubbly", "fade"\]/);
+  assert.match(app, /MOTION = \["bubbly", "fade"\]/);
   assert.match(app, /st\.motion === "bubbly" && !reduce && R\.tab === "more" && !R\.sub/);
   assert.match(css, /\.card\.menu\.wave>li\{animation:menu-wave/);
   assert.match(data, /mo_bubbly:"Bubbly"/); assert.match(data, /mo_bubbly:"বাবলি"/);

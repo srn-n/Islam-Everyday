@@ -797,6 +797,25 @@ function glassSlider() {
     <div class="gs-track"><span class="gs-rail"></span><span class="gs-fill"></span><span class="gs-mv"><span class="gs-lens"><i></i></span></span><input type="range" id="glass-lv" min="0" max="100" step="1" value="${lv}" aria-label="${esc(t("glass"))}" aria-valuetext="${esc(t("gl_" + g))}"></div>
     <div class="gs-ends"><span>${t("gl_solid")}</span><b id="gs-now">${t("gl_" + g)}</b><span>${t("gl_liquid")}</span></div></div>`;
 }
+/* Volume and Arabic text size (18 Dec 2026, owner's pick "expressive split"): a thick bar split by a thin upright
+   handle, the value shown beside the label. The range moves in fine steps so it glides with the finger; the bars are
+   clipped and the handle is moved by transform, so a drag repaints only this row. */
+const XS = { vol: { min: 0, max: 100, step: 1, get: () => st.vol, txt: v => num(Math.round(v)) + "%" },
+  "ar-size": { min: 0.8, max: 1.6, step: 0.01, get: () => st.ar, txt: v => num(Math.round(v * 100)) + "%" } };
+const xsP = (id, v) => { const c = XS[id]; return ((v - c.min) / (c.max - c.min) * 100).toFixed(2); };
+function xSlider(id, label, help, preview) {
+  const c = XS[id], v = c.get();
+  return `<li class="set-block xs-row"><div class="xs-head"><span class="lb">${label}${help ? `<small>${help}</small>` : ""}</span><b class="xs-val" id="${id}-val">${c.txt(v)}</b></div>${preview || ""}
+    <div class="xsl" style="--p:${xsP(id, v)}"><span class="xs-l"></span><span class="xs-r"></span><span class="xs-mv"><i class="xs-h"></i></span><input id="${id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${v}" aria-label="${esc(label)}" aria-valuetext="${c.txt(v)}"></div></li>`;
+}
+let xsRaf = 0, xsNext = null;
+function xsInput(el) {
+  const id = el.id, c = XS[id], v = +el.value, w = el.parentElement, o = $(id + "-val");
+  if (w) w.style.setProperty("--p", xsP(id, v)); if (o) o.textContent = c.txt(v); el.setAttribute("aria-valuetext", c.txt(v));
+  if (id === "vol") { st.vol = Math.round(v); if (SND) SND.setVolume(st.vol); return; }
+  xsNext = Math.round(v * 100) / 100; if (xsRaf) return;
+  xsRaf = requestAnimationFrame(() => { xsRaf = 0; st.ar = xsNext; document.documentElement.style.setProperty("--ar-scale", st.ar); });
+}
 // While the finger is on the slider only the slider and its preview move every frame (they run on transform and one
 // small glass layer); the app's own bars, whose glass is costly to redraw, take the new glass when the finger lifts.
 let glassRaf = 0, glassNext = 0, glassAt = 0, glassT = 0, glassDrag = false;
@@ -1571,7 +1590,7 @@ function vReader() {
 }
 function aaSheet() {
   openSheet(`<h3>${t("textsettings")}</h3><ul class="set" style="margin-top:6px">
-    <li><span class="lb">${t("arsize")}<small>${t("arsizeh")}</small></span><input id="ar-size" type="range" min="0.8" max="1.6" step="0.1" value="${st.ar}" aria-label="${esc(t("arsize"))}"></li>
+    ${xSlider("ar-size", t("arsize"), t("arsizeh"))}
     <li><span class="lb">${t("showtl")}<small>${t("showtlh")}</small></span><button type="button" class="switch" role="switch" data-act="tl" aria-checked="${st.tl}" aria-label="${esc(t("showtl"))}"></button></li>
     <li><span class="lb">${t("gl_set")}<small>${t("gl_seth")}</small></span><button type="button" class="switch" role="switch" data-act="gloss" aria-checked="${st.gloss}" aria-label="${esc(t("gl_set"))}"></button></li></ul>
     <p class="ar" lang="ar" style="margin-top:8px">${QM.starter[112][0]}</p>`);
@@ -2495,7 +2514,7 @@ function sceneCards() {
   const auto = `<div class="sc-auto"><div><span>${t("sc_auto")}</span><small class="muted">${t("sc_auto_d")}</small></div><button type="button" class="switch" role="switch" data-act="sceneauto" aria-checked="${!!st.sceneAuto}" aria-label="${esc(t("sc_auto"))}"></button></div>`;
   if (ph) return kind + auto + photos;
   return kind + auto + `<div class="sc-grid" role="group" aria-label="${esc(t("scene"))}">${SCENES.map(k => `<button type="button" class="sc-card" data-act="setscene" data-k="${k}" aria-pressed="${cur === k}">
-    <svg class="sc-prev" viewBox="0 0 80 60" aria-hidden="true" focusable="false"><rect width="80" height="60" class="skyb"/>${SC_PREV[k]}</svg>
+    <svg class="sc-prev" viewBox="0 0 80 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="80" height="60" class="skyb"/>${SC_PREV[k]}</svg>
     <span class="th-name">${t("sc_" + k)}</span><span class="th-state">${cur === k ? CHECK + mark : ""}</span></button>`).join("")}</div>`;
 }
 function vSettings() {
@@ -2515,7 +2534,7 @@ function vSettings() {
     <li><span class="lb">${t("vib")}<small>${t("vib_h")}</small></span><div style="width:100%">${segb("setvib", st.vib, VIBS.map(k => [k, t("vb_" + k)]))}</div></li>
     <li><span class="lb">${t("snd")}<small>${t("snd_h")}</small></span><button type="button" class="switch" role="switch" data-act="snd" aria-checked="${!!st.snd}" aria-label="${esc(t("snd"))}"></button></li>
     <li class="set-block"><span class="lb">${t("snd_k")}<small>${t("snd_k_h")}</small></span><div class="amb-kinds" role="group" aria-label="${esc(t("snd_k"))}">${(SND ? SND.TOUCH : []).map(k => `<button type="button" class="chip" data-act="sndk" data-k="${k}" aria-pressed="${st.sndK === k}">${t("tk_" + k)}</button>`).join("")}</div></li>
-    <li><span class="lb">${t("vol")}</span><input id="vol" type="range" min="0" max="100" step="5" value="${st.vol}" aria-label="${esc(t("vol"))}"></li>
+    ${xSlider("vol", t("vol"))}
     <li><p class="note" id="snd-prof">${sndProfile()}</p></li>
   </ul>
   <p class="eyebrow">${t("nf_head")}</p>
@@ -2535,7 +2554,7 @@ function vSettings() {
   </ul>
   <p class="eyebrow">${t("reading")}</p>
   <ul class="card set">
-    <li><span class="lb">${t("arsize")}</span><input id="ar-size" type="range" min="0.8" max="1.6" step="0.1" value="${st.ar}" aria-label="${esc(t("arsize"))}"></li>
+    ${xSlider("ar-size", t("arsize"), "", `<p class="ar xs-prev" lang="ar" aria-hidden="true">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>`)}
     <li><span class="lb">${t("showtl")}<small>${t("showtlh")}</small></span><button type="button" class="switch" role="switch" data-act="tl" aria-checked="${st.tl}" aria-label="${esc(t("showtl"))}"></button></li>
     <li><span class="lb">${t("gl_set")}<small>${t("gl_seth")}</small></span><button type="button" class="switch" role="switch" data-act="gloss" aria-checked="${st.gloss}" aria-label="${esc(t("gl_set"))}"></button></li>
   </ul>
@@ -3128,8 +3147,7 @@ document.addEventListener("input", e => {
   else if (el.id === "d-search") { dQuery = el.value; $("dua-list").innerHTML = duaList(); fitDuas(); }
   else if (el.id === "n-search") { nQuery = el.value; $("names-list").innerHTML = namesList(); }
   else if (el.id === "c-search") { $("city-list").innerHTML = locSheet(el.value); }
-  else if (el.id === "vol") { st.vol = +el.value; save(); if (SND) SND.setVolume(st.vol); }
-  else if (el.id === "ar-size") { st.ar = +el.value; save(); document.documentElement.style.setProperty("--ar-scale", st.ar); }
+  else if (el.id === "vol" || el.id === "ar-size") xsInput(el);
   else if (el.id === "ca-note") { const k = el.dataset.k, v = el.value.slice(0, 140), o = Object.assign({}, st.fplan[k]); if (v.trim()) o.n = v; else delete o.n; if (o.f || o.d || o.n) st.fplan[k] = o; else delete st.fplan[k]; save(); calRefresh(k); }
   else if (el.dataset.zk) { st.zk.v[el.dataset.zk] = el.value; save(); $("zk-result").innerHTML = zakatCalc(); }
   else if (el.dataset.zkp) { st.zk.price = el.value; save(); $("zk-result").innerHTML = zakatCalc(); }
@@ -3137,6 +3155,7 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
   const el = e.target;
   if (el.id === "glass-lv") { glassSet(+el.value, true); save(); return; }
+  if (el.id === "vol" || el.id === "ar-size") { xsInput(el); if (el.id === "ar-size") { st.ar = Math.round(+el.value * 100) / 100; document.documentElement.style.setProperty("--ar-scale", st.ar); } save(); return; }
   if (el.id === "method") { st.method = el.value; save(); toast(t("saved2")); nfSync(); }
   else if (el.id === "zk-cur") { st.zk.cur = el.value; save(); $("zk-result").innerHTML = zakatCalc(); }
 });

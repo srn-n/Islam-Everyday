@@ -2218,3 +2218,31 @@ html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 -2px 6px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.45)}
 :root[data-theme="dark"] .gs-lens::after{background:rgba(255,255,255,.45)}
 @media (prefers-reduced-motion:reduce){.gs-mv,.gs-lens,.gs-fill::after{transition:none}}
+
+/* Volume and Arabic text size: "expressive split" (18 Dec 2026). --p is 0–100. The two bars are full width and clipped
+   either side of the handle (paint only); the handle rides a mover as wide as its travel (transform only). */
+.xs-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.xs-val{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;font-size:.9rem}
+.xs-prev{text-align:center;font-size:calc(1.7rem*var(--ar-scale));line-height:1.9;margin:0;color:var(--ink)}
+.xsl{position:relative;height:40px;overflow:clip;overflow-clip-margin:8px;--g:7px;--x:calc(2px + (100% - 4px) * var(--p) / 100);touch-action:pan-y}
+.xs-l,.xs-r{position:absolute;left:0;right:0;top:9px;height:22px;pointer-events:none}
+.xs-l{background:var(--accent);border-radius:11px;clip-path:inset(0 calc(100% - var(--x) + var(--g)) 0 0 round 11px 5px 5px 11px)}
+.xs-r{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-radius:11px;clip-path:inset(0 0 0 calc(var(--x) + var(--g)) round 5px 11px 11px 5px)}
+.xs-mv{position:absolute;left:0;top:0;width:calc(100% - 4px);height:40px;pointer-events:none;transform:translate3d(calc(var(--p) * 1%),0,0);will-change:transform}
+.xs-h{position:absolute;left:0;top:0;width:4px;height:40px;border-radius:2px;background:var(--accent);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.xsl:has(input:active) .xs-h{transform:scaleY(1.12) scaleX(1.5)}
+.xsl input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:pointer;accent-color:auto}
+.xsl input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}
+.xsl input[type=range]::-webkit-slider-runnable-track{height:40px;background:transparent;border:0}
+.xsl input[type=range]::-moz-range-track{height:40px;background:transparent;border:0}
+.xsl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:40px;background:transparent;border:0}
+.xsl input[type=range]::-moz-range-thumb{width:24px;height:40px;background:transparent;border:0}
+:root[data-theme="dark"] .xs-r{background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+@media (prefers-reduced-motion:reduce){.xs-h{transition:none}}
+/* Prayer scenes in Settings on wide screens (18 Dec 2026): the cards share the rows evenly, so a second row is as full
+   as the first (9 scenes: one row of 9, or 5 + 4, or 3 + 3 + 3), never a short row stopping halfway. */
+@media (min-width:1024px){
+  .v-settings .sc-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .v-settings .sc-card{flex:1 1 calc((100% - 32px) / 5);min-width:112px}
+  .v-settings .sc-card .sc-prev,.v-settings .sc-card .sc-img{aspect-ratio:auto;height:96px;width:100%;object-fit:cover}
+}

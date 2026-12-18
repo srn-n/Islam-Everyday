@@ -37,3 +37,15 @@ test("glass slider: the app's own bars take the new glass on release, not every 
   assert.match(app, /if \(!glassDrag\) glassApply\(\);/);
   assert.match(app, /\["pointerup", "pointercancel"\]\.forEach\(k => document\.addEventListener\(k, glassUp, true\)\);/);
 });
+
+test("Volume and Arabic text size: expressive split sliders that move in fine steps", () => {
+  assert.match(app, /const XS = \{ vol: \{ min: 0, max: 100, step: 1,/);
+  assert.match(app, /"ar-size": \{ min: 0\.8, max: 1\.6, step: 0\.01,/);
+  assert.match(app, /\$\{xSlider\("vol", t\("vol"\)\)\}/);
+  assert.doesNotMatch(app, /step="0\.1"|step="5"/);
+  assert.match(css, /\.xs-mv\{[^}]*transform:translate3d\(calc\(var\(--p\) \* 1%\),0,0\)/);
+});
+
+test("Settings scenes on wide screens share the rows evenly", () => {
+  assert.match(css, /\.v-settings \.sc-card\{flex:1 1 calc\(\(100% - 32px\) \/ 5\);min-width:112px\}/);
+});

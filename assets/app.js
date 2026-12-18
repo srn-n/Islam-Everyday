@@ -2993,7 +2993,8 @@ function act(a, d, b) {
     // 19 Dec 2026 (owner): light/dark is a button in the top bar; Settings has only "Match phone's theme".
     case "flipmode": { const to = schemeNow() === "dark" ? "light" : "dark"; st.mode = to; save();
       const y = scrollY; render(false); scrollTo(0, y); const nb = document.querySelector(".top .mode-btn"); if (nb && moving()) { nb.classList.remove("spin"); void nb.offsetWidth; nb.classList.add("spin"); } break; }
-    case "matchmode": { st.mode = st.mode === "system" ? schemeNow() : "system"; save(); const y = scrollY; render(false); scrollTo(0, y); break; }
+    case "matchmode": { const on = st.mode !== "system", cur = schemeNow(); // the switch slides first, like every other switch, then the page follows
+      flipSw(b, on, () => { st.mode = on ? "system" : cur; save(); const y = scrollY; render(false); scrollTo(0, y); }); break; }
     case "setmode": if (MODES.includes(d.k)) { st.mode = d.k; save(); const y = scrollY; render(false); scrollTo(0, y); } break;
     case "setth": {
       const lightG = d.g === "light", ok = lightG ? LIGHT_TH.includes(d.k) : DARK_TH.includes(d.k);

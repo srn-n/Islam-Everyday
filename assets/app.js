@@ -788,8 +788,13 @@ function applyGlass() {
   if (a) a.setAttribute("scale", sc); if (b) b.setAttribute("scale", sc ? sc2 : 0);
 }
 function glassSlider() {
+  // 18 Dec 2026 (owner's pick): a live preview (a mini top bar over colour, wearing the glass as it is set) above a thin
+  // rail whose handle is a clear glass lens that magnifies the rail and glides with a little spring.
   const lv = Math.round(st.glassLv), g = glassOf(lv);
-  return `<div class="gslide" id="gslide" style="--v:${lv}"><div class="gs-track"><input type="range" id="glass-lv" min="0" max="100" step="1" value="${lv}" aria-label="${esc(t("glass"))}" aria-valuetext="${esc(t("gl_" + g))}"></div>
+  return `<div class="gslide" id="gslide" style="--v:${lv}">
+    <div class="gs-stage" aria-hidden="true"><i class="gs-blob gb1"></i><i class="gs-blob gb2"></i><i class="gs-blob gb3"></i><span class="gs-ln"></span><span class="gs-ln short"></span>
+      <div class="gs-bar"><i class="gs-ic"></i><s></s><u></u><u></u></div></div>
+    <div class="gs-track"><span class="gs-rail"></span><span class="gs-lens"><i></i></span><input type="range" id="glass-lv" min="0" max="100" step="1" value="${lv}" aria-label="${esc(t("glass"))}" aria-valuetext="${esc(t("gl_" + g))}"></div>
     <div class="gs-ends"><span>${t("gl_solid")}</span><b id="gs-now">${t("gl_" + g)}</b><span>${t("gl_liquid")}</span></div></div>`;
 }
 let glassRaf = 0, glassNext = 0;

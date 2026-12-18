@@ -2165,27 +2165,47 @@ html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root
 :root[data-glk]{--glass-blur:saturate(var(--gl-sat,160%)) blur(var(--gl-blur,16px))}
 :root[data-glk]:not([data-glass="solid"]){--lg-tint:color-mix(in srgb,var(--surface) var(--lg-tint-p,46%),transparent);--lg-back:blur(var(--lg-blur,7px)) saturate(var(--lg-sat,185%)) brightness(1.05)}
 :root[data-glk][data-theme="dark"]:not([data-glass="solid"]){--lg-back:blur(var(--lg-blur,7px)) saturate(var(--lg-sat,160%))}
-/* The slider: a striped track (so the bead's glass has something to show), solid at the left, liquid at the right; the
-   bead is a drop of glass whose clearness, blur and shine follow the value (--v, 0–100). */
-.gslide{--v:62;width:100%;display:grid;gap:8px;margin-top:4px}
-.gs-track{position:relative;height:44px;border-radius:22px;overflow:hidden;
-  background:repeating-linear-gradient(115deg,color-mix(in srgb,var(--accent) 34%,var(--surface)) 0 9px,color-mix(in srgb,var(--gold) 40%,var(--surface)) 9px 18px,var(--surface) 18px 26px);
-  box-shadow:inset 0 0 0 1px var(--line)}
-.gs-track::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(90deg,var(--surface) 0%,color-mix(in srgb,var(--surface) 55%,transparent) 45%,transparent 100%)}
+/* The glass setting (owner's pick, 18 Dec 2026): a live preview above a lens slider. --v is 0–100.
+   Preview: a mini top bar floats over soft colour and wears the glass as set (opaque at Solid, clear and bright at Liquid).
+   Slider: a thin rail filled in the accent up to a clear glass lens; the lens shows the rail magnified, glides to a tapped
+   spot with a spring, and squishes while held. The real range thumb is invisible and sits exactly under the lens. */
+.gslide{--v:62;--tw:52px;width:100%;display:grid;gap:10px;margin-top:8px}
+.gs-stage{position:relative;height:96px;border-radius:18px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 10%,var(--surface)),color-mix(in srgb,var(--accent) 12%,var(--bg)))}
+.gs-blob{position:absolute;border-radius:50%;filter:blur(4px)}
+.gb1{width:78px;height:78px;left:2%;top:4px;background:radial-gradient(circle,#E7A63A,transparent 68%)}
+.gb2{width:86px;height:80px;left:42%;top:-6px;background:radial-gradient(circle,#2E9C86,transparent 68%)}
+.gb3{width:80px;height:80px;right:2%;top:8px;background:radial-gradient(circle,#C8553D,transparent 68%)}
+.gs-ln{position:absolute;left:16px;right:30%;top:62px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 28%,transparent)}
+.gs-ln.short{right:52%;top:78px;opacity:.7}
+.gs-bar{position:absolute;left:10px;right:10px;top:10px;height:40px;border-radius:20px;display:flex;align-items:center;gap:8px;padding:0 10px;
+  background:linear-gradient(180deg,rgba(255,255,255,calc(var(--v) * .004)),transparent 70%),color-mix(in srgb,var(--surface) calc(100% - var(--v) * .86%),transparent);
+  -webkit-backdrop-filter:blur(calc(var(--v) * .08px)) saturate(calc(100% + var(--v) * 1%));backdrop-filter:blur(calc(var(--v) * .08px)) saturate(calc(100% + var(--v) * 1%));
+  border:1px solid rgba(255,255,255,calc(.2 + var(--v) * .006));box-shadow:0 6px 18px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,calc(.3 + var(--v) * .006))}
+.gs-ic{width:22px;height:22px;border-radius:7px;background:var(--accent)}
+.gs-bar s{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 22%,transparent);text-decoration:none}
+.gs-bar u{width:22px;height:22px;border-radius:11px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.gs-track{position:relative;height:34px;--x:calc(var(--tw) / 2 + (100% - var(--tw)) * var(--v) / 100)}
+.gs-rail{position:absolute;left:0;right:0;top:15px;height:4px;border-radius:2px;pointer-events:none;
+  background:linear-gradient(90deg,var(--accent) var(--x),color-mix(in srgb,var(--ink) 13%,transparent) var(--x))}
+.gs-lens{position:absolute;top:2px;left:calc(var(--x) - var(--tw) / 2);width:var(--tw);height:30px;border-radius:15px;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.06) 55%,rgba(255,255,255,.26));
+  -webkit-backdrop-filter:blur(.4px) saturate(160%);backdrop-filter:blur(.4px) saturate(160%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),inset 0 -2px 6px color-mix(in srgb,var(--accent) 20%,transparent),0 4px 14px rgba(0,0,0,.16);
+  transition:left .42s cubic-bezier(.3,1.45,.45,1),transform .3s cubic-bezier(.3,1.6,.5,1)}
+.gs-lens i{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--accent) 50%,color-mix(in srgb,var(--ink) 16%,transparent) 50%)}
+.gs-lens::after{content:"";position:absolute;left:9px;right:9px;top:3px;height:6px;border-radius:6px;background:rgba(255,255,255,.85);filter:blur(1.5px)}
+.gslide:has(input:active) .gs-lens{transition:left .07s linear,transform .3s cubic-bezier(.3,1.6,.5,1);transform:scale(1.16,.9)}
 .gslide input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
-.gslide input[type=range]:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:22px}
-.gslide input[type=range]::-webkit-slider-runnable-track{height:44px;background:transparent;border:0}
-.gslide input[type=range]::-moz-range-track{height:44px;background:transparent;border:0}
-.gslide input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:58px;height:38px;margin-top:3px;border-radius:19px;
-  border:1px solid rgba(255,255,255,calc(.35 + var(--v) * .005));
-  background:radial-gradient(120% 90% at 30% 10%,rgba(255,255,255,calc(.15 + var(--v) * .005)),transparent 55%),color-mix(in srgb,var(--surface) calc(100% - var(--v) * .78%),transparent);
-  -webkit-backdrop-filter:blur(calc(14px - var(--v) * .1px)) saturate(calc(130% + var(--v) * .9%));backdrop-filter:blur(calc(14px - var(--v) * .1px)) saturate(calc(130% + var(--v) * .9%));
-  box-shadow:0 6px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -6px 12px rgba(0,0,0,calc(.02 + var(--v) * .0008));
-  transition:transform .25s var(--bounce-2,ease)}
-.gslide input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12,.92)}
-.gslide input[type=range]::-moz-range-thumb{width:58px;height:38px;border-radius:19px;border:1px solid rgba(255,255,255,.6);
-  background:color-mix(in srgb,var(--surface) calc(100% - var(--v) * .78%),transparent);box-shadow:0 6px 16px rgba(0,0,0,.18)}
-.gs-ends{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--muted)}
-.gs-ends b{color:var(--ink);font-weight:700}
-:root[data-theme="dark"] .gslide input[type=range]::-webkit-slider-thumb{border-color:rgba(255,255,255,calc(.12 + var(--v) * .003));box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.gslide input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:17px}
+.gslide input[type=range]::-webkit-slider-runnable-track{height:34px;background:transparent;border:0}
+.gslide input[type=range]::-moz-range-track{height:34px;background:transparent;border:0}
+.gslide input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:var(--tw);height:30px;margin-top:2px;border-radius:15px;background:transparent;border:0}
+.gslide input[type=range]::-moz-range-thumb{width:var(--tw);height:30px;border-radius:15px;background:transparent;border:0}
+.gs-ends{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;color:var(--muted)}
+.gs-ends b{color:var(--accent);font-weight:700;font-size:.8rem}
+:root[data-theme="dark"] .gs-stage{background:linear-gradient(135deg,#221e17,#13201c)}
+:root[data-theme="dark"] .gs-lens{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.03) 55%,rgba(255,255,255,.1));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 -2px 6px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .gs-lens::after{background:rgba(255,255,255,.45)}
+@media (prefers-reduced-motion:reduce){.gs-lens{transition:none}}

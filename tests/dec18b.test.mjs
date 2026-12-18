@@ -24,6 +24,6 @@ test("glass slider: 0 solid to 100 liquid; exact old look at the old steps; the 
   assert.match(app, /const glassOf = lv => lv <= 0 \? "solid" : lv < 40 \? "subtle" : lv < 80 \? "balanced" : "high";/);
   assert.match(app, /<input type="range" id="glass-lv" min="0" max="100"/);
   assert.match(app, /if \(el\.id === "glass-lv"\) \{ glassSet\(\+el\.value\); save\(\); return; \}/);
-  assert.match(css, /\.gslide input\[type=range\]::-webkit-slider-thumb\{[^}]*backdrop-filter:blur\(calc\(14px - var\(--v\) \* \.1px\)\)/);
+  assert.match(app, /<div class="gs-stage" aria-hidden="true">/); assert.match(css, /\.gs-bar\{[^}]*backdrop-filter:blur\(calc\(var\(--v\) \* \.08px\)\)/); assert.match(css, /\.gs-lens\{[^}]*transition:left \.42s/);
   assert.match(data, /gl_liquid:"Liquid"/);
 });

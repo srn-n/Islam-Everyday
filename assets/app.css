@@ -516,7 +516,8 @@ nav.tabs .ind::before{content:"";width:56px;height:32px;border-radius:99px;backg
   .v-zakat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "f1 res" "f2 res" "note res";column-gap:24px;align-items:start}
   .v-zakat>.page-head{grid-area:head}.v-zakat>section:nth-of-type(1){grid-area:res;position:sticky;top:84px}
   .v-zakat>section:nth-of-type(2){grid-area:f1}.v-zakat>section:nth-of-type(3){grid-area:f2}.v-zakat>p.note{grid-area:note}
-  .v-settings>*,.v-about>*{max-width:760px;width:100%}
+  .v-settings>*,.v-about>*{width:100%} /* 18 Dec 2026: full width like every other section (was capped at 760px) */
+  .v-settings .sc-grid,.v-settings .th-groups{max-width:none}.v-settings .sc-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
 
   /* sheet becomes a centred dialog */
   .sheet{left:50%;right:auto;top:50%;bottom:auto;width:min(520px,calc(100vw - 48px));max-height:80vh;border-radius:24px;padding:22px 24px 24px;opacity:0;pointer-events:none;transform:translate(-50%,-46%) scale(.98);transition:transform .3s var(--ease),opacity .25s}
@@ -2185,17 +2186,25 @@ html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root
 .gs-ic{width:22px;height:22px;border-radius:7px;background:var(--accent)}
 .gs-bar s{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 22%,transparent);text-decoration:none}
 .gs-bar u{width:22px;height:22px;border-radius:11px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
-.gs-track{position:relative;height:34px;--x:calc(var(--tw) / 2 + (100% - var(--tw)) * var(--v) / 100)}
-.gs-rail{position:absolute;left:0;right:0;top:15px;height:4px;border-radius:2px;pointer-events:none;
-  background:linear-gradient(90deg,var(--accent) var(--x),color-mix(in srgb,var(--ink) 13%,transparent) var(--x))}
-.gs-lens{position:absolute;top:2px;left:calc(var(--x) - var(--tw) / 2);width:var(--tw);height:30px;border-radius:15px;pointer-events:none;overflow:hidden;
+.gs-track{position:relative;height:34px;overflow:clip;overflow-clip-margin:12px}
+/* Everything that moves with the value moves by transform: the fill is a bar scaled from the lens's left-most centre,
+   and the lens rides a mover as wide as its travel, shifted by v% of its own width. */
+.gs-rail{position:absolute;left:0;right:0;top:15px;height:4px;border-radius:2px;pointer-events:none;background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.gs-fill{position:absolute;left:0;right:0;top:15px;height:4px;pointer-events:none}
+.gs-fill::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--tw) / 2);border-radius:2px 0 0 2px;background:var(--accent)}
+.gs-fill::after{content:"";position:absolute;left:calc(var(--tw) / 2);top:0;bottom:0;width:calc(100% - var(--tw));background:var(--accent);
+  transform-origin:0 50%;transform:scaleX(calc(var(--v) / 100));transition:transform .42s cubic-bezier(.3,1.45,.45,1);will-change:transform}
+.gs-mv{position:absolute;left:0;top:2px;width:calc(100% - var(--tw));height:30px;pointer-events:none;transform:translate3d(calc(var(--v) * 1%),0,0);
+  transition:transform .42s cubic-bezier(.3,1.45,.45,1);will-change:transform}
+.gs-lens{position:absolute;left:0;top:0;width:var(--tw);height:30px;border-radius:15px;overflow:hidden;
   background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.06) 55%,rgba(255,255,255,.26));
   -webkit-backdrop-filter:blur(.4px) saturate(160%);backdrop-filter:blur(.4px) saturate(160%);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),inset 0 -2px 6px color-mix(in srgb,var(--accent) 20%,transparent),0 4px 14px rgba(0,0,0,.16);
-  transition:left .42s cubic-bezier(.3,1.45,.45,1),transform .3s cubic-bezier(.3,1.6,.5,1)}
+  transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .gs-lens i{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--accent) 50%,color-mix(in srgb,var(--ink) 16%,transparent) 50%)}
 .gs-lens::after{content:"";position:absolute;left:9px;right:9px;top:3px;height:6px;border-radius:6px;background:rgba(255,255,255,.85);filter:blur(1.5px)}
-.gslide:has(input:active) .gs-lens{transition:left .07s linear,transform .3s cubic-bezier(.3,1.6,.5,1);transform:scale(1.16,.9)}
+.gslide.drag .gs-mv,.gslide.drag .gs-fill::after{transition:none}
+.gslide.drag .gs-lens{transform:scale(1.16,.9)}
 .gslide input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
 .gslide input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:17px}
 .gslide input[type=range]::-webkit-slider-runnable-track{height:34px;background:transparent;border:0}
@@ -2208,4 +2217,4 @@ html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root
 :root[data-theme="dark"] .gs-lens{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.03) 55%,rgba(255,255,255,.1));
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 -2px 6px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.45)}
 :root[data-theme="dark"] .gs-lens::after{background:rgba(255,255,255,.45)}
-@media (prefers-reduced-motion:reduce){.gs-lens{transition:none}}
+@media (prefers-reduced-motion:reduce){.gs-mv,.gs-lens,.gs-fill::after{transition:none}}

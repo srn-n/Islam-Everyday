@@ -23,7 +23,17 @@ test("glass slider: 0 solid to 100 liquid; exact old look at the old steps; the 
   assert.match(app, /const GLASS_AT = \{ solid: 0, subtle: 30, balanced: 62, high: 100 \};/);
   assert.match(app, /const glassOf = lv => lv <= 0 \? "solid" : lv < 40 \? "subtle" : lv < 80 \? "balanced" : "high";/);
   assert.match(app, /<input type="range" id="glass-lv" min="0" max="100"/);
-  assert.match(app, /if \(el\.id === "glass-lv"\) \{ glassSet\(\+el\.value\); save\(\); return; \}/);
-  assert.match(app, /<div class="gs-stage" aria-hidden="true">/); assert.match(css, /\.gs-bar\{[^}]*backdrop-filter:blur\(calc\(var\(--v\) \* \.08px\)\)/); assert.match(css, /\.gs-lens\{[^}]*transition:left \.42s/);
+  
+  assert.match(app, /<div class="gs-stage" aria-hidden="true">/); assert.match(css, /\.gs-bar\{[^}]*backdrop-filter:blur\(calc\(var\(--v\) \* \.08px\)\)/); assert.match(css, /\.gs-mv\{[^}]*transform:translate3d\(calc\(var\(--v\) \* 1%\),0,0\);\n  transition:transform \.42s/); assert.match(app, /glassSet\(\+el\.value, true\); save\(\);/);
   assert.match(data, /gl_liquid:"Liquid"/);
+});
+
+test("Settings and About & sources use the full width on wide screens, like every other section", () => {
+  assert.doesNotMatch(css, /\.v-settings>\*,\.v-about>\*\{max-width:760px/);
+  assert.match(css, /\.gs-track\{position:relative;height:34px;overflow:clip;overflow-clip-margin:12px\}/);
+});
+
+test("glass slider: the app's own bars take the new glass on release, not every frame", () => {
+  assert.match(app, /if \(!glassDrag\) glassApply\(\);/);
+  assert.match(app, /\["pointerup", "pointercancel"\]\.forEach\(k => document\.addEventListener\(k, glassUp, true\)\);/);
 });

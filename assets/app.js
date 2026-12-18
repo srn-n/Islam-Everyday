@@ -794,18 +794,27 @@ function glassSlider() {
   return `<div class="gslide" id="gslide" style="--v:${lv}">
     <div class="gs-stage" aria-hidden="true"><i class="gs-blob gb1"></i><i class="gs-blob gb2"></i><i class="gs-blob gb3"></i><span class="gs-ln"></span><span class="gs-ln short"></span>
       <div class="gs-bar"><i class="gs-ic"></i><s></s><u></u><u></u></div></div>
-    <div class="gs-track"><span class="gs-rail"></span><span class="gs-lens"><i></i></span><input type="range" id="glass-lv" min="0" max="100" step="1" value="${lv}" aria-label="${esc(t("glass"))}" aria-valuetext="${esc(t("gl_" + g))}"></div>
+    <div class="gs-track"><span class="gs-rail"></span><span class="gs-fill"></span><span class="gs-mv"><span class="gs-lens"><i></i></span></span><input type="range" id="glass-lv" min="0" max="100" step="1" value="${lv}" aria-label="${esc(t("glass"))}" aria-valuetext="${esc(t("gl_" + g))}"></div>
     <div class="gs-ends"><span>${t("gl_solid")}</span><b id="gs-now">${t("gl_" + g)}</b><span>${t("gl_liquid")}</span></div></div>`;
 }
-let glassRaf = 0, glassNext = 0;
-function glassSet(lv) {
+// While the finger is on the slider only the slider and its preview move every frame (they run on transform and one
+// small glass layer); the app's own bars, whose glass is costly to redraw, take the new glass when the finger lifts.
+let glassRaf = 0, glassNext = 0, glassAt = 0, glassT = 0, glassDrag = false;
+function glassApply() { clearTimeout(glassT); glassT = 0; glassAt = performance.now(); const g = glassOf(st.glassLv);
+  applyGlass(); if (document.documentElement.getAttribute("data-glass") !== g) { document.documentElement.setAttribute("data-glass", g); themeKey = ""; } }
+function glassSet(lv, end) {
   glassNext = Math.max(0, Math.min(100, Math.round(lv)));
   const w = $("gslide"); if (w) w.style.setProperty("--v", glassNext);
+  if (end) { st.glassLv = glassNext; st.glass = glassOf(glassNext); glassApply(); }
   if (glassRaf) return;
   glassRaf = requestAnimationFrame(() => { glassRaf = 0; const lv2 = glassNext, g = glassOf(lv2);
-    st.glassLv = lv2; const changed = g !== st.glass; st.glass = g; applyGlass(); if (changed) { document.documentElement.setAttribute("data-glass", g); themeKey = ""; }
-    const n = $("gs-now"), i = $("glass-lv"); if (n) n.textContent = t("gl_" + g); if (i) i.setAttribute("aria-valuetext", t("gl_" + g)); });
+    st.glassLv = lv2; st.glass = g;
+    if (!glassDrag) glassApply();
+    const n = $("gs-now"), i = $("glass-lv"); if (n && n.textContent !== t("gl_" + g)) { n.textContent = t("gl_" + g); if (i) i.setAttribute("aria-valuetext", t("gl_" + g)); } });
 }
+document.addEventListener("pointerdown", e => { if (e.target && e.target.id === "glass-lv") { glassDrag = true; const w = $("gslide"); if (w) w.classList.add("drag"); } }, true);
+const glassUp = () => { if (!glassDrag) return; glassDrag = false; const w = $("gslide"); if (w) w.classList.remove("drag"); glassApply(); };
+["pointerup", "pointercancel"].forEach(k => document.addEventListener(k, glassUp, true));
 /* Segmented controls (Settings, Hadith collections, Qur'an study/stories): one pill slides under the chosen option,
    also when the choice redraws the page (its last place is remembered for a moment and it springs from there). */
 const SEGP = new Map();
@@ -3127,7 +3136,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target;
-  if (el.id === "glass-lv") { glassSet(+el.value); save(); return; }
+  if (el.id === "glass-lv") { glassSet(+el.value, true); save(); return; }
   if (el.id === "method") { st.method = el.value; save(); toast(t("saved2")); nfSync(); }
   else if (el.id === "zk-cur") { st.zk.cur = el.value; save(); $("zk-result").innerHTML = zakatCalc(); }
 });

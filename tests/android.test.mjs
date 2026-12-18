@@ -15,7 +15,7 @@ test("switching sections keeps one history entry above Today, and a repeat tap a
 test("section slides: phones and the app only, skipped for reduced motion and Motion off, never stacked", () => {
   // 18 Dec 2026: the page glides itself (no View Transition pictures); a new change finishes the last glide first
   assert.match(app, /const canVT = \(\) => !reduce && st\.motion !== "off" && \(NATIVE \|\| phone\(\)\)/);
-  assert.match(app, /if \(vt\) pgEnd\(\);\n  render\(true, true\); then && then\(\);/);
+  assert.match(app, /if \(vt\) pgEnd\(\);\n  pgGhost = st\.motion === "fade" \? null : pgLift\(dir\);\n  render\(true, true\); then && then\(\);/);
   assert.doesNotMatch(app, /document\.startViewTransition\(/);
   assert.match(css, /::view-transition\{pointer-events:none\}/, "taps pass through a slide");
   assert.match(css, /\n#top\{view-transition-name:ie-top\}/); assert.doesNotMatch(css, /html\[data-vt[^\]]*\] (#top|nav|\.)/);

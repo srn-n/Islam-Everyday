@@ -2142,21 +2142,41 @@ html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root
 /* The new page is drawn once, in place, and glides in; the header and the tab bar stay live glass. Tabs: a short glide
    from the side the tab sits on. A page within a tab (Duas, the 99 Names, a surah): in from further right; going back
    (to More, say): in from the left. Position and opacity only. Bubbly: the same with a little spring at the end. */
-.view.pg-left{animation:pg-l .42s cubic-bezier(.22,1,.36,1) both}
-.view.pg-right{animation:pg-r .42s cubic-bezier(.22,1,.36,1) both}
-.view.pg-in{animation:pg-in .46s cubic-bezier(.32,.72,0,1) both}
-.view.pg-out{animation:pg-out .44s cubic-bezier(.32,.72,0,1) both}
-@keyframes pg-l{from{opacity:0;transform:translate3d(42px,0,0)}to{opacity:1;transform:none}}
-@keyframes pg-r{from{opacity:0;transform:translate3d(-42px,0,0)}to{opacity:1;transform:none}}
-@keyframes pg-in{from{opacity:0;transform:translate3d(30%,0,0)}35%{opacity:1}to{opacity:1;transform:none}}
-@keyframes pg-out{from{opacity:0;transform:translate3d(-22%,0,0)}35%{opacity:1}to{opacity:1;transform:none}}
-:root[data-motion="bubbly"] .view.pg-left{animation:pg-l .55s var(--bounce) both}
-:root[data-motion="bubbly"] .view.pg-right{animation:pg-r .55s var(--bounce) both}
-:root[data-motion="bubbly"] .view.pg-in{animation:pg-in .58s var(--bounce) both}
-:root[data-motion="bubbly"] .view.pg-out{animation:pg-out .56s var(--bounce) both}
+/* Page changes (19 Dec 2026, "fast but smooth"): the new page starts moving at once and settles softly; the page left
+   behind (.pg-ghost, see pgLift) slides a little the other way while fading. */
+.view.pg-left{animation:pg-l .38s cubic-bezier(.2,.8,.2,1) both}
+.view.pg-right{animation:pg-r .38s cubic-bezier(.2,.8,.2,1) both}
+.view.pg-in{animation:pg-in .42s cubic-bezier(.2,.8,.2,1) both}
+.view.pg-out{animation:pg-out .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pg-l{from{opacity:0;transform:translate3d(36px,0,0)}55%{opacity:1}to{opacity:1;transform:none}}
+@keyframes pg-r{from{opacity:0;transform:translate3d(-36px,0,0)}55%{opacity:1}to{opacity:1;transform:none}}
+@keyframes pg-in{from{opacity:0;transform:translate3d(22%,0,0)}35%{opacity:1}to{opacity:1;transform:none}}
+@keyframes pg-out{from{opacity:0;transform:translate3d(-14%,0,0)}35%{opacity:1}to{opacity:1;transform:none}}
+.pg-ghost{position:fixed;z-index:1;margin:0;padding:0;pointer-events:none;will-change:transform,opacity}
+.pg-ghost.gh-left{animation:gh-l .2s cubic-bezier(.4,0,.6,1) both}
+.pg-ghost.gh-right{animation:gh-r .2s cubic-bezier(.4,0,.6,1) both}
+.pg-ghost.gh-in{animation:gh-in .2s cubic-bezier(.4,0,.6,1) both}
+.pg-ghost.gh-out{animation:gh-out .2s cubic-bezier(.4,0,.6,1) both}
+@keyframes gh-l{to{opacity:0;transform:translate3d(-28px,0,0)}}
+@keyframes gh-r{to{opacity:0;transform:translate3d(28px,0,0)}}
+@keyframes gh-in{to{opacity:0;transform:translate3d(-8%,0,0) scale(.985)}}
+@keyframes gh-out{to{opacity:0;transform:translate3d(10%,0,0)}}
+:root[data-motion="bubbly"] .view.pg-left{animation:pg-l .52s var(--bounce) both}
+:root[data-motion="bubbly"] .view.pg-right{animation:pg-r .52s var(--bounce) both}
+:root[data-motion="bubbly"] .view.pg-in{animation:pg-in .55s var(--bounce) both}
+:root[data-motion="bubbly"] .view.pg-out{animation:pg-out .55s var(--bounce) both}
 :root[data-motion="fade"] :is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out){animation:fade-in .3s ease-out both}
-:root[data-motion="off"] :is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out){animation:none}
-@media (prefers-reduced-motion:reduce){:is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out){animation:none}}
+:root[data-motion="off"] :is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out,.pg-ghost){animation:none}
+:root[data-motion="off"] .pg-ghost{display:none}
+@media (prefers-reduced-motion:reduce){:is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out){animation:none}.pg-ghost{display:none}}
+/* 19 Dec 2026 (owner: the bottom bar dropped and came back when moving to a section on the right). The page sliding in
+   from the right stuck out past the screen's right edge for a moment, so the page was wider than the screen and the phone
+   shrank the view to fit, moving the fixed bar. Nothing may make the page wider than the screen. */
+.shell{overflow-x:clip}
+/* Away (see "away" in app.js): no glass effects and no animations while the app is in the background, and for the
+   first moment back, so the screen can be drawn again at once. */
+html.away *,html.away *::before,html.away *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-play-state:paused!important}
+html.away :is(.gs-blob,.stars,.sky,.hero){filter:none!important}
 /* Bubbly: the More page's sections float up in a wave and settle with a small wobble. */
 .card.menu.wave>li{animation:menu-wave .7s cubic-bezier(.3,1.35,.5,1) both;animation-delay:calc(var(--w,0) * 42ms + 60ms)}
 @keyframes menu-wave{0%{opacity:0;transform:translate3d(0,22px,0) scale(.94)}55%{opacity:1;transform:translate3d(0,-4px,0) scale(1.015) rotate(-.5deg)}78%{transform:translate3d(0,1px,0) scale(.997) rotate(.3deg)}100%{opacity:1;transform:none}}

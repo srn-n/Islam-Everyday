@@ -545,7 +545,8 @@ function vExtra(s) {
 }
 
 /* ---------------- routing ---------------- */
-let R = { tab: TABS.includes(st.tab) ? st.tab : "today", sub: null, surah: 0, ayah: 0 };
+// A start after 12 minutes or more away (the app was closed by the phone meanwhile) opens on Today too (19 Dec 2026).
+let R = { tab: TABS.includes(st.tab) && !(st.awayAt && Date.now() - st.awayAt >= 12 * 60 * 1000) ? st.tab : "today", sub: null, surah: 0, ayah: 0 };
 /* Face 7: zakat removed from the UI (route, nav, More, About). st.zk and assets/zakat.js are kept untouched; old #more/zakat links fall back to More. */
 const SUBS = ["duas", "names", "guide", "farewell", "calendar", "dev", "settings", "about", "terms", "privacy", "feedback"];
 /* Links from before Nov 2026: #duas now lives under More, #more/hadith is the Hadith tab. */
@@ -621,17 +622,35 @@ const canVT = () => !reduce && st.motion !== "off" && (NATIVE || phone()) && !do
    the glide simply lands. */
 let pgT = 0, pgDone = null;
 const PG = ["pg-left", "pg-right", "pg-in", "pg-out"];
-function pgEnd() { clearTimeout(pgT); const v = $("view"); if (v) v.classList.remove(...PG); const d = pgDone; pgDone = null; vt = null; if (d) d(); }
+let pgGhost = null;
+function pgEnd() { clearTimeout(pgT); const v = $("view"); if (v) v.classList.remove(...PG); if (pgGhost) { pgGhost.remove(); pgGhost = null; } const d = pgDone; pgDone = null; vt = null; if (d) d(); }
+/* 19 Dec 2026 (owner: "fast but smooth, nothing snappy or flashing"). The page being left no longer vanishes in one
+   frame: it is held still where it was, as a fixed layer, and slides a little the other way while it fades, as the new
+   page slides in. It is the same element, not a copy, kept in its place in the page, so nothing is drawn or laid out
+   twice; it is removed when the slide ends (pgEnd). */
+function pgLift(dir) {
+  const v = $("view"); if (!v || !v.firstElementChild) return null;
+  const r = v.getBoundingClientRect();
+  // The page element itself becomes the layer, left where it is in the page so its cards keep their layout; a new,
+  // empty page element (the same id) goes in before it, so look-ups by id find the new page first.
+  const n = document.createElement("main"); n.id = "view"; n.className = "view"; n.tabIndex = -1;
+  v.removeAttribute("id"); v.classList.remove(...PG, "enter", "door", "hold"); v.classList.add("pg-ghost", "gh-" + dir);
+  v.setAttribute("aria-hidden", "true"); v.inert = true;
+  v.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px`;
+  v.parentNode.insertBefore(n, v);
+  return v;
+}
 function paint(prev, then, back) {
   if (!canVT()) { if (vt) pgEnd(); render(true); then && then(); return; }
   const a = TABS.indexOf(prev.tab), b = TABS.indexOf(R.tab), la = lvl(prev), lb = lvl(R);
   const dir = a === b && la !== lb ? (lb > la && !back ? "in" : "out") : back || lb < la || (lb === la && a !== b && b < a) ? "right" : "left";
   if (vt) pgEnd();
+  pgGhost = st.motion === "fade" ? null : pgLift(dir);
   render(true, true); then && then();
   const v = $("view"); v.classList.remove(...PG); void v.offsetWidth; v.classList.add("pg-" + dir);
   vtAt = performance.now();
   vt = { finished: new Promise(r => { pgDone = r; }), skipTransition: pgEnd };
-  pgT = setTimeout(pgEnd, dir === "in" || dir === "out" ? 520 : 460);
+  pgT = setTimeout(pgEnd, st.motion === "bubbly" ? 560 : dir === "in" || dir === "out" ? 460 : 420);
 }
 /* A route for a typed or linked hash (#stories, #more/guide, …), or null. */
 const hashRoute = x => { const h = oldHash(x); return TABS.includes(h) ? { tab: h } : h === "quran/all" ? { tab: "quran", sub: "all" } : (h === "stories" || h === "quran/stories") ? { tab: "quran", sub: "stories" }
@@ -1495,7 +1514,30 @@ setInterval(() => {
   const c = $("count-next"); if (c && ps) c.textContent = countdown(ps.next.at - now);
   const fl = $("forb-left"), fw = $("forb-warn"); if (fl && fw) { const e = +fw.dataset.end; if (now >= e) { render(false); return; } fl.textContent = countdown(e - now); }
 }, 1000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && R.tab === "today") render(false); });
+/* 19 Dec 2026 (owner).
+   Coming back from the background: Android may drop the app's drawn screen while it is away, and drawing it again with
+   the glass (blur and bend) and the soft blurred shapes took about a second on the phone, shown as the ground colour (near
+   black in dark). While away, html.away turns those effects off and stops animations, so the screen comes back as plain
+   frosted colour at once; the effects return a moment later. The page's own updates on return wait for that too.
+   After 12 minutes or more away the app starts again from Today, at the top (a widget or notification still opens its
+   card: that runs after this). */
+const AWAY_MS = 12 * 60 * 1000;
+let awayAt = 0, awayT = 0;
+function backHome() {
+  if ($("sheet") && $("sheet").classList.contains("on")) closeSheet();
+  if (vt) pgEnd();
+  R = { tab: "today", sub: null, surah: 0, ayah: 0, study: 0, story: null }; st.tab = "today"; save();
+  depth = 0; try { history.replaceState(R, ""); } catch (e) {}
+  render(false); window.scrollTo(0, 0);
+}
+document.addEventListener("visibilitychange", () => {
+  const h = document.documentElement;
+  if (document.hidden) { clearTimeout(awayT); awayAt = Date.now(); st.awayAt = awayAt; save(); h.classList.add("away"); return; }
+  const long = awayAt && Date.now() - awayAt >= AWAY_MS; awayAt = 0;
+  clearTimeout(awayT);
+  awayT = setTimeout(() => requestAnimationFrame(() => { h.classList.remove("away");
+    if (long && !(R.tab === "today" && isRoot(R))) backHome(); else if (long) { render(false); window.scrollTo(0, 0); } else if (R.tab === "today") render(false); }), 260);
+});
 
 /* ---------------- QURAN ---------------- */
 let qQuery = "", qFilter = "all";
@@ -2616,7 +2658,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.1.5", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.1.6", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -3190,7 +3232,7 @@ if (NATIVE) { const seen = () => { try { localStorage.setItem("ie.seen", String(
   seen(); document.addEventListener("visibilitychange", () => { if (document.hidden) seen(); }); addEventListener("pagehide", seen); setInterval(() => { if (!document.hidden) seen(); }, 6e4); }
 if (NATIVE) { const rg = m => { ringer = (m && m.mode) || "normal"; if (SND) SND.setMuted(ringer !== "normal"); const el = $("snd-prof"); if (el) el.textContent = sndProfile(); };
   const ask = () => nat("Ringer", "getMode").then(rg, () => {}); ask();
-  try { window.Capacitor.addListener("Ringer", "ringerChange", rg); window.Capacitor.addListener("App", "resume", () => { ask(); nfSync(); widgetSync(); widgetGo(); }); } catch (e) {} }
+  try { window.Capacitor.addListener("Ringer", "ringerChange", rg); window.Capacitor.addListener("App", "resume", () => { setTimeout(widgetGo, 300); setTimeout(() => { ask(); nfSync(); widgetSync(); }, 900); }); /* after the first frames are back (19 Dec 2026) */ } catch (e) {} }
 nfSync();
 (() => { const sp = $("splash"), h = document.documentElement;
   let first = true; try { first = !sessionStorage.getItem("ie.splash"); sessionStorage.setItem("ie.splash", "1"); } catch (e) {}

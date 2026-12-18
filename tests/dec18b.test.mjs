@@ -9,7 +9,7 @@ test("page changes: drawn once in place, then glide; the bars stay live glass", 
   assert.doesNotMatch(app, /document\.startViewTransition\(/);
   assert.match(app, /const v = \$\("view"\); v\.classList\.remove\(\.\.\.PG\); void v\.offsetWidth; v\.classList\.add\("pg-" \+ dir\);/);
   for (const k of ["pg-l", "pg-r", "pg-in", "pg-out"]) assert.match(css, new RegExp("@keyframes " + k + "\\{from\\{opacity:0;transform:translate3d\\("));
-  assert.match(css, /:root\[data-motion="off"\] :is\(\.view\.pg-left,\.view\.pg-right,\.view\.pg-in,\.view\.pg-out\)\{animation:none\}/);
+  assert.match(css, /:root\[data-motion="off"\] :is\(\.view\.pg-left,\.view\.pg-right,\.view\.pg-in,\.view\.pg-out,\.pg-ghost\)\{animation:none\}/);
 });
 
 test("Bubbly motion: a springier glide and the More sections floating up in a wave", () => {

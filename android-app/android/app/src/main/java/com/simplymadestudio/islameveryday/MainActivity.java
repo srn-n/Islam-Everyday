@@ -30,6 +30,13 @@ public class MainActivity extends BridgeActivity {
         // The window behind everything: the ground colour of the theme chosen in the app (14 Nov 2026), set before the
         // first frame. On Android 11 and older that IS the first thing on screen (no system launch picture).
         getWindow().setBackgroundDrawable(new ColorDrawable(AppearancePlugin.ground(this)));
+        // 24 Dec 2026 (owner: "opened from the icon, it still jumps to the verse"). When Android has closed the app in the
+        // background and it is opened again, from the icon or the recent apps, it hands over the intent the app was first
+        // started with: an old widget or notification tap, which was then carried out again each time. A tap counts once:
+        // on such a start the old intent is replaced with a plain one, before Capacitor passes it to the plugins. A new
+        // tap still arrives, through onNewIntent.
+        if (replayed(savedInstanceState, getIntent()))
+            setIntent(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER));
         registerPlugin(AppearancePlugin.class);
         registerPlugin(WidgetsPlugin.class); // what the home-screen widgets show
         registerPlugin(RingerPlugin.class); // the phone's sound profile, for the app's own sounds
@@ -46,6 +53,11 @@ public class MainActivity extends BridgeActivity {
         AppearancePlugin.applySplash(this);
         // Opened by tapping a widget: which card to show (17 Dec 2026)
         WidgetsPlugin.fromIntent(getIntent());
+    }
+
+    /** Whether this start is Android bringing the app back, not a new tap: it has saved state, or comes from recent apps. */
+    static boolean replayed(Bundle saved, Intent i) {
+        return saved != null || (i != null && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0);
     }
 
     @Override

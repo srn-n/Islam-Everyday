@@ -2276,3 +2276,10 @@ html.away :is(.gs-blob,.stars,.sky,.hero){filter:none!important}
 @keyframes mode-spin{from{transform:rotate(-90deg) scale(.6);opacity:.3}to{transform:none;opacity:1}}
 @media (max-width:360px){.top .chip-btn span{display:none}.top .chip-btn{padding-inline:10px}}
 @media (prefers-reduced-motion:reduce){.top .mode-btn.spin svg{animation:none}}
+
+/* 24 Dec 2026: out-of-sight sky rests (skyWatch); a copy button's tick */
+.sky.sky-off *{animation-play-state:paused!important}
+.did,.did span{color:var(--accent)}
+.did svg{animation:did-pop .36s cubic-bezier(.34,1.56,.64,1)}
+@keyframes did-pop{from{transform:scale(.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.did svg{animation:none}}

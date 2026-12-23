@@ -30,10 +30,10 @@ test("avoided times: while a window is on, the hero shows a clear status with th
 test("widgets: the app sends seven days of times and verses, only when something changed", () => {
   assert.match(app, /const widgetSync = \(\) => \{ if \(!NATIVE\) return;/);
   assert.match(app, /applyTheme\(\); header\(\); nav\(\); liquidGlass\(\); side\(\); widgetSync\(\);/);
-  assert.match(app, /"resume", \(\) => \{ setTimeout\(widgetGo, 300\); setTimeout\(\(\) => \{ ask\(\); nfSync\(\); widgetSync\(\); \}, 900\); \}/); // 17 Dec 2026: and the card a widget tap asks for
+  assert.match(app, /"resume", \(\) => \{ widgetGo\(\); setTimeout\(\(\) => \{ ask\(\); nfSync\(\); widgetSync\(\); \}, 900\); \}/); // 17 Dec 2026: and the card a widget tap asks for
   const d = fn("widgetData");
   assert.match(d, /for \(let i = 0; i < 7; i\+\+\)/); assert.match(d, /votdFor\(y, m, d\)/); assert.match(d, /pName\(k, isFriD\(D\)\)/);
-  assert.match(fn("widgetRun"), /if \(d === wgSig\) return;/);
+  assert.match(fn("widgetRun"), /if \(k === wgKey\) return;[\s\S]*if \(d !== wgSig\) \{/);
   // the widget verse is the card's translation word for word; only footnote marks (Latin or Bangla digits) are left out
   const p = fn("votdPlain");
   assert.match(p, /RW\.get\(i, k\)\[0\]/); assert.match(p, /tr\.t\[k - 1\]/);

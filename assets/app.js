@@ -11,7 +11,7 @@ let VE = window.IE_VOTD_EN || null;
 /* Phone speed (Oct 2026): page data that the Today screen does not need is loaded only when its page opens, so a phone
    downloads about a third of the scripts before the first screen appears. LAZY lists each group's files in load order;
    bindLazy() picks up the globals they define. The service worker still precaches all of them for offline use. */
-const LAZY = { remind: ["remind"], names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], farewell: ["farewell"], votden: ["votd-en"], votdh: ["votd-hadith"], zakat: ["zakat"], desk: ["desk-today"], share: ["share", "share-img"] };
+const LAZY = { remind: ["remind"], names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], farewell: ["farewell"], votden: ["votd-en"], votdh: ["votd-hadith"], zakat: ["zakat", "zakat-text"], desk: ["desk-today"], share: ["share", "share-img"] };
 let NM, NAMES = [], GD, HD, NW, SD, ST, LG = null, WM = null, HCOLL = {}, NW_N = 0;
 const lazyDone = new Set(), lazyP = {}, lazyFiles = new Set();
 /* Phones (touch screen) get the on-demand loading; computers with a mouse keep the previous behaviour: everything is
@@ -24,6 +24,7 @@ function bindLazy() {
   if (GD && GD.I18N && !GD._in) { GD._in = 1; for (const l in GD.I18N) if (I18N[l]) Object.assign(I18N[l], GD.I18N[l]); } // the Prayer guide's words (assets/guide.js)
   if (window.IE_QIBLA && window.IE_QIBLA.I18N && !window.IE_QIBLA._in) { const Q = window.IE_QIBLA; Q._in = 1; for (const l in Q.I18N) if (I18N[l]) Object.assign(I18N[l], Q.I18N[l]); }
   // The For women page's words come with its texts (assets/women.js), so the first screen does not carry them.
+  { const Z = window.IE_ZAKAT_TEXT; if (Z && !Z._in) { Z._in = 1; for (const l in Z.I18N) Object.assign(I18N[l], Z.I18N[l]); } }
   if (WM && WM.I18N && !WM._in) { WM._in = 1; for (const l in WM.I18N) if (I18N[l]) Object.assign(I18N[l], WM.I18N[l]); }
   HCOLL = Object.assign({}, NW ? NW.COLLECTIONS : {}, HD ? HD.COLLECTIONS : {});
   NW_N = NW ? NW.HADITH.length : 0;
@@ -51,6 +52,12 @@ const NATIVE = (() => { try { return !!(window.Capacitor && window.Capacitor.isN
 /* Android app (Nov 2026): calls into the bundled Capacitor plugins, without a bundler. nat() rejects off the app. */
 const nat = (p, m, o) => { try { return NATIVE ? window.Capacitor.nativePromise(p, m, o || {}) : Promise.reject(new Error("web")); } catch (e) { return Promise.reject(e); } };
 const natQ = (p, m, o) => { nat(p, m, o).catch(() => {}); };
+
+/* 24 Dec 2026 (lighter in the background): the app's clocks stop while it is not on screen and start again on return.
+   Android keeps a page's timers running for a while after the app is left, so these woke the phone every second. */
+const TICKS = [];
+const tick = (fn, ms) => { const o = { fn, ms, id: 0 }; TICKS.push(o); if (!document.hidden) o.id = setInterval(fn, ms); };
+document.addEventListener("visibilitychange", () => TICKS.forEach(o => { clearInterval(o.id); o.id = document.hidden ? 0 : setInterval(o.fn, o.ms); }));
 
 /* ---------------- state ---------------- */
 const KEY = "dinsathi.web.v1";
@@ -155,6 +162,7 @@ const P = {
   shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
   bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8.5 8.5"/>',
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
@@ -947,7 +955,7 @@ function render(anim, viaVT) {
   if (anim && st.motion === "bubbly" && !reduce && R.tab === "more" && !R.sub) { const m = v.querySelector(".card.menu"); if (m) { [...m.children].forEach((li, i) => li.style.setProperty("--w", i)); m.classList.add("wave"); setTimeout(() => m.classList.remove("wave"), 1400); } }
   segThumbs();
   fitClamps();
-  todayGrid();
+  todayGrid(); skyWatch();
   toTop(null);
   if (!vtBandK) requestAnimationFrame(vtBands);
   if (fd) { const el = [...v.querySelectorAll("[data-act]")].find(x => x.dataset.act === fd.act && x.dataset.k === fd.k && x.dataset.i === fd.i && x.dataset.s === fd.s); if (el) el.focus({ preventScroll: true }); }
@@ -958,6 +966,13 @@ function render(anim, viaVT) {
    page's pictures are now faded out where the bars sit (app.css: --vt-t, --vt-b), so only the plain ground shows
    behind the bars until the slide ends. The two heights change only with the window, so they are set then, not on
    every page change (a property on the root restyles the whole page). */
+/* 24 Dec 2026: the stars and the pulsing dot in Today's sky rest while the sky is scrolled out of sight. */
+let skyIO = null, skyEl = null;
+function skyWatch() {
+  const el = R.tab === "today" ? document.querySelector("#view .sky") : null; if (el === skyEl || !window.IntersectionObserver) return;
+  if (!skyIO) skyIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("sky-off", !e.isIntersecting)));
+  if (skyEl) skyIO.unobserve(skyEl); skyEl = el; if (el) skyIO.observe(el);
+}
 let vtBandK = "";
 function vtBands() {
   const tp = $("top"), nb = document.querySelector("nav.tabs"); if (!tp) return;
@@ -1031,10 +1046,22 @@ function trapSheet(e) {
   if (e.shiftKey && (document.activeElement === first || !sh.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && (document.activeElement === last || !sh.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
 }
-function copyText(txt, ok) {
-  if (NATIVE) { nat("Clipboard", "write", { string: txt }).then(() => toast(t(ok || "copied")), () => toast(t("copyfail"))); return; }
-  try { navigator.clipboard.writeText(txt).then(() => toast(t("copied")), () => toast(t("copyfail"))); }
-  catch (e) { toast(t("copyfail")); }
+/* 24 Dec 2026 (owner: "two copy pop-ups at the bottom"). From Android 13 the phone itself shows a pop-up for every copy
+   and an app cannot turn it off, so there the app shows no pop-up of its own: the button pressed turns into a tick for a
+   moment. Older Android versions and the website keep the app's pop-up as well as the tick. */
+let sdkInt = 0; // the phone's Android API level, told by the app's Widgets plugin
+const sysCopy = () => NATIVE && (sdkInt ? sdkInt >= 33 : (andVer() || 0) >= 13);
+function copyTick(b) {
+  if (!b || !b.isConnected || b.classList.contains("did")) return;
+  const g = b.querySelector("svg"), l = b.querySelector("span"), was = l && l.textContent; if (!g) return;
+  const w = document.createElement("template"); w.innerHTML = ic("check"); const n = w.content.firstElementChild;
+  g.replaceWith(n); if (l) l.textContent = t("copied"); b.classList.add("did"); buzz(10);
+  setTimeout(() => { if (n.isConnected) n.replaceWith(g); if (l) l.textContent = was; b.classList.remove("did"); }, 1600);
+}
+function copyText(txt, ok, b) {
+  const yes = () => { copyTick(b); if (!sysCopy()) toast(t(ok || "copied")); }, no = () => toast(t("copyfail"));
+  if (NATIVE) { nat("Clipboard", "write", { string: txt }).then(yes, no); return; }
+  try { navigator.clipboard.writeText(txt).then(yes, no); } catch (e) { no(); }
 }
 
 /* ---------------- hero landscape ---------------- */
@@ -1507,7 +1534,7 @@ function animateArc(f, force) {
 /* The verse's day turning (00:01) on any page: Today is drawn again when it is open, and the widgets get the new
    data either way (they also change on their own at that minute). */
 let votdK = "";
-setInterval(() => {
+tick(() => {
   if (!document.hidden && !splashUp()) { const vp = votdDay(city(), Date.now()), k = vp.year + "-" + vp.month + "-" + vp.day, was = votdK; votdK = k;
     if (was && k !== was) { widgetSync(); if (R.tab === "today") { render(false); return; } } }
   if (R.tab !== "today" || !snap || document.hidden) return;
@@ -1526,7 +1553,7 @@ setInterval(() => {
    After 12 minutes or more away the app starts again from Today, at the top (a widget or notification still opens its
    card: that runs after this). */
 const AWAY_MS = 12 * 60 * 1000;
-let awayAt = 0, awayT = 0;
+let awayAt = 0, awayT = 0, goAt = -1e9; // goAt: when a widget or reminder last opened a card (openGo)
 function backHome() {
   if ($("sheet") && $("sheet").classList.contains("on")) closeSheet();
   if (vt) pgEnd();
@@ -1537,9 +1564,10 @@ function backHome() {
 document.addEventListener("visibilitychange", () => {
   const h = document.documentElement;
   if (document.hidden) { clearTimeout(awayT); awayAt = Date.now(); st.awayAt = awayAt; save(); h.classList.add("away"); return; }
-  const long = awayAt && Date.now() - awayAt >= AWAY_MS; awayAt = 0;
+  const far = awayAt && Date.now() - awayAt >= AWAY_MS; awayAt = 0;
   clearTimeout(awayT);
   awayT = setTimeout(() => requestAnimationFrame(() => { h.classList.remove("away");
+    const long = far && performance.now() - goAt > 3000; // opened by a widget or a reminder: it stays on that card
     if (long && !(R.tab === "today" && isRoot(R))) backHome(); else if (long) { render(false); window.scrollTo(0, 0); } else if (R.tab === "today") render(false); }), 260);
 });
 
@@ -2087,7 +2115,7 @@ function nameSheet(i, opener) {
 
 /* ---------------- Copy & share (Face 7.3) ----------------
    Duas, the 99 Names, hadith (both collections) and Qur'an Stories can be copied and shared. Copy puts the Arabic (where there is
-   Arabic), the meaning in the reader's language and the reference on the clipboard. Share offers a website link, and an image (JPG)
+   Arabic), the meaning in the reader's language and the reference on the clipboard; for a verse, the meaning and reference only. Share offers a website link, and an image (JPG)
    for a dua or a Name, or a PDF (the browser's print window) for a hadith or a story. Images and PDFs are made on the device. */
 // Links point at the website this page was opened from; the installed app (or a page opened from a file) has no web address, so it offers no link.
 const WEB = "https://islam-everyday.vercel.app/"; // the app's links open the item on the website
@@ -2104,7 +2132,7 @@ function shItem(kind, key) {
   if (kind === "nawawi") { const r0 = NW && NW.HADITH.find(z => z.n === +key); if (!r0) return null; const r = nwRec(r0);
     return { kind, title: t("nw_title") + " · " + t("nw_no").replace("{n}", num(r.n)).replace("{t}", num(NW_N)), ar: unPUA(r.ar), body: [r[st.lang]], ref: [hRef({ c: "nawawi40", n: String(r.n) })].concat(r.refs.map(hRef)).join(" · ") + " · " + r.grade[st.lang], hash: "nawawi/" + r.n, pdf: true, img: true }; }
   if (kind === "vhadith") { const e = VOTD.SCHEDULE.find(z => z.id === key), x = e && window.IE_VOTD_HADITH && IE_VOTD_HADITH.get(e.he); if (!x) return null; const L = o => o[st.lang] || o.en;
-    return { kind, title: t("hdotd") + " · " + L(x.att), ar: unPUA(x.ar), body: [unPUA(L(x))], ref: L(x.att) + " · " + L(x.grade) + " · HadeethEnc.com", hash: "today", img: true }; }
+    return { kind, copy: vCopy(unPUA(L(x)), L(x.att) + " · " + L(x.grade)), title: t("hdotd") + " · " + L(x.att), ar: unPUA(x.ar), body: [unPUA(L(x))], ref: L(x.att) + " · " + L(x.grade) + " · HadeethEnc.com", hash: "today", img: true }; }
   if (kind === "verse") { const m = String(key).match(/^(\d+):(\d+)-(\d+)$/); if (!m) return null; const i = +m[1], a = +m[2], b2 = +m[3];
     if (!qReady(i)) return null; const ks = []; for (let k = a; k <= b2; k++) ks.push(k); const many = ks.length > 1;
     const RW = window.IE_RWWAD, rw = !bn() && RW && ks.every(k => RW.get(i, k)), tr = QS[st.lang + ":" + i], ar = QS["ar:" + i];
@@ -2114,7 +2142,7 @@ function shItem(kind, key) {
     if (bn()) { if (QS["bnt:" + i]) ks.forEach(k => { const z = QS["bnt:" + i][k - 1]; if (z && !ex.includes(z)) ex.push(z); }); ex = ex.map(z => FIX.repair(z)); exH = t("tafsir") + " · " + t("tf_label"); }
     else if (VE) { ex = VE.forPassage(i, a, b2).map(z => z.text); exH = t("vd_expl") + " · " + t("vd_expl_label"); }
     const where = `${sname(i)} ${num(i)}:${many ? num(a) + "–" + num(b2) : num(a)}`;
-    return { kind, title: t("votd") + " · " + where, ar: ks.map(k => ar[k - 1] + (many ? ` ﴿${arN(k)}﴾` : "")).join(" "), body: [trTxt],
+    return { kind, copy: vCopy(trTxt, where, bn() ? "tr_s_bn" : rw ? "tr_s_rw" : "tr_s_pk"), title: t("votd") + " · " + where, ar: ks.map(k => ar[k - 1] + (many ? ` ﴿${arN(k)}﴾` : "")).join(" "), body: [trTxt],
       ref: where + " · " + t(bn() ? "sh_tr_bn" : rw ? "sh_tr_rw" : "sh_tr_pk"), extra: ex.length ? exH + "\n" + ex.join("\n\n") : "", hash: `verse/${i}:${a}-${b2}`, img: true }; }
   if (kind === "story") { const x = ST && ST.get(key); if (!x) return null;
     const sp = x.story && x.story.en ? (x.story[st.lang] && x.story[st.lang][0] ? x.story[st.lang] : x.story.en) : [];
@@ -2123,7 +2151,11 @@ function shItem(kind, key) {
       ref: t("sg_refs") + ": " + x.parts.map(plab).join("; "), hash: "story/" + x.id, pdf: true }; }
   return null;
 }
+/* 24 Dec 2026 (owner): copying a verse, or today's hadith, copies only its meaning in the app's language and the
+   reference; no Arabic and no explanation. The translator's name stays, as the publishers ask. */
+const vCopy = (txt, ref, by) => `${String(txt).trim()}\n— ${ref}${by ? ` (${t(by)})` : ""}`;
 function shText(o) {
+  if (o.copy) return o.copy;
   const out = [o.title];
   if (o.ar) out.push("", o.ar);
   if (o.tl) out.push(o.tl);
@@ -2208,10 +2240,9 @@ function shNative() {
   if (NATIVE) { natQ("Share", "share", { title: o.title, text: o.title, url: shUrl(o.hash), dialogTitle: t("sh_title") }); return; }
   try { navigator.share({ title: o.title, text: o.title, url: shUrl(o.hash) }).catch(() => {}); } catch (e) {}
 }
-function shLink() {
+function shLink(b) {
   const o = shCur && shItem(shCur.kind, shCur.key); if (!o || !SITE) return;
-  if (NATIVE) { copyText(shUrl(o.hash), "sh_linkok"); return; }
-  try { navigator.clipboard.writeText(shUrl(o.hash)).then(() => toast(t("sh_linkok")), () => toast(t("copyfail"))); } catch (e) { toast(t("copyfail")); }
+  copyText(shUrl(o.hash), "sh_linkok", b);
 }
 /* Deep links: #dua/<index>, #name/<1–99>, #hadith/<id>, #nawawi/<1–42>, #story/<id>. */
 function deepParse(h) {
@@ -2662,7 +2693,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.1.7", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.1.8", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2835,6 +2866,8 @@ const nfCan = () => { try { return NATIVE || "Notification" in window; } catch (
 const nfGranted = () => { try { return "Notification" in window && Notification.permission === "granted"; } catch (e) { return false; } };
 /* 29 Nov 2026 (owner): a different verse or hadith about Tahajjud or Duha each day (assets/remind.js). */
 const nfNafl = (k, n) => { const x = window.IE_REMIND && window.IE_REMIND.pick(k, n); return x ? " " + heroNote(x) : ""; };
+// 24 Dec 2026 (owner): tapping Thursday's reminder opens that verse itself in the Qur'an, so the reminder carries it
+const nfVerse = x => x && x.k === "q" ? x.s + ":" + x.a : "";
 function nfPlan(days) {
   if (!HR) return [];
   const c = city(), now = Date.now(), p = zoneParts(c.zone, new Date(now)), out = [];
@@ -2846,13 +2879,13 @@ function nfPlan(days) {
        her worth in Islam, a remembrance and a good deed (assets/women.js). They never mention the period. */
     if (pd) {
       if (st.nf.pray && st.wnf !== false && WM) WM.forDay(n).forEach((x, j) => out.push({ id: n * 16 + 13 + j, at: D.abs(["dhuhr", "asr", "isha"][j]), ch: "gentle", go: "today", title: t("wn_t" + j), body: wNote(x) }));
-      if (st.nf.thu && new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 4) out.push({ id: n * 16 + 10, at: D.base + 20 * 36e5, ch: "thu", go: "quran", title: t("nf_thu_t"), body: heroNote(HR.forWeek(n)) });
+      if (st.nf.thu && new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 4) out.push({ id: n * 16 + 10, at: D.base + 20 * 36e5, ch: "thu", go: "quran", v: nfVerse(HR.forWeek(n)), title: t("nf_thu_t"), body: heroNote(HR.forWeek(n)) });
       continue;
     }
     if (st.nf.pray) PRAYERS.forEach((k, j) => { const x = heroFor(k, D); out.push({ id: n * 16 + j, at: D.abs(k), ch: "pray", go: "today", title: `${pName(k, isFriD(D))} · ${clock(tm[k])}`, body: x ? heroNote(x) : "" }); });
     if (st.nf.forb) [["fsun", D.abs("sunrise"), tm.sunrise + 0.25], ["fzaw", D.abs("dhuhr") - 6e5, tm.dhuhr], ["fset", D.abs("maghrib") - 9e5, tm.maghrib]]
       .forEach(([w, at, end], j) => out.push({ id: n * 16 + 6 + j, at, ch: "forb", go: "forb", title: t("nf_forb_t"), body: t("nf_forb_b").replace("{w}", t(w)).replace("{e}", clock(end)) }));
-    if (st.nf.thu && new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 4) out.push({ id: n * 16 + 10, at: D.base + 20 * 36e5, ch: "thu", go: "quran", title: t("nf_thu_t"), body: heroNote(HR.forWeek(n)) });
+    if (st.nf.thu && new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 4) out.push({ id: n * 16 + 10, at: D.base + 20 * 36e5, ch: "thu", go: "quran", v: nfVerse(HR.forWeek(n)), title: t("nf_thu_t"), body: heroNote(HR.forWeek(n)) });
     /* Voluntary prayers (Nov 2026). Tahajjud: when the last third of the night begins (Isha's night from this
        Maghrib to the next Fajr). Duha: halfway from sunrise to Dhuhr, when the sun is well up. */
     if (st.nf.tahajjud) { const D1 = dayTimes(c, ...shiftDay(y, m, d, 1)); if (timesOk(D1)) { const mg = D.abs("maghrib"), fj = D1.abs("fajr"), at = fj - (fj - mg) / 3;
@@ -2891,8 +2924,15 @@ async function widgetData() {
     col: { bg: cv("--surface"), ink: cv("--ink"), muted: cv("--muted"), accent: cv("--accent"), cur: cv("--gold") },
     bg: { mode: "auto", sets: WG_SETS }, days };
 }
+/* 24 Dec 2026: every page change asked for this week's times and verses again only to find nothing had changed. They are
+   now worked out only on a new day, or when a setting they could depend on changes (everything but the reading marks). */
+let wgKey = "";
+const WG_SKIP = new Set(["log", "xlog", "last", "read", "bm", "fav", "hfav", "nfav", "tab", "hcol", "nwread", "hread", "dread", "rdAt", "zk", "awayAt", "fplan", "glass", "glassLv", "motion", "vol", "ar"]);
+const wgDep = () => { const p = zoneParts(city().zone, new Date()); return [p.year, p.month, p.day, schemeNow(), JSON.stringify(st, (k, v) => WG_SKIP.has(k) ? undefined : v)].join("|"); };
 async function widgetRun() {
-  try { const d = JSON.stringify(await widgetData()); if (d === wgSig) return; wgSig = d; await nat("Widgets", "update", { data: d }); } catch (e) {}
+  const k = wgDep(); if (k === wgKey) return;
+  try { const o = await widgetData(), d = JSON.stringify(o); if (d !== wgSig) { await nat("Widgets", "update", { data: d }); wgSig = d; }
+    if (o.days.length === 7 && o.days.every(x => x.v)) wgKey = k; } catch (e) {}
 }
 /* Android 14 and later do not let a newly installed app ring at an exact minute until the person allows "Alarms &
    reminders" for it; without that, Android delivers reminders when it suits the battery, often minutes late. The app
@@ -2907,13 +2947,23 @@ const afterSplash = fn => () => { if ($("splash") || performance.now() < landEnd
 const nfGo = () => { const g = [womenOn() && Object.keys(st.pd || {}).length && "women", (st.nf.tahajjud || st.nf.duha) && "remind"].filter(x => x && !lazyDone.has(x));
   return g.length ? Promise.all(g.map(need)).then(nfRun, nfRun) : nfRun(); };
 const nfSync = () => { clearTimeout(nfT); nfT = setTimeout(afterSplash(nfGo), 500); };
+/* 24 Dec 2026: every return to the app cancelled all the reminders (about 80) and set them again, with some 30 calls about
+   their channels, just as the page was coming back on screen. What was set last in this run of the app is remembered, and
+   when only passed reminders have dropped off, nothing is done. A fresh start always sets them again. */
+let nfDone = null, nfChK = "";
+const nfOne = x => x.at + "|" + x.ch + "|" + x.title + "|" + x.body;
+const nfSame = plan => !!nfDone && nfDone.s === st.nfSnd && plan.every(x => nfDone.m.has(x.id) && nfDone.m.get(x.id)[1] === nfOne(x)) && [...nfDone.m].filter(([, [at]]) => at > Date.now() + 5000).length === plan.length;
 function nfRun() {
   if (!NATIVE) { webPlan = nfAny() && nfGranted() ? nfPlan(2) : []; return; }
+  const plan = nfAny() ? nfPlan(NF_DAYS) : [];
+  // Exact alarms allowed (or taken away) since: the same reminders are set again so they ring to the minute.
+  if (nfSame(plan)) { if (plan.length) nat("LocalNotifications", "checkExactNotificationSetting").then(r => { const was = nfExact; nfExactSet(r); if (was && nfExact !== was) { nfDone = null; nfRun(); } }, () => {}); return; }
   nat("LocalNotifications", "getPending").then(r => { const ns = ((r && r.notifications) || []).map(x => ({ id: x.id })); return ns.length ? nat("LocalNotifications", "cancel", { notifications: ns }) : 0; }).catch(() => {})
     .then(() => { if (!nfAny()) return 0;
-      nfChannels();
-      const s = st.nfSnd, list = nfPlan(NF_DAYS).map(x => ({ id: x.id, title: x.title, body: x.body, extra: { go: x.go || "today" }, largeBody: x.body, channelId: nfCh(x.ch, s), smallIcon: "ic_stat_door", iconColor: "#0E6B5C", sound: s === "default" ? undefined : "ie_" + s + ".wav", schedule: { at: new Date(x.at).toISOString(), allowWhileIdle: true } }));
-      return list.length ? nat("LocalNotifications", "schedule", { notifications: list }) : 0; }).catch(() => {}).then(nfExactAsk);
+      if (nfChK !== st.nfSnd + st.lang) { nfChK = st.nfSnd + st.lang; nfChannels(); }
+      const s = st.nfSnd, list = plan.map(x => ({ id: x.id, title: x.title, body: x.body, extra: { go: x.go || "today", v: x.v || "" }, largeBody: x.body, channelId: nfCh(x.ch, s), smallIcon: "ic_stat_door", iconColor: "#0E6B5C", sound: s === "default" ? undefined : "ie_" + s + ".wav", schedule: { at: new Date(x.at).toISOString(), allowWhileIdle: true } }));
+      return list.length ? nat("LocalNotifications", "schedule", { notifications: list }) : 0; })
+    .then(() => { nfDone = { s: st.nfSnd, m: new Map(plan.map(x => [x.id, [x.at, nfOne(x)]])) }; }, () => { nfDone = null; }).then(nfExactAsk);
 }
 /* Android fixes a channel's sound when the channel is first made, so each sound has its own channels: "pray" keeps the
    phone's sound, "pray_drop" plays the app's water drop, and so on. A channel with the app's sound plays only that file
@@ -3096,7 +3146,7 @@ function act(a, d, b) {
     case "retry": { const i = R.surah || (votdPick && votdPick.s); if (i) { delete QERR["ar:" + i]; delete QERR[st.lang + ":" + i]; delete QERR["bnt:" + i]; } render(false); break; }
     case "markread": { const i = R.surah; const was = st.read.includes(i); st.read = was ? st.read.filter(x => x !== i) : st.read.concat(i); save(); if (!was) { const rc = b.getBoundingClientRect(); burst(rc.left + rc.width / 2, rc.top); fx(20); } b.classList.toggle("soft", !was); b.textContent = !was ? "✓ " + t("readmark") : t("markread"); break; }
     case "bm": { const id = d.id, on = st.bm.includes(id); st.bm = on ? st.bm.filter(x => x !== id) : st.bm.concat(id); save(); b.setAttribute("aria-pressed", !on); toast(on ? t("bmremoved") : t("bmadded")); break; }
-    case "copyayah": { const k = +d.k, i = R.surah, ar = QS["ar:" + i], tr = QS[st.lang + ":" + i]; if (!ar) break; copyText(`${ar[k]}\n${tr ? tr.t[k] + "\n" : ""}— ${sname(i)} ${i}:${k + 1}\n${trCredit()}`); break; }
+    case "copyayah": { const k = +d.k, i = R.surah, tr = QS[st.lang + ":" + i]; if (!tr) break; copyText(vCopy(tr.t[k], `${sname(i)} ${num(i)}:${num(k + 1)}`, bn() ? "tr_s_bn" : "tr_s_pk"), "", b); break; }
     case "hfav": { const k = d.key, on = !st.hfav.includes(k); st.hfav = on ? st.hfav.concat(k) : st.hfav.filter(x => x !== k); save(); favPop(b, on); toast(t(on ? "fav_on" : "fav_off"));
       const ch = document.querySelector('[data-act="hcat"][data-k="fav"]'); if (ch) ch.textContent = "♥ " + t("saved") + " (" + num(st.hfav.filter(x => !/^nw/.test(x)).length) + ")";
       if (hCat === "fav" && !on) { const c = b.closest("article"); if (c) c.remove(); if (!document.querySelector("#hadith-list article")) $("hadith-list").innerHTML = hadithList(); } break; }
@@ -3133,11 +3183,11 @@ function act(a, d, b) {
       <p class="note">${t("fw_checked")}</p></div>`, b); break;
     case "vxmore": { const open = vxOpen !== d.id; vxOpen = open ? d.id : null; toggleClamp(b, open); break; }
     case "fav": { const i = +d.i, on = st.fav.includes(i); st.fav = on ? st.fav.filter(x => x !== i) : st.fav.concat(i); save(); b.setAttribute("aria-pressed", !on); if (!on && !reduce) { b.animate && b.animate([{ transform: "scale(1)" }, { transform: "scale(1.3)" }, { transform: "scale(1)" }], { duration: 320, easing: "cubic-bezier(.34,1.56,.64,1)" }); } if (dCat === "fav") { $("dua-list").innerHTML = duaList(); fitDuas(); } break; }
-    case "copydua": { const o = shItem("dua", +d.i); if (o) copyText(shText(o)); break; }
-    case "shcopyitem": { const o = shItem(d.k, d.key); if (o) copyText(shText(o)); break; }
+    case "copydua": { const o = shItem("dua", +d.i); if (o) copyText(shText(o), "", b); break; }
+    case "shcopyitem": { const o = shItem(d.k, d.key); if (o) copyText(shText(o), "", b); break; }
     case "share": shareSheet(d.k, d.key, b); break;
-    case "shcopy": { const o = shCur && shItem(shCur.kind, shCur.key); if (o) copyText(shText(o)); break; }
-    case "shlink": shLink(); break;
+    case "shcopy": { const o = shCur && shItem(shCur.kind, shCur.key); if (o) copyText(shText(o), "", b); break; }
+    case "shlink": shLink(b); break;
     case "shnative": shNative(); break;
     case "shjpg": shJpg(false); break;
     case "shjpgshare": shJpg(true); break;
@@ -3184,7 +3234,7 @@ if (mq.addEventListener) mq.addEventListener("change", () => render(false));
 let fitT = 0;
 addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { fitDuas(); fitClamps(); }, 150); });
 try { document.fonts && document.fonts.ready.then(() => { fitDuas(); fitClamps(); }); } catch (e) {}
-setInterval(() => {
+tick(() => {
   if (!desk() || document.hidden || !sideNext) return;
   const el = $("side-count"), now = Date.now(); if (!el) return;
   if (now >= sideNext.at || zoneParts(city().zone, new Date(now)).day !== sideNext.day) side();
@@ -3238,10 +3288,11 @@ if (SND) { const un = () => { SND.unlock(); SND.resume(); }; addEventListener("p
   document.addEventListener("visibilitychange", () => { if (document.hidden) SND.pause(); else SND.resume(); }); }
 // 19 Nov 2026: when the app was last in use (only a time, on the phone), so a reopen soon after gets the quick opening.
 if (NATIVE) { const seen = () => { try { localStorage.setItem("ie.seen", String(Date.now())); } catch (e) {} };
-  seen(); document.addEventListener("visibilitychange", () => { if (document.hidden) seen(); }); addEventListener("pagehide", seen); setInterval(() => { if (!document.hidden) seen(); }, 6e4); }
+  seen(); document.addEventListener("visibilitychange", () => { if (document.hidden) seen(); }); addEventListener("pagehide", seen); tick(() => { if (!document.hidden) seen(); }, 6e4); }
 if (NATIVE) { const rg = m => { ringer = (m && m.mode) || "normal"; if (SND) SND.setMuted(ringer !== "normal"); const el = $("snd-prof"); if (el) el.textContent = sndProfile(); };
   const ask = () => nat("Ringer", "getMode").then(rg, () => {}); ask();
-  try { window.Capacitor.addListener("Ringer", "ringerChange", rg); window.Capacitor.addListener("App", "resume", () => { setTimeout(widgetGo, 300); setTimeout(() => { ask(); nfSync(); widgetSync(); }, 900); }); /* after the first frames are back (19 Dec 2026) */ } catch (e) {} }
+  try { window.Capacitor.addListener("Ringer", "ringerChange", rg); window.Capacitor.addListener("App", "resume", () => { widgetGo(); setTimeout(() => { ask(); nfSync(); widgetSync(); }, 900); }); /* after the first frames are back (19 Dec 2026) */ } catch (e) {} }
+let openFast = null;
 nfSync();
 (() => { const sp = $("splash"), h = document.documentElement;
   let first = true; try { first = !sessionStorage.getItem("ie.splash"); sessionStorage.setItem("ie.splash", "1"); } catch (e) {}
@@ -3275,28 +3326,49 @@ nfSync();
   // In the app (18 Nov 2026) the opening plays from its first painted frame; assets/splash-go.js notes when that was
   // (window.__spT0). If it has not run, the clock starts now.
   if (!window.__spT0) { window.__spT0 = performance.now(); natQ("SplashScreen", "hide", { fadeOutDuration: 0 }); }
-  if (sp) arm(window.__spT0); })();
+  if (sp) arm(window.__spT0);
+  // Opened by a widget or a reminder (24 Dec 2026): a short opening, as when the app was in use a moment ago.
+  if (sp) openFast = () => settled.then(() => setTimeout(go, Math.max(0, 900 - (performance.now() - window.__spT0)))); })();
 /* 17 Dec 2026 (Notion: "opening from a notification should open that card; the same for widgets"). A prayer reminder
    opens Today at the top (its verse or hadith is the hero), an avoided-time one the avoided-times card, Tahajjud and Duha
-   the Extra worship card, the Thursday reminder the Qur'an tab's weekly verse; the Prayer times widget opens the prayer
+   the Extra worship card, the Thursday reminder its verse in the Qur'an (24 Dec 2026); the Prayer times widget opens the prayer
    times card, the Verse widget the verse for today. The card is brought into view and glows once. */
 const GO = { today: ["today", null], times: ["today", ".a-times"], votd: ["today", ".a-verse"], forb: ["today", ".a-forb"], extra: ["today", ".a-extra"], quran: ["quran", ".hero-q"] };
-function openGo(g) {
+/* 24 Dec 2026 (owner: "it opens, stays, then scrolls down; open on that card straight away"). The page is put at the card
+   before it is seen: under the opening when the app is starting, or while it is still coming back from the background.
+   It is held there while the page settles (fonts and the verse can arrive after the first drawing), until it is touched. */
+const pageTop = el => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; }; // not moved by the opening's rise
+function openGo(g, ref) {
   const tg = GO[g]; if (!tg) return;
-  afterSplash(() => {
-    if ($("sheet").classList.contains("on")) closeSheet();
-    const same = R.tab === tg[0] && !R.sub && !R.surah && !R.study && !R.story;
-    if (!same) go({ tab: tg[0] });
-    setTimeout(() => { const el = tg[1] && document.querySelector("#view " + tg[1]);
-      if (!el) { if (same) scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); return; }
-      scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - 84), behavior: reduce ? "auto" : "smooth" });
-      el.classList.remove("go-glow"); void el.offsetWidth; el.classList.add("go-glow"); setTimeout(() => el.classList.remove("go-glow"), 1800); }, same ? 60 : 480);
-  })();
+  goAt = performance.now();
+  if ($("sheet").classList.contains("on")) closeSheet();
+  const m = /^(\d{1,3}):(\d{1,3})$/.exec(ref || ""), q = m && QM.meta[+m[1] - 1] && +m[2] >= 1 && +m[2] <= QM.meta[+m[1] - 1][3];
+  const to = Object.assign({ tab: tg[0], sub: null, surah: 0, ayah: 0, study: 0, story: null }, q ? { sub: "all", surah: +m[1], ayah: +m[2] } : {});
+  if (!sameRoute(R, to)) { go(to); if (vt) pgEnd(); }
+  if (splashUp() && openFast) openFast();
+  if (q) { holdT++; return; } // the reader goes to the verse itself (ayahTo)
+  goHold(tg[1] ? () => document.querySelector("#view " + tg[1]) : null);
+}
+function goHold(find) {
+  const tok = ++holdT, evs = ["wheel", "touchstart", "keydown"]; let end = performance.now() + 1400, lit = 0, left = 60;
+  const stop = () => { if (splashUp()) return; if (tok === holdT) holdT++; evs.forEach(ev => removeEventListener(ev, stop, true)); };
+  evs.forEach(ev => addEventListener(ev, stop, true));
+  const put = () => {
+    if (tok !== holdT) return;
+    const el = find && find(), y = el ? Math.max(0, pageTop(el) - 84) : 0;
+    if ((el || !find) && Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: "instant" });
+    const wait = splashUp() || document.hidden || (find && !el);
+    if (wait && --left > 0) end = performance.now() + 1400;
+    else if (el && !lit) { lit = 1; setTimeout(() => { if (!el.isConnected) return; el.classList.remove("go-glow"); void el.offsetWidth; el.classList.add("go-glow"); setTimeout(() => el.classList.remove("go-glow"), 1800); }, 260); }
+    if (performance.now() < end) setTimeout(put, 120); else stop();
+  };
+  put();
 }
 /* A page's data starts loading as soon as its button is pressed, so it is usually there by the time the tap ends. */
 document.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest('[data-act="go"][data-sub]'); if (b) need(routeGroup({ tab: b.dataset.tab || "more", sub: b.dataset.sub })).catch(() => {}); }, { capture: true, passive: true });
-const widgetGo = () => { if (NATIVE) nat("Widgets", "takeGo").then(r => { if (r && r.go) openGo(r.go); }, () => {}); };
-if (NATIVE) { try { window.Capacitor.addListener("LocalNotifications", "localNotificationActionPerformed", e => { const x = e && e.notification && e.notification.extra; openGo((x && x.go) || "today"); }); } catch (e) {} widgetGo(); }
+// takeGo answers once for each tap. The app also says so the moment a widget is tapped ("go"), before it is on screen.
+const widgetGo = () => { if (NATIVE) nat("Widgets", "takeGo").then(r => { if (r && r.sdk) sdkInt = +r.sdk || 0; if (r && r.go) openGo(r.go); }, () => {}); };
+if (NATIVE) { try { window.Capacitor.addListener("LocalNotifications", "localNotificationActionPerformed", e => { const x = e && e.notification && e.notification.extra; openGo((x && x.go) || "today", x && x.v); }); window.Capacitor.addListener("Widgets", "go", widgetGo); } catch (e) {} widgetGo(); }
 /* Android app: the Back button and leaving the app. Back closes an open sheet, then steps back through pages, then returns
    to Today; on Today the app closes into its door (a short fade into the doorway) and Android takes it to the background.
    Coming back reverses that fade. Presses while it is closing are ignored. */

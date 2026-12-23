@@ -7,6 +7,7 @@ import { read, json, loadBrowser } from "./helpers.mjs";
 
 const app = read("assets/app.js");
 const { I18N } = loadBrowser("assets/data.js").DINSATHI;
+for (const l of ["en", "bn"]) Object.assign(I18N[l], loadBrowser("assets/zakat-text.js").IE_ZAKAT_TEXT.I18N[l]);
 const hctx = loadBrowser("assets/hadith.js", "assets/nawawi.js"), HD = hctx.IE_HADITH, NW = hctx.IE_NAWAWI;
 const fn = name => { const i = app.indexOf(`function ${name}(`); assert.ok(i >= 0, name); let d = 0; for (let k = app.indexOf("{", i); ; k++) { if (app[k] === "{") d++; else if (app[k] === "}" && --d === 0) return app.slice(i, k + 1); } };
 

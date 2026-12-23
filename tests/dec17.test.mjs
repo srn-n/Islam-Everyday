@@ -47,7 +47,7 @@ test("Farewell Sermon icon redrawn: Mount Arafat with a speech bubble", () => {
 
 test("deep links: reminders and widgets open their card", () => {
   for (const [ch, g] of [["pray", "today"], ["forb", "forb"], ["thu", "quran"], ["nafl", "extra"], ["gentle", "today"]]) assert.ok(app.includes(`ch: "${ch}", go: "${g}"`), ch);
-  assert.match(app, /extra: \{ go: x\.go \|\| "today" \},/);
+  assert.match(app, /extra: \{ go: x\.go \|\| "today", v: x\.v \|\| "" \},/);
   assert.match(app, /addListener\("LocalNotifications", "localNotificationActionPerformed"/);
   assert.match(app, /const GO = \{ today: \["today", null\], times: \["today", "\.a-times"\], votd: \["today", "\.a-verse"\], forb: \["today", "\.a-forb"\], extra: \["today", "\.a-extra"\], quran: \["quran", "\.hero-q"\] \};/);
   const wd = read(J + "WidgetData.java"), wp = read(J + "WidgetsPlugin.java"), ma = read(J + "MainActivity.java");

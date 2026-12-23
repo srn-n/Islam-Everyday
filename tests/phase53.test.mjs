@@ -9,6 +9,7 @@ import { read, json, loadBrowser, pageHtml } from "./helpers.mjs";
 
 const app = read("assets/app.js"), css = read("assets/app.css"), html = pageHtml(), sw = read("sw.js");
 const { I18N } = loadBrowser("assets/data.js").DINSATHI;
+for (const l of ["en", "bn"]) Object.assign(I18N[l], loadBrowser("assets/zakat-text.js").IE_ZAKAT_TEXT.I18N[l]); // the dormant Zakat page's words (24 Dec 2026)
 for (const l of ["en", "bn"]) Object.assign(I18N[l], loadBrowser("assets/women.js").IE_WOMEN.I18N[l]); // the For women page's words load with its texts
 for (const l of ["en", "bn"]) Object.assign(I18N[l], loadBrowser("assets/guide.js").IE_GUIDE.I18N[l], loadBrowser("assets/qibla.js").IE_QIBLA.I18N[l]); // the Prayer guide's and the Qibla compass's words load with them
 const DV = loadBrowser("assets/dayviz.js").IE_DAYVIZ;

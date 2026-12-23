@@ -14,11 +14,23 @@ public class WidgetsPlugin extends Plugin {
     static final String GO = "ie_go";
     private static volatile String pendingGo = null;
 
+    /** The running page's plugin, told at once of a tap so the card is in place before the app is on screen (24 Dec 2026). */
+    private static volatile WidgetsPlugin live = null;
+
+    @Override
+    public void load() { live = this; }
+
+    @Override
+    protected void handleOnDestroy() { if (live == this) live = null; }
+
     static void fromIntent(Intent i) {
         if (i == null) return;
         String g = i.getStringExtra(GO);
-        if (g != null && g.matches("[a-z]{1,12}")) pendingGo = g;
         i.removeExtra(GO);
+        if (g == null || !g.matches("[a-z]{1,12}")) return;
+        pendingGo = g;
+        WidgetsPlugin p = live;
+        if (p != null) p.notifyListeners("go", new JSObject()); // the page answers by asking takeGo
     }
 
     @PluginMethod
@@ -27,6 +39,7 @@ public class WidgetsPlugin extends Plugin {
         String g = pendingGo;
         pendingGo = null;
         if (g != null) r.put("go", g);
+        r.put("sdk", android.os.Build.VERSION.SDK_INT); // from Android 13 the phone shows its own pop-up for a copy
         call.resolve(r);
     }
 

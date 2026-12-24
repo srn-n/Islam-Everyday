@@ -61,6 +61,11 @@
                 android:resource="@xml/widget_verse_large_info" />
         </receiver>
 
+        <!-- Wakes the phone for a moment at a reminder's time when exact alarms are not allowed (see RemindersPlugin) -->
+        <receiver
+            android:name=".ReminderNudge"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

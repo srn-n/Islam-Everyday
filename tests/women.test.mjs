@@ -65,7 +65,7 @@ test("tracker: a period day keeps the streak without adding to it; excused praye
 });
 
 test("reminders on a period day: three gentle ones in place of the prayer reminders, never naming the period", () => {
-  assert.match(app, /if \(pd\) \{\n      if \(st\.nf\.pray && st\.wnf !== false && WM\) WM\.forDay\(n\)\.forEach\(\(x, j\) => out\.push\(\{ id: n \* 16 \+ 13 \+ j, at: D\.abs\(\["dhuhr", "asr", "isha"\]\[j\]\), ch: "gentle"/);
+  assert.match(app, /if \(pd\) \{\n      if \(st\.nf\.pray && st\.wnf !== false && WM\) WM\.forDay\(n\)\.forEach\(\(x, j\) => \(ok \|\| j < 2\) && out\.push\(\{ id: n \* 16 \+ 13 \+ j, at: D\.abs\(\["dhuhr", "asr", "isha"\]\[j\]\), ch: "gentle"/);
   assert.match(app, /\["gentle", "nf_gentle", 3\]/);
   assert.match(app, /const nfGo = \(\) => \{ const g = \[womenOn\(\) && Object\.keys\(st\.pd \|\| \{\}\)\.length && "women", \(st\.nf\.tahajjud \|\| st\.nf\.duha\) && "remind"\]/);
   for (const l of ["en", "bn"]) for (const k of ["wn_t0", "wn_t1", "wn_t2", "nf_gentle"]) assert.doesNotMatch(D[l][k], /period|menstru|পিরিয়ড|মাসিক|হায়েয/i, `${l} ${k}`);

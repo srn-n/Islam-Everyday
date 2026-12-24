@@ -40,6 +40,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppearancePlugin.class);
         registerPlugin(WidgetsPlugin.class); // what the home-screen widgets show
         registerPlugin(RingerPlugin.class); // the phone's sound profile, for the app's own sounds
+        registerPlugin(RemindersPlugin.class); // helps the reminders arrive on time (24 Dec 2026)
         registerPlugin(CompassPlugin.class); // the Qibla compass: heading from true north (29 Nov 2026)
         super.onCreate(savedInstanceState);
         // Behind the page, the same colour, never the WebView's default white: launch screen, window, status bar area,

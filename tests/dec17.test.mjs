@@ -59,9 +59,7 @@ test("deep links: reminders and widgets open their card", () => {
   assert.match(css, /\.go-glow\{animation:go-glow 1\.6s ease-out\}/);
 });
 
-test("pages within a tab come forward; their data loads on press; lighter mode on smaller phones", () => {
-  assert.match(app, /const dir = a === b && la !== lb \? \(lb > la && !back \? "in" : "out"\) :/);
-  for (const k of ["in", "out"]) assert.ok(css.includes(`html[data-vt="${k}"]::view-transition-new(root)`), k);
+test("page data loads on press; lighter mode on smaller phones", () => {
   assert.match(app, /closest\('\[data-act="go"\]\[data-sub\]'\); if \(b\) need\(routeGroup/);
   assert.match(app, /return \(NATIVE \|\| phone\(\)\) && \(\(m && m <= 4\) \|\| \(c && c <= 4\)\);/);
   assert.match(app, /function liquidGlass\(\) \{\n  if \(LITE\) return;/);

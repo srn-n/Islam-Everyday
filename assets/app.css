@@ -95,7 +95,6 @@ svg{display:block}
 .chip-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip-btn svg,.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--surface);padding:0}
-.lang-btn{min-width:48px;font-weight:600;font-size:.85rem}
 
 /* views */
 .view{display:flex;flex-direction:column;gap:16px;padding-top:6px}
@@ -282,7 +281,8 @@ h3{font-size:1rem;font-weight:600}
 .search{position:relative}
 .search svg{position:absolute;left:13px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--muted);stroke-width:2}
 .search .field{padding-left:40px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-snap-type:x proximity}
+/* 5px above and below, taken back by the margin: the row clips, and a chip that lifts on hover (or shows its focus ring) lost its top edge (24 Dec 2026). */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-5px -16px;padding:5px 16px;scroll-snap-type:x proximity}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:38px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:0 14px;font-size:.9rem;scroll-snap-align:start;transition:background .2s,color .2s}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
@@ -1271,9 +1271,9 @@ ul.sg-legend li{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 /* Phone speed (Oct 2026): boot splash shown while the first scripts load, and the short wait while a page's data loads */
 .lazy-wait{min-height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);text-align:center;padding:24px 16px}
 .lazy-wait p{margin:0;max-width:32ch}
-/* The language button shows "বাং" in English mode: draw it with the phone's own font so English pages never download
-   the 74 KB Bangla web font just for this label. */
-@media (pointer:coarse){.lang-btn{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Nirmala UI",sans-serif}}
+/* The language switch in Settings shows "বাংলা" in English mode: draw it with the phone's own font so English pages never
+   download the 74 KB Bangla web font just for this label. */
+@media (pointer:coarse){.lang-seg [lang="bn"]{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Nirmala UI",sans-serif}}
 /* Touch screens (Oct 2026): every control is at least 44px tall to tap, without changing the desktop layout.
    Inline text-style buttons ("Why?", "Set your school…") get a taller invisible hit area that does not move the text. */
 @media (pointer:coarse){
@@ -1379,11 +1379,9 @@ html.closing nav.tabs{transform:translateY(12px)}
 @supports (animation-timing-function:linear(0,1)){:root{
   --bounce:linear(0,.046,.155,.295,.442,.581,.703,.804,.884,.944,.986,1.013,1.029,1.037,1.038,1.036,1.032,1.026,1.021,1.015,1.011,1.007,1);
   --bounce-2:linear(0,.075,.249,.457,.658,.826,.951,1.033,1.078,1.094,1.091,1.076,1.057,1.037,1.02,1.007,.999,.993,.991,.991,.992,.994,1)}}
-/* Phones and the app: a page that appears without a slide (first open, a link) rises with the same spring; the tab
-   marker and icons answer a press at once. Desktop keeps its own, earlier motion. */
+/* Phones and the app: the tab marker and icons answer a press at once. Pages rise card by card, the same as on the
+   computer website (.view.enter; 24 Dec 2026). */
 @media (pointer:coarse){
-  /* Nov 2026: one long ease-out, no overshoot, so the page settles instead of wobbling; a shorter stagger. */
-  .view.enter>*{animation:rise-b .46s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(min(var(--i,0),6)*28ms)}
   nav.tabs .ind{transition:transform .42s cubic-bezier(.22,1,.36,1)}
   nav.tabs button:active svg{transform:scale(.86);transition-duration:.08s}
   nav.tabs button[aria-current="page"] svg{transition:transform .45s var(--bounce-2)}
@@ -1392,7 +1390,6 @@ html.closing nav.tabs{transform:translateY(12px)}
   .sheet{transition:transform .42s cubic-bezier(.2,.9,.25,1)}
   .switch::after{transition:transform .34s var(--bounce-2)}
 }
-@keyframes rise-b{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
 :root[data-motion="fade"] .view.enter>*{animation:fade-in .4s ease-out both;animation-delay:calc(var(--i,0)*30ms)}
 :root[data-motion="fade"] nav.tabs .ind{transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .2s}
@@ -2138,39 +2135,8 @@ html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root
   mask-composite:add,add,intersect,add}
 @media (prefers-contrast:more){.w-intro::before,.w-intro::after{display:none}}
 
-/* ---------- 18 Dec 2026: page changes glide (no page pictures) ---------- */
-/* The new page is drawn once, in place, and glides in; the header and the tab bar stay live glass. Tabs: a short glide
-   from the side the tab sits on. A page within a tab (Duas, the 99 Names, a surah): in from further right; going back
-   (to More, say): in from the left. Position and opacity only. Bubbly: the same with a little spring at the end. */
-/* Page changes (19 Dec 2026, "fast but smooth"): the new page starts moving at once and settles softly; the page left
-   behind (.pg-ghost, see pgLift) slides a little the other way while fading. */
-.view.pg-left{animation:pg-l .38s cubic-bezier(.2,.8,.2,1) both}
-.view.pg-right{animation:pg-r .38s cubic-bezier(.2,.8,.2,1) both}
-.view.pg-in{animation:pg-in .42s cubic-bezier(.2,.8,.2,1) both}
-.view.pg-out{animation:pg-out .42s cubic-bezier(.2,.8,.2,1) both}
-@keyframes pg-l{from{opacity:0;transform:translate3d(36px,0,0)}55%{opacity:1}to{opacity:1;transform:none}}
-@keyframes pg-r{from{opacity:0;transform:translate3d(-36px,0,0)}55%{opacity:1}to{opacity:1;transform:none}}
-@keyframes pg-in{from{opacity:0;transform:translate3d(22%,0,0)}35%{opacity:1}to{opacity:1;transform:none}}
-@keyframes pg-out{from{opacity:0;transform:translate3d(-14%,0,0)}35%{opacity:1}to{opacity:1;transform:none}}
-.pg-ghost{position:fixed;z-index:1;margin:0;padding:0;pointer-events:none;will-change:transform,opacity}
-.pg-ghost.gh-left{animation:gh-l .2s cubic-bezier(.4,0,.6,1) both}
-.pg-ghost.gh-right{animation:gh-r .2s cubic-bezier(.4,0,.6,1) both}
-.pg-ghost.gh-in{animation:gh-in .2s cubic-bezier(.4,0,.6,1) both}
-.pg-ghost.gh-out{animation:gh-out .2s cubic-bezier(.4,0,.6,1) both}
-@keyframes gh-l{to{opacity:0;transform:translate3d(-28px,0,0)}}
-@keyframes gh-r{to{opacity:0;transform:translate3d(28px,0,0)}}
-@keyframes gh-in{to{opacity:0;transform:translate3d(-8%,0,0) scale(.985)}}
-@keyframes gh-out{to{opacity:0;transform:translate3d(10%,0,0)}}
-:root[data-motion="bubbly"] .view.pg-left{animation:pg-l .45s var(--bounce) both}
-:root[data-motion="bubbly"] .view.pg-right{animation:pg-r .45s var(--bounce) both}
-:root[data-motion="bubbly"] .view.pg-in{animation:pg-in .48s var(--bounce) both}
-:root[data-motion="bubbly"] .view.pg-out{animation:pg-out .48s var(--bounce) both}
-:root[data-motion="fade"] :is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out){animation:pg-fade .24s cubic-bezier(.3,0,.2,1) both}
-:root[data-motion="fade"] .pg-ghost{animation:gh-fade .18s cubic-bezier(.4,0,.6,1) both}
-@keyframes pg-fade{from{opacity:0}to{opacity:1}}@keyframes gh-fade{to{opacity:0}}
-:root[data-motion="off"] :is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out,.pg-ghost){animation:none}
-:root[data-motion="off"] .pg-ghost{display:none}
-@media (prefers-reduced-motion:reduce){:is(.view.pg-left,.view.pg-right,.view.pg-in,.view.pg-out){animation:none}.pg-ghost{display:none}}
+/* ---------- 24 Dec 2026: page changes on phones and in the app ---------- */
+/* Owner: the same animation as the computer website, .view.enter above. Nothing here changes it for phones. */
 /* 19 Dec 2026 (owner: the bottom bar dropped and came back when moving to a section on the right). The page sliding in
    from the right stuck out past the screen's right edge for a moment, so the page was wider than the screen and the phone
    shrank the view to fit, moving the fixed bar. Nothing may make the page wider than the screen. */
@@ -2312,7 +2278,7 @@ html.away :is(.gs-blob,.stars,.sky,.hero){filter:none!important}
 .qw-say{text-align:center;color:var(--muted);margin:-8px 0 0}
 .qw-say .ar{display:inline-block;color:var(--accent);margin:0 6px}
 .qw-mean{text-align:center;font-size:1.6rem;line-height:1.25;outline:0}
-.qw-mean+.note{text-align:center;margin-top:-8px}
+.qw-mean+.note,.qw-mean+.qw-join+.note{text-align:center;margin-top:-8px}
 .qw-sec{display:grid;gap:8px}
 .qw-v{display:grid;gap:4px;padding:12px 14px;border-radius:16px;background:var(--surface-2)}
 .qw-v .ar{font-size:calc(1.5rem*var(--ar-scale));line-height:2}
@@ -2335,3 +2301,17 @@ html.away :is(.gs-blob,.stars,.sky,.hero){filter:none!important}
   .qw-word{margin-top:12px}
 }
 @media (max-width:1023px){.qw-home{display:none}}
+
+.qw-join{margin:0}.ar.qw-in{display:inline;font-size:1.25em;line-height:1.6}
+
+/* 24 Dec 2026 (owner): the language is one switch in Settings, English or Bangla; the page fades into the other language */
+.lang-seg{padding:4px;border-radius:99px;max-width:360px;width:100%}
+.lang-seg>button{flex:1;min-height:46px;border-radius:99px;font-size:1rem;font-weight:600}
+.lang-seg>.seg-th{border-radius:99px}
+.lang-seg>button span{display:inline-block;transition:transform .34s var(--spring)}
+.lang-seg>button[aria-pressed="true"] span{transform:scale(1.06)}
+.lang-var{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;max-width:360px}
+.lang-var .seg{flex:0 0 132px}
+.view.lang-in{animation:lang-in .5s var(--ease)}
+@keyframes lang-in{from{opacity:.25}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.view.lang-in{animation:none}.lang-seg>button span{transition:none}}

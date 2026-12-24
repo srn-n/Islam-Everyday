@@ -37,6 +37,3 @@ test("pages within a tab push in and pop back without scaling (no blur)", () => 
   assert.doesNotMatch(css, /@keyframes vt-out-n\{from\{opacity:0;transform:scale/);
 });
 
-test("Today's sun waits for the slide to finish before gliding", () => {
-  assert.match(app, /if \(vt && !force\) \{ const t = vt; t\.finished\.then\(/);
-});

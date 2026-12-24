@@ -36,8 +36,8 @@ test("the service worker registers after the page has loaded", () => {
   assert.match(app, /addEventListener\("load", \(\) => setTimeout\(reg, 1500\), \{ once: true \}\)/);
 });
 
-test("English pages do not download the Bangla font for the language button", () => {
-  assert.match(css, /@media \(pointer:coarse\)\{\.lang-btn\{font-family:system-ui/);
+test("English pages do not download the Bangla font for the language switch", () => {
+  assert.match(css, /@media \(pointer:coarse\)\{\.lang-seg \[lang="bn"\]\{font-family:system-ui/);
 });
 
 test("touch screens get 44px tap targets", () => {
@@ -48,7 +48,6 @@ test("touch screens get 44px tap targets", () => {
 
 test("header buttons' accessible names include their visible text", () => {
   assert.match(app, /data-act="loc" aria-label="\$\{esc\(cname\(c\) \+ ", " \+ t\("chooseloc"\)\)\}"/);
-  assert.match(app, /data-act="lang" aria-label="\$\{\(bn\(\) \? "EN" : "বাং"\) \+ ", "/);
 });
 
 test("install: own button for Chrome, instructions for iPhone, hidden once installed", () => {

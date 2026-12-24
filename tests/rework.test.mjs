@@ -58,7 +58,7 @@ test("the Today hero shows the line for the current prayer; the adhan note moved
 });
 
 test("reminders: five prayers, three times to avoid with their end, Thursday's Qur'an line; scheduled on the device", () => {
-  assert.match(app, /nat\("LocalNotifications", "schedule", \{ notifications: list \}\)/);
+  assert.match(app, /nat\("LocalNotifications", "schedule", \{ notifications: plan\.map\(/);
   assert.match(app, /nat\("LocalNotifications", "requestPermissions"\)/);
   assert.match(app, /getUTCDay\(\) === 4\) out\.push\(\{ id: n \* 16 \+ 10, at: D\.base \+ 20 \* 36e5/);
   assert.match(app, /\["fsun", D\.abs\("sunrise"\), tm\.sunrise \+ 0\.25\], \["fzaw", D\.abs\("dhuhr"\) - 6e5, tm\.dhuhr\], \["fset", D\.abs\("maghrib"\) - 9e5, tm\.maghrib\]/);
@@ -121,7 +121,7 @@ test("opening: the app hands over at the first painted frame; the page waits dra
   assert.match(app, /if \(!window\.__spT0\) \{ window\.__spT0 = performance\.now\(\); natQ\("SplashScreen", "hide", \{ fadeOutDuration: 0 \}\); \}/);
   const html = pageHtml(); assert.ok(html.indexOf('id="splash"') < html.indexOf("assets/splash-go.js") && html.indexOf("assets/splash-go.js") < html.indexOf("assets/quran-meta.js"), "right after the splash, before the larger scripts");
   assert.match(app, /if \(sp\) arm\(window\.__spT0\)/, "four seconds counted from the hand-over");
-  assert.match(app, /const held = anim && !viaVT && underSplash\(\);/);
+  assert.match(app, /const held = anim && underSplash\(\);/);
   assert.match(css, /html\.land-in #view\{animation:land-view/);
   assert.doesNotMatch(css, /\.view\.hold>\*\{opacity:0\}/, "the page is never hidden behind the splash (that forced a full repaint as the door opened)");
   assert.match(css, /\.v-today>:nth-child\(n\+5\)\{content-visibility:auto/);

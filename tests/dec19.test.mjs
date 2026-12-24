@@ -9,13 +9,6 @@ test("nothing can make the page wider than the screen (the bar used to drop and 
   assert.match(css, /\n\.shell\{overflow:clip;overflow-clip-margin:16px\}/);
 });
 
-test("the page left behind slides out while the new one slides in", () => {
-  assert.match(app, /function pgLift\(dir\) \{/);
-  assert.match(app, /if \(pgGhost\) \{ pgGhost\.remove\(\); pgGhost = null; \}/);
-  assert.match(css, /\.pg-ghost\.gh-left\{animation:gh-l \.2s/);
-  assert.match(css, /\.view\.pg-left\{animation:pg-l \.38s cubic-bezier\(\.2,\.8,\.2,1\) both\}/);
-});
-
 test("away: effects off while hidden, restored a moment after return; resume work waits", () => {
   assert.match(css, /html\.away \*,html\.away \*::before,html\.away \*::after\{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-play-state:paused!important\}/);
   assert.match(app, /h\.classList\.add\("away"\)/);
@@ -31,7 +24,7 @@ test("after 12 minutes away the app starts from Today", () => {
 test("Motion: Bubbly (default) and Fade only; Slide → Bubbly, Off → Fade", () => {
   assert.match(app, /MOTION = \["bubbly", "fade"\];/);
   assert.match(app, /if \(!MOTION\.includes\(st\.motion\)\) st\.motion = st\.motion === "off" \? "fade" : "bubbly";/);
-  assert.match(css, /:root\[data-motion="fade"\] \.pg-ghost\{animation:gh-fade \.18s/);
+  assert.match(css, /:root\[data-motion="fade"\] \.view\.enter>\*\{animation:fade-in/);
 });
 
 test("light/dark: a button in the top bar, and 'Match phone's theme' in Settings hides it", () => {

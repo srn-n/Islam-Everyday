@@ -40,3 +40,10 @@ test("damaged saved progress is dropped, good progress kept; it runs outside the
   const run = st => { new Function("st", app.slice(i, j))(st); return st; };
   assert.deepEqual(run({ qw: { rabb: [1, 20000], bad: "x", "../x": [1, 1], nur: [9, 1] }, qwN: 7 }), { qw: { rabb: [1, 20000] }, qwN: 5 });
   assert.deepEqual(run({ qw: [], qwN: 3 }), { qw: {}, qwN: 3 }); });
+test("small parts joined to a word are named in both languages; the meaning itself stays the published one", () => {
+  const keys = new Set(D.W.flatMap(w => w[12])); assert.ok(keys.size >= 10);
+  for (const k of keys) assert.equal((js.match(new RegExp("[{ ]" + k + ": \"", "g")) || []).length, 2, k);
+  const j = id => D.W.find(w => w[0] === id)[12].join();
+  assert.equal(j("qulub"), "our"); assert.equal(j("jannah"), "my"); assert.equal(j("yarzuq"), "wa,him"); assert.equal(j("udu"), "me"); assert.equal(j("ihdina"), "");
+  assert.ok(D.W.find(w => w[0] === "nimah")[3].startsWith("bi "), "the sound guide matches the form shown");
+});

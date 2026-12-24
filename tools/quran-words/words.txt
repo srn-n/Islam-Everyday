@@ -93,7 +93,7 @@ faith|40:60:3|udu|ud‘oonee|উদ‘ঊনী|Call|ডাক
 faith|14:41:2|ighfir|ighfir|ইগফির|forgive|ক্ষমা করুন
 faith|25:70:3|taba|tāba|তাবা|repent|তাওবা
 faith|10:58:8|khayr|khayr|খাইর|better|উত্তম
-faith|93:11:2|nimah|ni‘mah|নি‘মাহ|favors|অনুগ্রহের
+faith|93:11:2|nimah|bi ni‘mah|বিনি‘মাহ|favors|অনুগ্রহের
 faith|95:6:7|ajr|ajr|আজর|reward|পুরস্কার
 faith|3:146:20|yuhibb|yuhibb|ইউহিব্ব|loves|ভালোবাসেন
 faith|39:73:16|salam|salām|সালাম|Peace|সালাম

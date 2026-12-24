@@ -14,11 +14,11 @@
       qw_c_fatihah: "Al-Fatihah", qw_c_quls: "The last three surahs", qw_c_small: "Small words", qw_c_faith: "Faith", qw_c_names: "Describing Allah", qw_c_world: "The world and us", qw_c_doing: "Actions",
       qw_verses: "Verse by verse", qw_tap: "Tap any word to see what it means.", qw_wordsh: "The words", qw_more: "More about this word",
       qw_times: "Comes {n} times in the Qur'an, counting all its forms.", qw_time1: "Comes once in the Qur'an.", qw_say: "Sounds like",
-      qw_from: "The meaning here", qw_as: "“{m}” is the word used in this translation:", qw_ex: "You may know it from", qw_ex_n: "A translation can use a different word to suit the verse.", qw_note: "Translators' note", qw_open: "Open {r} in the reader",
+      qw_join: "Joined to it here: {l}.", qw_other: "In this verse the word has another form: {x}", qw_from: "The meaning here", qw_as: "“{m}” is the word used in this translation:", qw_ex: "You may know it from", qw_ex_n: "A translation can use a different word to suit the verse.", qw_note: "Translators' note", qw_open: "Open {r} in the reader",
       qw_iknow: "I know this word", qw_isknown: "Learned", qw_prev: "Previous", qw_next: "Next", qw_meet: "New word {i} of {n}", qw_q: "Question {i} of {n}", qw_start: "Now try them",
-      qw_find: "Tap the word that means “{m}”", qw_what: "What does this word mean here?", qw_ok: "Yes, that's it.", qw_no: "Not this one. Have another look.", qw_show: "It's this one. You'll see it again soon.",
+      qw_find: "Tap the word that means “{m}”", qw_what: "What does this word mean?", qw_ok: "Yes, that's it.", qw_no: "Not this one. Have another look.", qw_show: "It's this one. You'll see it again soon.",
       qw_done: "That's it for now", qw_done_n: "These words will come back tomorrow, then less and less often as you get used to them.", qw_again: "Learn more words", qw_back: "Back to the words", qw_stop: "Stop here",
-      qw_s1: "English meanings: Rowwad Translation Center, version 1.0.22.", qw_s2: "Bangla meanings: Dr. Abu Bakr Muhammad Zakaria, version 1.1.1.", qw_s3: "Both are published by QuranEnc.com and shown unchanged; the reader and the Verse for today show their notes.", qw_s4: "How often each word comes, and where: Quranic Arabic Corpus 0.4 by Kais Dukes. A count covers every use of the word, even where it has another meaning.", qw_s5: "“Sounds like” is a simple guide written for this app. For correct recitation, learn from a teacher."
+      qw_s1: "English meanings: Rowwad Translation Center, version 1.0.22.", qw_s2: "Bangla meanings: Dr. Abu Bakr Muhammad Zakaria, version 1.1.1.", qw_s3: "Both are published by QuranEnc.com and shown unchanged; the reader and the Verse for today show their notes.", qw_s4: "How often each word comes, where, and what is joined to it: Quranic Arabic Corpus 0.4 by Kais Dukes. A count covers every use of the word, even where it has another meaning.", qw_s5: "“Sounds like” is a simple guide written for this app. For correct recitation, learn from a teacher."
     },
     bn: {
       qw_title: "যে শব্দগুলো বারবার শোনেন", qw_intro: "কুরআনে অনেক শব্দ বারবার আসে। এই {n}টা শব্দ মিলিয়েই পুরো কুরআনের প্রায় অর্ধেক। অল্প অল্প করে চিনে নিন, পড়তে বা শুনতে গেলে চেনা লাগবে।",
@@ -28,16 +28,21 @@
       qw_c_fatihah: "আল-ফাতিহা", qw_c_quls: "শেষ তিন সূরা", qw_c_small: "ছোট ছোট শব্দ", qw_c_faith: "ঈমান", qw_c_names: "আল্লাহর পরিচয়", qw_c_world: "দুনিয়া আর আমরা", qw_c_doing: "কাজ",
       qw_verses: "আয়াত ধরে ধরে", qw_tap: "যেকোনো শব্দে চাপ দিলে মানে দেখা যাবে।", qw_wordsh: "শব্দগুলো", qw_more: "শব্দটা নিয়ে আরও",
       qw_times: "সব রূপ মিলিয়ে কুরআনে {n} বার এসেছে।", qw_time1: "কুরআনে একবারই এসেছে।", qw_say: "শুনতে যেমন",
-      qw_from: "এখানে মানে", qw_as: "এই অনুবাদে শব্দটার জায়গায় আছে “{m}”:", qw_ex: "যেখানে শুনে থাকতে পারেন", qw_ex_n: "আয়াতের সঙ্গে মিলিয়ে অনুবাদে অন্য শব্দও থাকতে পারে।", qw_note: "অনুবাদকের টীকা", qw_open: "{r} আয়াতটা খুলুন",
+      qw_join: "এখানে সঙ্গে জোড়া আছে: {l}।", qw_other: "এই আয়াতে শব্দটা অন্য রূপে আছে: {x}", qw_from: "এখানে মানে", qw_as: "এই অনুবাদে শব্দটার জায়গায় আছে “{m}”:", qw_ex: "যেখানে শুনে থাকতে পারেন", qw_ex_n: "আয়াতের সঙ্গে মিলিয়ে অনুবাদে অন্য শব্দও থাকতে পারে।", qw_note: "অনুবাদকের টীকা", qw_open: "{r} আয়াতটা খুলুন",
       qw_iknow: "শব্দটা আমি জানি", qw_isknown: "শেখা হয়েছে", qw_prev: "আগেরটা", qw_next: "পরেরটা", qw_meet: "নতুন শব্দ {i}/{n}", qw_q: "প্রশ্ন {i}/{n}", qw_start: "এবার মিলিয়ে দেখি",
-      qw_find: "কোন শব্দটার মানে “{m}”? চাপ দিন", qw_what: "এখানে এই শব্দটার মানে কী?", qw_ok: "ঠিক ধরেছেন।", qw_no: "এটা না, আরেকবার দেখুন।", qw_show: "এই শব্দটা ছিল। শিগগিরই আবার দেখবেন।",
+      qw_find: "কোন শব্দটার মানে “{m}”? চাপ দিন", qw_what: "এই শব্দটার মানে কী?", qw_ok: "ঠিক ধরেছেন।", qw_no: "এটা না, আরেকবার দেখুন।", qw_show: "এই শব্দটা ছিল। শিগগিরই আবার দেখবেন।",
       qw_done: "এখনকার মতো শেষ", qw_done_n: "শব্দগুলো কাল আবার আসবে, তারপর চেনা হয়ে গেলে আরও পরে পরে।", qw_again: "আরও শব্দ শিখুন", qw_back: "শব্দের তালিকায় ফিরে যান", qw_stop: "এখানেই থামি",
-      qw_s1: "ইংরেজি মানে: রুওয়াদ অনুবাদ কেন্দ্র, সংস্করণ ১.০.২২।", qw_s2: "বাংলা মানে: ড. আবু বকর মুহাম্মাদ যাকারিয়া, সংস্করণ ১.১.১।", qw_s3: "দুটোই QuranEnc.com-এ প্রকাশিত, হুবহু দেওয়া হয়েছে। টীকাগুলো কুরআন পড়ার পাতায় আছে।", qw_s4: "কোন শব্দ কতবার আর কোথায় এসেছে: কাইস ডিউকসের Quranic Arabic Corpus 0.4। গণনায় শব্দটার সব ব্যবহার ধরা, মানে আলাদা হলেও।", qw_s5: "“শুনতে যেমন” অংশটা এই অ্যাপের জন্য লেখা সহজ একটা ধারণা। শুদ্ধ তিলাওয়াত শিক্ষকের কাছে শিখুন।"
+      qw_s1: "ইংরেজি মানে: রুওয়াদ অনুবাদ কেন্দ্র, সংস্করণ ১.০.২২।", qw_s2: "বাংলা মানে: ড. আবু বকর মুহাম্মাদ যাকারিয়া, সংস্করণ ১.১.১।", qw_s3: "দুটোই QuranEnc.com-এ প্রকাশিত, হুবহু দেওয়া হয়েছে। টীকাগুলো কুরআন পড়ার পাতায় আছে।", qw_s4: "কোন শব্দ কতবার, কোথায় এসেছে আর সঙ্গে কী জোড়া আছে: কাইস ডিউকসের Quranic Arabic Corpus 0.4। গণনায় শব্দটার সব ব্যবহার ধরা, মানে আলাদা হলেও।", qw_s5: "“শুনতে যেমন” অংশটা এই অ্যাপের জন্য লেখা সহজ একটা ধারণা। শুদ্ধ তিলাওয়াত শিক্ষকের কাছে শিখুন।"
     }
   };
   if (!D) return;
+  // Small parts joined to the word where it is shown (from the corpus's own tags): only their plain grammar.
+  const JOIN = {
+    en: { bi: "in, with or by", wa: "and", is: "is it…?", ya: "O", me: "me", my: "my", we: "we", our: "our", him: "him or it", them: "them", you: "you", youall: "you (all)" },
+    bn: { bi: "সঙ্গে, দিয়ে বা -এ", wa: "আর", is: "কি?", ya: "হে", me: "আমাকে", my: "আমার", we: "আমরা", our: "আমাদের", him: "তাকে বা সেটা", them: "তাদের", you: "আপনাকে", youall: "তোমাদের" }
+  };
   const GAP = [1, 3, 7, 14, 30]; // days until a word comes back, step by step
-  const W = D.W.map(([id, ch, at, te, tb, n, en, enAt, bn, bnAt, note, ex]) => ({ id, ch, at, tl: { en: te, bn: tb }, n, m: { en, bn }, by: { en: enAt, bn: bnAt }, note, ex }));
+  const W = D.W.map(([id, ch, at, te, tb, n, en, enAt, bn, bnAt, note, ex, on]) => ({ id, ch, at, on: on || [], tl: { en: te, bn: tb }, n, m: { en, bn }, by: { en: enAt, bn: bnAt }, note, ex }));
   const BY = Object.fromEntries(W.map(w => [w.id, w])), TOP = W.slice().sort((a, b) => b.n - a.n);
   const day = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
   const strip = x => String(x).replace(/\s*\[[\d০-৯]+\]/g, "");
@@ -60,9 +65,12 @@
   const ref = r => { const [s, a] = r.split(":"); return `<button type="button" class="st-ref" data-act="surah" data-s="${s}" data-a="${a}" aria-label="${A.esc(t("qw_open", { r }))}">${A.esc(A.sname(+s))} ${A.num(r)}</button>`; };
   const verse = (at, m) => `<div class="qw-v">${arV(at[0], at.slice(1))}<p class="qw-tr">${mark(tr(at[0]), m)}</p><p class="qw-ref">${ref(at[0])}</p></div>`;
   const noteOf = w => { if (!w.note || L() === "bn") return ""; const [r, k] = w.note.split("#"), x = RW() && RW().get(...r.split(":")); if (!x) return ""; const m = x[1].match(new RegExp("\\[" + k + "\\]\\s*([\\s\\S]*?)(?=\\n\\s*\\[|$)")); return m ? `<section><h4 class="st-sub">${t("qw_note")}</h4><p>${A.esc(m[1].trim())}</p><p class="qw-ref">${ref(r)}</p></section>` : ""; };
-  const headW = w => `<p class="ar qw-big" lang="ar">${form(w)}</p><p class="qw-say"><span class="sr">${t("qw_say")}: </span>${A.esc(w.tl[L()])}</p><h3 class="qw-mean" tabindex="-1">${A.esc(w.m[L()])}</h3><p class="note">${count(w)}</p>`;
+  const headW = w => `<p class="ar qw-big" lang="ar">${form(w)}</p><p class="qw-say"><span class="sr">${t("qw_say")}: </span>${A.esc(w.tl[L()])}</p><h3 class="qw-mean" tabindex="-1">${A.esc(w.m[L()])}</h3>${w.on.length ? `<p class="note qw-join">${t("qw_join", { l: w.on.map(k => "“" + JOIN[L()][k] + "”").join(", ") })}</p>` : ""}<p class="note">${count(w)}</p>`;
+  // The verse the meaning stands in can have the word in another form (kāna for yakun): said, so nobody looks for the big one.
+  const BARE = x => x.normalize("NFD").replace(/[^\u0621-\u064A]/g, "");
+  const other = w => { const [r, k] = w.by[L()], x = alone(words(r)[k - 1]); return BARE(x) === BARE(form(w)) ? "" : `<p class="note qw-join">${t("qw_other", { x: `<span class="ar qw-in" lang="ar">${x}</span>` })}</p>`; };
   const body = w => `${headW(w)}
-    <section class="qw-sec"><h4 class="st-sub">${t("qw_from")}</h4><p class="note">${A.esc(t("qw_as", { m: w.m[L()] }))}</p>${verse(w.by[L()], w.m[L()])}</section>
+    <section class="qw-sec"><h4 class="st-sub">${t("qw_from")}</h4><p class="note">${A.esc(t("qw_as", { m: w.m[L()] }))}</p>${verse(w.by[L()], w.m[L()])}${other(w)}</section>
     ${w.ex.length ? `<section class="qw-sec"><h4 class="st-sub">${t("qw_ex")}</h4>${w.ex.map(e => verse(e)).join("")}<p class="note">${t("qw_ex_n")}</p></section>` : ""}${noteOf(w)}`;
   const src = () => `<details class="fn st-src"><summary>${t("qw_src")}</summary><div>${[1, 2, 3, 4, 5].map(i => `<p>${t("qw_s" + i)}</p>`).join("")}<p><a href="https://quranenc.com/en/browse/english_rwwad" target="_blank" rel="noopener noreferrer">Rowwad</a> · <a href="https://quranenc.com/en/browse/bengali_zakaria" target="_blank" rel="noopener noreferrer">Zakaria</a> · <a href="http://corpus.quran.com" target="_blank" rel="noopener noreferrer">corpus.quran.com</a></p></div></details>`;
 

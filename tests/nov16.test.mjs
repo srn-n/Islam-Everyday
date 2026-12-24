@@ -20,7 +20,6 @@ test("phones read the Qur'an and Hadith page data when idle after the opening, n
 
 test("landing: the faded splash stays hidden in the page until the rise and the arc are done", () => {
   assert.match(app, /const splashUp = \(\) => \{ const s = \$\("splash"\); return !!s && !s\.classList\.contains\("gone"\); \};/);
-  assert.match(app, /!document\.hidden && !splashUp\(\);/, "page slides work again as soon as the splash has faded");
   assert.match(app, /if \(splashUp\(\)\) \{ shut\(\); return; \}/, "Back right after the landing still goes back");
 });
 

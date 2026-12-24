@@ -28,23 +28,9 @@ test("status bar: the ground style goes over every theme set on the activity, an
   assert.match(plug, /runOnUiThread\(\(\) -> \{[^]*?paint\(getActivity\(\), getBridge\(\)\);/, "a theme chosen in the app repaints it at once");
 });
 
-test("tabs: a tap during a slide finishes it and reaches the button under the finger", () => {
-  const tt = app.slice(app.indexOf("function tapTarget"), app.indexOf("document.addEventListener(\"pointerdown\", e => { if (vt"));
-  assert.match(tt, /e\.target !== r \|\| performance\.now\(\) - vtAt > 1500/, "only for taps that land on the page root right after a slide");
-  assert.match(tt, /nav\.tabs \[data-act\], #top \[data-act\]/);
-  assert.match(tt, /elementFromPoint\(x, y\)/);
-  assert.match(app, /addEventListener\("pointerdown", e => \{ if \(vt && e\.target === document\.documentElement\) \{ try \{ vt\.skipTransition\(\)/);
-  assert.match(app, /document\.addEventListener\("click", e => \{\n  const tg = tapTarget\(e\);/);
+test("tabs: a quick second tap goes straight to the button under the finger (no page picture lies over it)", () => {
+  assert.match(app, /document\.addEventListener\("click", e => \{\n  const tg = e\.target;/);
   assert.match(app, /const b = tg\.closest\("\[data-act\]"\)/);
-  assert.match(app, /vtAt = performance\.now\(\);\n  vt = \{ finished: new Promise\(r => \{ pgDone = r; \}\), skipTransition: pgEnd \};/);
-  // the decision with a fake page root
-  const fn = new Function("performance", "document", "vtAt", tt + "; return tapTarget;");
-  const root = { r: 1 }, btn = { getBoundingClientRect: () => ({ width: 90, left: 0, right: 90, top: 760, bottom: 820 }) };
-  const doc = { documentElement: root, querySelectorAll: () => [btn], elementFromPoint: () => root };
-  const pick = fn({ now: () => 1000 }, doc, 900);
-  assert.equal(pick({ target: root, clientX: 40, clientY: 790 }), btn);
-  const other = { o: 1 }; assert.equal(pick({ target: other, clientX: 40, clientY: 790 }), other, "normal taps unchanged");
-  assert.equal(fn({ now: () => 9000 }, doc, 900)({ target: root, clientX: 40, clientY: 790 }), root, "long after a slide, unchanged");
 });
 
 test("tabs: the drop goes on from where it is; a tap while going back is kept; slides a little quicker", () => {

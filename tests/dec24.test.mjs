@@ -38,7 +38,7 @@ test("copying a verse: the meaning and the reference, nothing else; one pop-up f
 
 test("lighter in the background: clocks stop, reminders and widgets are only redone when something changed", () => {
   assert.match(app, /TICKS\.forEach\(o => \{ clearInterval\(o\.id\); o\.id = document\.hidden \? 0 : setInterval\(o\.fn, o\.ms\); \}\)/);
-  assert.match(app, /if \(nfSame\(plan\)\) \{/);
+  assert.match(app, /if \(nfSame\(plan\)\) return;/);
   assert.match(app, /if \(k === wgKey\) return;/);
   assert.match(css, /\.sky\.sky-off \*\{animation-play-state:paused!important\}/);
 });

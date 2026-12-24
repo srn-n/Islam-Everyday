@@ -5,11 +5,16 @@ import assert from "node:assert/strict";
 import { read } from "./helpers.mjs";
 const app = read("assets/app.js"), css = read("assets/app.css"), data = read("assets/data.js");
 
-test("page changes: drawn once in place, then glide; the bars stay live glass", () => {
+test("page changes: drawn once in place, no page pictures; phones and the app use the website's own animation", () => {
   assert.doesNotMatch(app, /document\.startViewTransition\(/);
-  assert.match(app, /const v = \$\("view"\); v\.classList\.remove\(\.\.\.PG\); void v\.offsetWidth; v\.classList\.add\("pg-" \+ dir\);/);
-  for (const k of ["pg-l", "pg-r", "pg-in", "pg-out"]) assert.match(css, new RegExp("@keyframes " + k + "\\{from\\{opacity:0;transform:translate3d\\("));
-  assert.match(css, /:root\[data-motion="off"\] :is\(\.view\.pg-left,\.view\.pg-right,\.view\.pg-in,\.view\.pg-out,\.pg-ghost\)\{animation:none\}/);
+  // 24 Dec 2026 (owner): one rule for every screen, and nothing for phones that changes it
+  assert.match(css, /\n\.view\.enter>\*\{animation:rise \.5s var\(--ease\) both;animation-delay:calc\(var\(--i,0\)\*45ms\)\}/);
+  assert.equal((css.match(/\.view\.enter>\*\{animation:/g) || []).length, 4, "website rule, Fade, off, reduced motion");
+  assert.doesNotMatch(css, /pg-left|pg-right|rise-b/); assert.doesNotMatch(app, /pg-left|viaVT/);
+});
+
+test("rows of chips leave room for the hover lift and the focus ring", () => {
+  assert.match(css, /\n\.chips\{[^}]*overflow-x:auto;[^}]*margin:-5px -16px;padding:5px 16px/);
 });
 
 test("Bubbly motion: a springier glide and the More sections floating up in a wave", () => {

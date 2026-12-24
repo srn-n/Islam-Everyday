@@ -12,13 +12,10 @@ test("switching sections keeps one history entry above Today, and a repeat tap a
   assert.match(app, /delete R\._root;/);
 });
 
-test("section slides: phones and the app only, skipped for reduced motion and Motion off, never stacked", () => {
-  // 18 Dec 2026: the page glides itself (no View Transition pictures); a new change finishes the last glide first
-  assert.match(app, /const canVT = \(\) => !reduce && st\.motion !== "off" && \(NATIVE \|\| phone\(\)\)/);
-  assert.match(app, /if \(vt\) pgEnd\(\);\n  pgGhost = pgLift\(dir\);\n  render\(true, true\); then && then\(\);/);
-  assert.doesNotMatch(app, /document\.startViewTransition\(/);
-  assert.match(css, /::view-transition\{pointer-events:none\}/, "taps pass through a slide");
-  assert.match(css, /\n#top\{view-transition-name:ie-top\}/); assert.doesNotMatch(css, /html\[data-vt[^\]]*\] (#top|nav|\.)/);
+test("page changes: one way for phones, the app and the computer; nothing covers the page while it changes", () => {
+  assert.match(app, /function paint\(then\) \{ render\(true\); then && then\(\); \}/);
+  assert.doesNotMatch(app, /document\.startViewTransition\(|pgLift|pgGhost|canVT|tapTarget/);
+  assert.doesNotMatch(css, /pg-ghost|gh-fade/);
 });
 
 test("Android: Back closes a sheet, steps back, returns to Today, then closes the app once", () => {
@@ -75,7 +72,7 @@ test("smooth opening: the splash waits for fonts and the verse, and nothing redr
 });
 
 test("faster pages on phones: cached date formatters, lazily measured long lists, fewer blurs", () => {
-  assert.doesNotMatch(app.replace(/f = new Intl\.DateTimeFormat\(loc, o\)/, ""), /new Intl\.DateTimeFormat\(/, "every date formatter goes through the cache (DTF)");
+  assert.doesNotMatch(app.replace(/f = new Intl\.DateTimeFormat\(loc, o\)/, "").replace(/function firstRun\(\) \{[^]*?\n\}/, ""), /new Intl\.DateTimeFormat\(/, "every date formatter goes through the cache (DTF)");
   assert.match(app, /function fitCards\(cards, fit\)/);
   assert.match(css, /#dua-list>\.dua:nth-child\(n\+4\),\.hd-list>\.card\.hadith:nth-child\(n\+4\)\{content-visibility:auto;contain-intrinsic-height:auto 360px\}/);
   assert.doesNotMatch(css, /contain-intrinsic-size:auto \d/, "a one-value contain-intrinsic-size would also fix the width");

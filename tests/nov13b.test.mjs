@@ -34,7 +34,7 @@ test("startup: the first frame follows the appearance chosen in the app", () => 
 
 test("Android 14+: reminders held back by the phone are explained, with the switch to allow exact times", () => {
   assert.match(app, /checkExactNotificationSetting/); assert.match(app, /changeExactNotificationSetting/);
-  assert.match(app, /nfExact === "denied" && nfAny\(\)/);          // shown only when Android says it is holding them back
+  assert.match(app, /const nfLate = \(\) => NATIVE && nfAny\(\) && \(nfExact === "denied" \|\| nfHeld\);/);          // shown only when Android says it is holding them back
   const d = read("assets/data.js");
   assert.equal((d.match(/nf_exact:/g) || []).length, 2); assert.equal((d.match(/nf_exact_b:/g) || []).length, 2);
 });

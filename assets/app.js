@@ -67,9 +67,20 @@ const KEY = "dinsathi.web.v1";
 const NF_SND = ["default", "drop", "ripple", "bubble"]; // Nov 2026: "tap" and "breeze" were replaced
 const NF_OLD = ["tap", "breeze"]; // their channels are removed from the phone
 const DEF = { lang: "en", loc: "en-IN", mode: "system", lightTheme: "sandstone", darkTheme: "teal", glass: "balanced", motion: "subtle", scene: "landscape", sceneAuto: false, heroKind: "anim", photo: "mosque", city: "syd", gps: null, method: "MWL", asr: 1, hadj: 0, ar: 1, tl: true,
-  school: null, vib: "light", snd: true, sndK: "soft", vol: 60, nfSnd: "default", nf: { pray: false, forb: false, thu: false, tahajjud: false, duha: false }, nfAsk: false, pray: null, log: {}, xlog: {}, women: 0, pd: {}, wnf: true, fplan: {}, gloss: false, last: null, read: [], bm: [], fav: [], hfav: [], nfav: [], tab: "today", hcol: "general", nwread: [], hread: [], dread: [], rdAt: {}, qw: {}, qwN: 5,
+  school: null, vib: "light", snd: true, sndK: "soft", vol: 60, nfSnd: "default", nf: { pray: false, forb: false, thu: false, tahajjud: false, duha: false }, nfAsk: false, nfLateAt: 0, pray: null, log: {}, xlog: {}, women: 0, pd: {}, wnf: true, fplan: {}, gloss: false, last: null, read: [], bm: [], fav: [], hfav: [], nfav: [], tab: "today", hcol: "general", nwread: [], hread: [], dread: [], rdAt: {}, qw: {}, qwN: 5,
   zk: { cur: "AUD", basis: "silver", w: "tola", price: "", v: {} } };
 let st = JSON.parse(JSON.stringify(DEF));
+/* 24 Dec 2026: a brand-new start (or after "Reset") begins from the phone's own time zone and language: Dhaka's times and
+   Bangla for a phone in Bangladesh set to Bangla. It used to be Sydney and English for everyone until they changed it, so
+   reminders switched on straight away rang at Sydney's prayer times. */
+function firstRun() {
+  try {
+    const l = (navigator.languages && navigator.languages[0]) || navigator.language || ""; if (/^bn\b/i.test(l)) st.lang = "bn";
+    const zone = z => { try { return new Intl.DateTimeFormat("en", { timeZone: z }).resolvedOptions().timeZone; } catch (e) { return z; } };
+    const me = Intl.DateTimeFormat().resolvedOptions().timeZone, c = CITIES.find(x => x.zone === me) || (() => { const u = new Map(); return CITIES.find(x => { if (!u.has(x.zone)) u.set(x.zone, zone(x.zone) === zone(me)); return u.get(x.zone); }); })();
+    if (c) { st.city = c.id; const k = COUNTRIES[c.g]; if (k && METHODS[k.m]) { st.method = k.m; st.asr = k.a; } }
+  } catch (e) {}
+}
 try {
   const s = JSON.parse(localStorage.getItem(KEY) || "null");
   if (s && typeof s === "object") {
@@ -77,7 +88,7 @@ try {
     st.zk = Object.assign({}, DEF.zk, s.zk || {});
     st.nf = Object.assign({}, DEF.nf, s.nf && typeof s.nf === "object" ? s.nf : {});
     if (!st.pd || typeof st.pd !== "object" || Array.isArray(st.pd)) st.pd = {};
-  }
+  } else firstRun();
   if (!["off", "light", "medium", "strong"].includes(st.vib)) st.vib = "light";
   // 17 Dec 2026: favourite hadith (ids, and "nw<n>" for An-Nawawi's Forty) and favourite Names of Allah (their index)
   if (!Array.isArray(st.hfav)) st.hfav = []; if (!Array.isArray(st.nfav)) st.nfav = [];
@@ -357,6 +368,10 @@ function timesOk(D) { const tm = D.tm, o = ["fajr", "sunrise", "dhuhr", "asr", "
    fatwa "Awqat an-nahy". Sun times come from the prayer-time formulas; the sources give no minutes ("a spear's length",
    "short"), so 15 and 10 minutes are stated approximations. "After Fajr/Asr" shows only once that prayer is ticked today; nothing shows when times are unreliable. */
 const FORB_SOON = 10; // minutes of notice before a sun-based period begins
+/* 24 Dec 2026: far from the equator in summer the night never gets dark enough for Fajr and Isha to be worked out, but the
+   sun still rises, peaks and sets. Such a day used to get no reminders at all (London: about ten weeks a year); it now
+   gets the ones that follow the sun: Dhuhr, Asr, Maghrib, the times to avoid and Duha. */
+function midOk(D) { const o = ["sunrise", "dhuhr", "asr", "maghrib"].map(k => D.tm[k]); return o.every((h, i) => Number.isFinite(h) && h >= 0 && h <= 24 && (!i || h > o[i - 1])) && D.tm.maghrib - D.tm.sunrise < 23; }
 function forbiddenNow(s) {
   if (!timesOk(s.d0)) return null;
   const n = s.now, A = k => s.d0.abs(k), m = 6e4, done = st.log[s.key] || {};
@@ -582,7 +597,6 @@ let depth = 0;
 const RK = ["tab", "sub", "surah", "ayah", "study", "story"];
 const isRoot = x => !x.sub && !x.surah && !x.study && !x.story;
 const sameRoute = (a, b) => RK.every(k => (a[k] || 0) === (b[k] || 0));
-const lvl = x => (x.sub ? 1 : 0) + (x.surah || x.study || x.story ? 1 : 0);
 let backing = 0, after = null;
 function go(r, push = true) {
   const prev = R, next = Object.assign({ tab: R.tab, sub: null, surah: 0, ayah: 0, study: 0, story: null }, r);
@@ -602,72 +616,17 @@ function go(r, push = true) {
   R = next; st.tab = R.tab; save();
   if (push) { try { history.pushState(R, ""); depth++; } catch (e) {} }
   const tgt = next.ayah; // 7 Dec: read before paint; the reader clears R.ayah, which sent "Read" back to the top
-  paint(prev, () => { if (!tgt) window.scrollTo(0, 0); });
+  paint(() => { if (!tgt) window.scrollTo(0, 0); });
 }
-/* Section changes on a phone (and in the app): the page slides a little and cross-fades, the header and tab bar stay
-   still. A tap during a slide finishes it at once rather than queueing slides. Desktop, reduced motion and Motion: off
-   keep the previous instant change. */
-let vt = null, vtAt = -1e9;
-/* 13 Dec 2026 (owner: "tapping Today, Qur'an, Hadith, More quickly, the second tap is rejected"). While a slide plays,
-   the browser shows pictures of the old and new page over the real one and every tap lands on the page root, not on
-   the button under the finger, so a tap within about half a second of the last one did nothing. A tap then finishes
-   the slide at once, and its click is given to the control really under the finger (the header and the tab bar never
-   move during a slide, so their buttons are where they look). */
-function tapTarget(e) {
-  const r = document.documentElement;
-  if (e.target !== r || performance.now() - vtAt > 1500 || !(e.clientX || e.clientY)) return e.target;
-  const x = e.clientX, y = e.clientY;
-  for (const b of document.querySelectorAll("nav.tabs [data-act], #top [data-act]")) {
-    const q = b.getBoundingClientRect(); if (q.width && x >= q.left && x <= q.right && y >= q.top && y <= q.bottom) return b;
-  }
-  const el = document.elementFromPoint(x, y); return el && el !== r ? el : r;
-}
-document.addEventListener("pointerdown", e => { if (vt && e.target === document.documentElement) { try { vt.skipTransition(); } catch (x) {} } }, true);
 /* The opening is still on screen (it stays in the page, hidden, for a moment after it has faded: see boot). */
 let landEnd = 0; // when the page has finished rising after the opening (see boot)
 const splashUp = () => { const s = $("splash"); return !!s && !s.classList.contains("gone"); };
-const canVT = () => !reduce && st.motion !== "off" && (NATIVE || phone()) && !document.hidden && !splashUp();
-/* 18 Dec 2026 (owner: "switching Today → Hadith or More → Today still feels heavy: it starts, flashes, then the screen
-   updates"; "square corners blink round the floating bars while switching"). Both came from the browser's page
-   pictures (View Transitions): it pictured the old page, drew the new one, pictured that, then slid the two pictures,
-   and a picture of the glass bars cannot blur what is behind it, so square card corners and solid patches showed
-   round the bars until the real page came back. The page now moves itself: the new page is drawn once, in place, and
-   glides in from the side it comes from (a tab to the right from the right, going back from the left; a page within a
-   tab from further right, and going back to More from the left), while the header and the tab bar stay real, live
-   glass the whole time. Only position and opacity change, on the graphics chip, so it stays smooth. A tap during
-   the glide simply lands. */
-let pgT = 0, pgDone = null;
-const PG = ["pg-left", "pg-right", "pg-in", "pg-out"];
-let pgGhost = null;
-function pgEnd() { clearTimeout(pgT); const v = $("view"); if (v) v.classList.remove(...PG); if (pgGhost) { pgGhost.remove(); pgGhost = null; } const d = pgDone; pgDone = null; vt = null; if (d) d(); }
-/* 19 Dec 2026 (owner: "fast but smooth, nothing snappy or flashing"). The page being left no longer vanishes in one
-   frame: it is held still where it was, as a fixed layer, and slides a little the other way while it fades, as the new
-   page slides in. It is the same element, not a copy, kept in its place in the page, so nothing is drawn or laid out
-   twice; it is removed when the slide ends (pgEnd). */
-function pgLift(dir) {
-  const v = $("view"); if (!v || !v.firstElementChild) return null;
-  const r = v.getBoundingClientRect();
-  // The page element itself becomes the layer, left where it is in the page so its cards keep their layout; a new,
-  // empty page element (the same id) goes in before it, so look-ups by id find the new page first.
-  const n = document.createElement("main"); n.id = "view"; n.className = "view"; n.tabIndex = -1;
-  v.removeAttribute("id"); v.classList.remove(...PG, "enter", "door", "hold"); v.classList.add("pg-ghost", "gh-" + dir);
-  v.setAttribute("aria-hidden", "true"); v.inert = true;
-  v.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px`;
-  v.parentNode.insertBefore(n, v);
-  return v;
-}
-function paint(prev, then, back) {
-  if (!canVT()) { if (vt) pgEnd(); render(true); then && then(); return; }
-  const a = TABS.indexOf(prev.tab), b = TABS.indexOf(R.tab), la = lvl(prev), lb = lvl(R);
-  const dir = a === b && la !== lb ? (lb > la && !back ? "in" : "out") : back || lb < la || (lb === la && a !== b && b < a) ? "right" : "left";
-  if (vt) pgEnd();
-  pgGhost = pgLift(dir);
-  render(true, true); then && then();
-  const v = $("view"); v.classList.remove(...PG); void v.offsetWidth; v.classList.add("pg-" + dir);
-  vtAt = performance.now();
-  vt = { finished: new Promise(r => { pgDone = r; }), skipTransition: pgEnd };
-  pgT = setTimeout(pgEnd, st.motion === "fade" ? 300 : 500);
-}
+/* Page changes, the same on phones, in the app and on a computer. 24 Dec 2026 (owner: "the exact animation on the
+   website"): the page left behind goes and the new page's cards rise into place one after another (.view.enter in
+   app.css). Phones used to move the whole page as one block instead, which read as a blink. The header and the tab bar
+   are never touched, and nothing covers the page, so a tap during it simply lands. */
+let enT = 0;
+function paint(then) { render(true); then && then(); }
 /* A route for a typed or linked hash (#stories, #more/guide, …), or null. */
 const hashRoute = x => { const h = oldHash(x); return TABS.includes(h) ? { tab: h } : h === "quran/all" ? { tab: "quran", sub: "all" } : qSub(h) ? { tab: "quran", sub: qSub(h) }
   : hashSub(h) ? { tab: "more", sub: hashSub(h) } : h.startsWith("more/") ? { tab: "more" } : null; };
@@ -684,8 +643,8 @@ addEventListener("hashchange", () => {
 });
 addEventListener("popstate", e => { depth = Math.max(0, depth - 1);
   const wasBacking = backing; backing = 0;
-  if (e.state && e.state.tab) { const prev = R; R = Object.assign({}, e.state); delete R._root; st.tab = R.tab; save();
-    paint(prev, null, true);
+  if (e.state && e.state.tab) { R = Object.assign({}, e.state); delete R._root; st.tab = R.tab; save();
+    paint();
     if (wasBacking && after) { const a = after; after = null; go(a); } else after = null;
     return; }
   // An entry without app state (for example one created by a link to #stories): route from its hash.
@@ -705,7 +664,6 @@ function header() {
     <span class="hdate">${esc(dateLine())}</span>
     <button type="button" class="chip-btn" data-act="loc" aria-label="${esc(cname(c) + ", " + t("chooseloc"))}">${ic("pin")}<span>${esc(cname(c))}</span></button>
     ${st.mode === "system" ? "" : `<button type="button" class="icon-btn mode-btn" data-act="flipmode" aria-label="${esc(t(schemeNow() === "dark" ? "md_tolight" : "md_todark"))}">${ic(schemeNow() === "dark" ? "moon" : "sun")}</button>`}
-    <button type="button" class="icon-btn lang-btn" data-act="lang" aria-label="${(bn() ? "EN" : "বাং") + ", " + esc(t("langswitch"))}">${bn() ? "EN" : "বাং"}</button>
     <button type="button" class="icon-btn" data-act="go" data-tab="more" data-sub="settings" aria-label="${esc(t("settings"))}">${ic("gear")}</button>`;
   const el = $("top"); if (h !== headHtml || !el.firstElementChild) { headHtml = h; el.innerHTML = h; }
 }
@@ -918,7 +876,7 @@ function patchKids(live, prev, next) {
     patchKids(l, p, n);
   }
 }
-function render(anim, viaVT) {
+function render(anim) {
   // A redraw of the same page (for example the Today page each minute) puts keyboard focus back on the same control.
   const fa = !anim && document.activeElement, fd = fa && $("view").contains(fa) && fa.dataset && fa.dataset.act ? fa.dataset : null;
   applyTheme(); header(); nav(); liquidGlass(); side(); widgetSync();
@@ -950,11 +908,13 @@ function render(anim, viaVT) {
   else { v.innerHTML = html; todayTpl = R.tab === "today" ? tpl : null; v.dataset.pg = R.tab === "today" ? "today" : ""; }
   // Nov 2026: behind the splash (phones and the app) the page waits, hidden and still, and rises only as the door opens.
   // It used to play its rise unseen, then show fully as the splash faded, blink out and rise again.
-  const held = anim && !viaVT && underSplash();
+  const held = anim && underSplash();
   v.classList.toggle("hold", held);
   // the page waits under the opening fully drawn but see-through, the bars in their landing look (app.css "landing")
   if (held) document.documentElement.classList.add("landing", "land-pre");
-  if (anim && !reduce && !viaVT && !held) { v.classList.remove("enter"); [...v.children].forEach((el, i) => el.style.setProperty("--i", Math.min(i, 8))); void v.offsetWidth; v.classList.add("enter"); }
+  if (anim && !reduce && !held) { v.classList.remove("enter"); [...v.children].forEach((el, i) => el.style.setProperty("--i", Math.min(i, 8))); void v.offsetWidth; v.classList.add("enter");
+    // once settled, the cards let go of their animation layers (phones and the app)
+    clearTimeout(enT); if (NATIVE || phone()) enT = setTimeout(() => v.classList.remove("enter"), 1500); }
   else v.classList.remove("enter");
   post.forEach(fn => fn());
   // 18 Dec 2026 (owner): with Motion set to Bubbly, the More page's sections float up in a wave as it opens, each a
@@ -1201,6 +1161,10 @@ function quranHero() {
 }
 /* Reminders card on Today (phones and the app): shown until answered once; Settings has the full controls. */
 function nfCard() {
+  // 24 Dec 2026: reminders are on, but the phone is holding them back; "Not now" hides it for two weeks
+  if (nfLate() && !(Date.now() - (st.nfLateAt || 0) < 14 * 864e5)) { const [m, a, l] = nfFix();
+    return `<section class="card pad nf-card" aria-labelledby="nf-h"><span class="nf-ic" aria-hidden="true">${ic("bell")}</span><div class="grow"><h3 class="sec-title" id="nf-h">${t("nf_late_t")}</h3><p class="note">${t(m)}</p>
+    <div class="nf-acts"><button type="button" class="btn sm" data-act="${a}">${t(l)}</button><button type="button" class="btn ghost sm" data-act="nflatelater">${t("nf_later")}</button></div></div></section>`; }
   if (st.nfAsk || nfAny() || desk() || !nfCan()) return "";
   return `<section class="card pad nf-card" aria-labelledby="nf-h"><span class="nf-ic" aria-hidden="true">${ic("bell")}</span><div class="grow"><h3 class="sec-title" id="nf-h">${t("nf_card_t")}</h3><p class="note">${t("nf_card_b")}${NATIVE ? "" : " " + t("nf_web")}</p>
     <div class="nf-acts"><button type="button" class="btn sm" data-act="nfon">${t("nf_on")}</button><button type="button" class="btn ghost sm" data-act="nflater">${t("nf_later")}</button></div></div></section>`;
@@ -1526,10 +1490,6 @@ function animateArc(f, force) {
   const setP = x => { const pt = setPt(x); o.setAttribute("cx", pt.x.toFixed(1)); o.setAttribute("cy", pt.y.toFixed(1)); if (mg) mg.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`); if (gl) { gl.setAttribute("cx", pt.x.toFixed(1)); gl.setAttribute("cy", pt.y.toFixed(1)); } tr.setAttribute("stroke-dasharray", `${(x * 100).toFixed(2)} 100`); };
   if (reduce || st.motion === "off") { setP(f); return; }
   if (!heroAnim && !force) { setP(f); return; }
-  // 17 Dec 2026 (owner: "switching from More to Today is still not smooth"): during a slide the new page is drawn live,
-  // so the sun gliding along its arc (a redraw of the whole picture every frame) made the slide itself stutter. The
-  // sun now waits at the start of its path until the slide has finished, then glides.
-  if (vt && !force) { const t = vt; t.finished.then(() => setTimeout(() => { if ($("orb") === o) animateArc(f, true); }, 140), () => {}); return; }
   // The path is sampled once, so each frame only moves the dot (getPointAtLength on every frame forced a layout each time).
   const N = 90, pts = []; for (let j = 0; j <= N; j++) { const q = setPt(f * j / N); pts.push([q.x, q.y]); }
   const at = x => { const u = Math.max(0, Math.min(N, x * N)), j = Math.min(N - 1, Math.floor(u)), r = u - j, a = pts[j], c = pts[j + 1]; return [a[0] + (c[0] - a[0]) * r, a[1] + (c[1] - a[1]) * r]; };
@@ -1563,7 +1523,6 @@ const AWAY_MS = 12 * 60 * 1000;
 let awayAt = 0, awayT = 0, goAt = -1e9; // goAt: when a widget or reminder last opened a card (openGo)
 function backHome() {
   if ($("sheet") && $("sheet").classList.contains("on")) closeSheet();
-  if (vt) pgEnd();
   R = { tab: "today", sub: null, surah: 0, ayah: 0, study: 0, story: null }; st.tab = "today"; save();
   depth = 0; try { history.replaceState(R, ""); } catch (e) {}
   render(false); window.scrollTo(0, 0);
@@ -2608,7 +2567,7 @@ function vSettings() {
   const segb = (act, cur, opts) => `<div class="seg">${opts.map(([k, l]) => `<button type="button" data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}">${l}</button>`).join("")}</div>`;
   return `<div class="page-head">${back()}<h2>${t("settings")}</h2></div>
   <ul class="card set">
-    <li><span class="lb">${t("language")}<small>${t("lang_h")}</small></span><div style="width:100%">${segb("setlang", bn() ? "bn" : LOC.variant(st.loc), LOC.VARIANTS.map(x => [x.id, `<span lang="${x.lang === "bn" ? "bn" : x.id}">${esc(x.label)}</span>`]))}</div></li>
+    <li class="set-block" id="set-lang"><span class="lb">${t("language")}</span>${segb("setlang", st.lang, [["en", '<span lang="en">English</span>'], ["bn", '<span lang="bn">বাংলা</span>']]).replace('class="seg"', `class="seg lang-seg" role="group" aria-label="${esc(t("language"))}"`)}${bn() ? "" : `<div class="lang-var"><span class="note">${t("lang_h")}</span>${segb("setlang", LOC.variant(st.loc), LOC.VARIANTS.filter(x => x.lang === "en").map(x => [x.id, `<span lang="${x.id}">${esc(x.label.replace(/^English \((.*)\)$/, "$1"))}</span>`]))}</div>`}</li>
     <li><span class="lb">${t("md_match")}<small>${t(st.mode === "system" ? "md_match_on" : "md_match_off")}</small></span><button type="button" class="switch" role="switch" data-act="matchmode" aria-checked="${st.mode === "system"}" aria-label="${esc(t("md_match"))}"></button></li>
     <li class="set-block"><span class="lb">${t("scene")}<small>${t("scene_h")}</small></span>${sceneCards()}</li>
     ${NATIVE ? `<li class="set-block" id="set-wg"><span class="lb">${t("wg_set")}<small>${t("wg_set_h")}</small></span>${widgetCards()}</li>` : ""}
@@ -2631,7 +2590,7 @@ function vSettings() {
     ${["tahajjud", "duha"].map(k => `<li><span class="lb">${t("nf_" + k)}<small>${t("nf_" + k + "_h")}</small></span><button type="button" class="switch" role="switch" data-act="nf" data-k="${k}" aria-checked="${!!st.nf[k]}" aria-label="${esc(t("nf_" + k))}"${nfCan() ? "" : " disabled"}></button></li>`).join("")}
     ${NATIVE ? `<li class="set-block"><span class="lb">${t("nf_snd")}<small>${t("nf_snd_h")}</small></span><div class="amb-kinds" role="group" aria-label="${esc(t("nf_snd"))}">${NF_SND.map(k => `<button type="button" class="chip" data-act="nfsnd" data-k="${k}" aria-pressed="${st.nfSnd === k}">${t("ns_" + k)}</button>`).join("")}</div></li>` : ""}
     <li><p class="note">${nfCan() ? (NATIVE ? t("nf_app").replace("{n}", num(NF_DAYS)) : t("nf_web")) : t("nf_unsup")}</p></li>
-    ${NATIVE && nfExact === "denied" && nfAny() ? `<li class="set-block" id="nf-exact"><p class="note" role="note">${t("nf_exact")}</p><button type="button" class="btn ghost" data-act="nfexact">${t("nf_exact_b")}</button></li>` : ""}
+    ${NATIVE && nfAny() ? `<li class="set-block" id="nf-exact">${nfLate() ? (([m, a, l]) => `<p class="note" role="note">${t(m)}</p><button type="button" class="btn" data-act="${a}">${t(l)}</button>`)(nfFix()) : nfExact ? `<p class="note">✓ ${t("nf_ok")}</p>` : ""}<p class="note">${t("nf_tip")}</p><button type="button" class="linkish" data-act="nfphone">${t("nf_held_b")}</button></li>` : ""}
   </ul>
   <p class="eyebrow">${t("ptimes")}</p>
   <ul class="card set">
@@ -2705,7 +2664,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.1.9", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.2.0", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2792,6 +2751,10 @@ function locate() {
     navigator.geolocation.getCurrentPosition(p => {
       const zone = (Intl.DateTimeFormat().resolvedOptions().timeZone) || city().zone;
       st.gps = { id: "gps", lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), zone, en: "My location", bn: "আমার অবস্থান", g: "gps" };
+      // 24 Dec 2026: the usual calculation and Asr of the country, as when a city is chosen from the list (someone in
+      // Bangladesh who tapped "My location" kept the settings of the city before it)
+      const near = CITIES.map(x => [x, (x.lat - st.gps.lat) ** 2 + ((((x.lng - st.gps.lng) % 360 + 540) % 360 - 180) * Math.cos(rad(st.gps.lat))) ** 2]).sort((a, b) => a[1] - b[1])[0], k = near && near[1] < 25 && COUNTRIES[near[0].g];
+      if (k && METHODS[k.m]) { st.method = k.m; st.asr = k.a; }
       st.city = "gps"; save(); closeSheet(); render(true); toast(t("locset")); nfSync();
     }, () => toast(t("nogeo")), { enableHighAccuracy: false, timeout: 12000, maximumAge: 6e5 });
   } catch (e) { toast(t("nogeo")); }
@@ -2880,30 +2843,34 @@ const nfGranted = () => { try { return "Notification" in window && Notification.
 const nfNafl = (k, n) => { const x = window.IE_REMIND && window.IE_REMIND.pick(k, n); return x ? " " + heroNote(x) : ""; };
 // 24 Dec 2026 (owner): tapping Thursday's reminder opens that verse itself in the Qur'an, so the reminder carries it
 const nfVerse = x => x && x.k === "q" ? x.s + ":" + x.a : "";
+let nfRing = new Set(); // those due about now (nfPut leaves them to ring)
 function nfPlan(days) {
   if (!HR) return [];
   const c = city(), now = Date.now(), p = zoneParts(c.zone, new Date(now)), out = [];
   for (let i = 0; i < days; i++) {
-    const [y, m, d] = shiftDay(p.year, p.month, p.day, i), D = dayTimes(c, y, m, d); if (!timesOk(D)) continue;
+    const [y, m, d] = shiftDay(p.year, p.month, p.day, i), D = dayTimes(c, y, m, d), ok = timesOk(D); if (!ok && !midOk(D)) continue;
     const n = HR.dayNo(y, m, d), tm = D.tm, pd = isPd(dkey(y, m, d));
     /* For women (16 Nov 2026): on a period day the prayer, avoided-time and voluntary-prayer reminders are left out;
        with prayer reminders on (and the gentle ones not turned off), three come instead, at Dhuhr, Asr and Isha time:
        her worth in Islam, a remembrance and a good deed (assets/women.js). They never mention the period. */
     if (pd) {
-      if (st.nf.pray && st.wnf !== false && WM) WM.forDay(n).forEach((x, j) => out.push({ id: n * 16 + 13 + j, at: D.abs(["dhuhr", "asr", "isha"][j]), ch: "gentle", go: "today", title: t("wn_t" + j), body: wNote(x) }));
+      if (st.nf.pray && st.wnf !== false && WM) WM.forDay(n).forEach((x, j) => (ok || j < 2) && out.push({ id: n * 16 + 13 + j, at: D.abs(["dhuhr", "asr", "isha"][j]), ch: "gentle", go: "today", title: t("wn_t" + j), body: wNote(x) }));
       if (st.nf.thu && new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 4) out.push({ id: n * 16 + 10, at: D.base + 20 * 36e5, ch: "thu", go: "quran", v: nfVerse(HR.forWeek(n)), title: t("nf_thu_t"), body: heroNote(HR.forWeek(n)) });
       continue;
     }
-    if (st.nf.pray) PRAYERS.forEach((k, j) => { const x = heroFor(k, D); out.push({ id: n * 16 + j, at: D.abs(k), ch: "pray", go: "today", title: `${pName(k, isFriD(D))} · ${clock(tm[k])}`, body: x ? heroNote(x) : "" }); });
+    if (st.nf.pray) PRAYERS.forEach((k, j) => { if (!ok && (k === "fajr" || k === "isha")) return; const x = heroFor(k, D); out.push({ id: n * 16 + j, at: D.abs(k), ch: "pray", go: "today", title: `${pName(k, isFriD(D))} · ${clock(tm[k])}`, body: x ? heroNote(x) : "" }); });
     if (st.nf.forb) [["fsun", D.abs("sunrise"), tm.sunrise + 0.25], ["fzaw", D.abs("dhuhr") - 6e5, tm.dhuhr], ["fset", D.abs("maghrib") - 9e5, tm.maghrib]]
       .forEach(([w, at, end], j) => out.push({ id: n * 16 + 6 + j, at, ch: "forb", go: "forb", title: t("nf_forb_t"), body: t("nf_forb_b").replace("{w}", t(w)).replace("{e}", clock(end)) }));
     if (st.nf.thu && new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 4) out.push({ id: n * 16 + 10, at: D.base + 20 * 36e5, ch: "thu", go: "quran", v: nfVerse(HR.forWeek(n)), title: t("nf_thu_t"), body: heroNote(HR.forWeek(n)) });
     /* Voluntary prayers (Nov 2026). Tahajjud: when the last third of the night begins (Isha's night from this
        Maghrib to the next Fajr). Duha: halfway from sunrise to Dhuhr, when the sun is well up. */
-    if (st.nf.tahajjud) { const D1 = dayTimes(c, ...shiftDay(y, m, d, 1)); if (timesOk(D1)) { const mg = D.abs("maghrib"), fj = D1.abs("fajr"), at = fj - (fj - mg) / 3;
+    if (st.nf.tahajjud && ok) { const D1 = dayTimes(c, ...shiftDay(y, m, d, 1)); if (timesOk(D1)) { const mg = D.abs("maghrib"), fj = D1.abs("fajr"), at = fj - (fj - mg) / 3;
       out.push({ id: n * 16 + 11, at, ch: "nafl", go: "extra", title: t("nf_tahajjud_t"), body: t("nf_tahajjud_b").replace("{f}", clock(D1.tm.fajr)) + nfNafl("NIGHT", n) }); } }
     if (st.nf.duha) { const sr = D.abs("sunrise"), dh = D.abs("dhuhr"); out.push({ id: n * 16 + 12, at: sr + (dh - sr) / 2, ch: "nafl", go: "extra", title: t("nf_duha_t"), body: (window.IE_REMIND ? nfNafl("DUHA", n).slice(1) + " " : "") + t("nf_duha_b").replace("{e}", clock(tm.dhuhr - 0.17)) }); }
   }
+  // 24 Dec 2026: on the very minute the app shows (clock() rounds to the nearest minute), not up to half a minute off it
+  out.forEach(x => { x.at = Math.round(x.at / 6e4) * 6e4; });
+  nfRing = new Set(out.filter(x => x.at > now - 6e4 && x.at <= now + 5000).map(x => x.id));
   return out.filter(x => x.at > now + 5000).sort((a, b) => a.at - b.at);
 }
 let nfT = 0, webPlan = [];
@@ -2947,11 +2914,18 @@ async function widgetRun() {
     if (o.days.length === 7 && o.days.every(x => x.v)) wgKey = k; } catch (e) {}
 }
 /* Android 14 and later do not let a newly installed app ring at an exact minute until the person allows "Alarms &
-   reminders" for it; without that, Android delivers reminders when it suits the battery, often minutes late. The app
-   asks Android where it stands after each scheduling and, only when it is held back, offers the switch in Settings. */
-let nfExact = "";
-const nfExactSet = r => { const v = (r && r.exact_alarm) || ""; if (v === nfExact) return; nfExact = v; if (R.tab === "more" && R.sub === "settings") render(); };
-const nfExactAsk = () => { if (NATIVE) nat("LocalNotifications", "checkExactNotificationSetting").then(nfExactSet, () => {}); };
+   reminders" for it; without that, Android delivers reminders when it suits the battery, up to an hour late (24 Dec 2026:
+   people in Bangladesh had them half an hour late). The app asks Android where it stands before each scheduling and, only
+   when it is held back, says so on Today and in Settings with a button to the phone's switch. nfHeld: the phone does not
+   let the app work in the background at all. */
+let nfExact = "", nfHeld = false;
+const nfLate = () => NATIVE && nfAny() && (nfExact === "denied" || nfHeld);
+const nfStateSet = (ex, held) => { if (ex === nfExact && held === nfHeld) return; nfExact = ex; nfHeld = held;
+  if ((R.tab === "more" && R.sub === "settings") || R.tab === "today") { const y = scrollY; render(false); scrollTo(0, y); } };
+const nfState = () => Promise.all([nat("LocalNotifications", "checkExactNotificationSetting").then(r => (r && r.exact_alarm) || "", () => ""), nat("Reminders", "state").then(r => !!(r && r.held), () => false)]);
+const nfFix = () => nfHeld && nfExact !== "denied" ? ["nf_held", "nfphone", "nf_held_b"] : ["nf_exact", "nfexact", "nf_exact_b"];
+/* The same words in a sheet, shown once right after reminders are switched on. */
+const nfLateSheet = () => { const [m, a, l] = nfFix(); return `<h3>${t("nf_late_t")}</h3><p style="margin:8px 0 16px">${t(m)}</p><div class="nf-acts"><button type="button" class="btn" data-act="${a}">${t(l)}</button></div>`; };
 /* Work that can wait (reminders, widget data) waits while the opening plays, so it cannot make it stutter. */
 const afterSplash = fn => () => { if ($("splash") || performance.now() < landEnd) { setTimeout(afterSplash(fn), 400); return; } fn(); };
 // For women: the texts of the gentle reminders are loaded first when a period day is marked (assets/women.js).
@@ -2965,17 +2939,30 @@ const nfSync = () => { clearTimeout(nfT); nfT = setTimeout(afterSplash(nfGo), 50
 let nfDone = null, nfChK = "";
 const nfOne = x => x.at + "|" + x.ch + "|" + x.title + "|" + x.body;
 const nfSame = plan => !!nfDone && nfDone.s === st.nfSnd && plan.every(x => nfDone.m.has(x.id) && nfDone.m.get(x.id)[1] === nfOne(x)) && [...nfDone.m].filter(([, [at]]) => at > Date.now() + 5000).length === plan.length;
+/* 24 Dec 2026: new reminders take the place of the old ones by their ids, and only what is no longer wanted is cancelled.
+   It used to cancel everything first and then set it again; where exact alarms were not allowed, the plugin opened the
+   phone's settings page in between, and closing the app there left no reminders at all. So the plugin is told not to ask
+   (isExactNotification false), and the app asks itself, in words. One run at a time; a newer one replaces a waiting one. */
+let nfQ = Promise.resolve(), nfSeq = 0;
 function nfRun() {
   if (!NATIVE) { webPlan = nfAny() && nfGranted() ? nfPlan(2) : []; return; }
-  const plan = nfAny() ? nfPlan(NF_DAYS) : [];
-  // Exact alarms allowed (or taken away) since: the same reminders are set again so they ring to the minute.
-  if (nfSame(plan)) { if (plan.length) nat("LocalNotifications", "checkExactNotificationSetting").then(r => { const was = nfExact; nfExactSet(r); if (was && nfExact !== was) { nfDone = null; nfRun(); } }, () => {}); return; }
-  nat("LocalNotifications", "getPending").then(r => { const ns = ((r && r.notifications) || []).map(x => ({ id: x.id })); return ns.length ? nat("LocalNotifications", "cancel", { notifications: ns }) : 0; }).catch(() => {})
-    .then(() => { if (!nfAny()) return 0;
-      if (nfChK !== st.nfSnd + st.lang) { nfChK = st.nfSnd + st.lang; nfChannels(); }
-      const s = st.nfSnd, list = plan.map(x => ({ id: x.id, title: x.title, body: x.body, extra: { go: x.go || "today", v: x.v || "" }, largeBody: x.body, channelId: nfCh(x.ch, s), smallIcon: "ic_stat_door", iconColor: "#0E6B5C", sound: s === "default" ? undefined : "ie_" + s + ".wav", schedule: { at: new Date(x.at).toISOString(), allowWhileIdle: true } }));
-      return list.length ? nat("LocalNotifications", "schedule", { notifications: list }) : 0; })
-    .then(() => { nfDone = { s: st.nfSnd, m: new Map(plan.map(x => [x.id, [x.at, nfOne(x)]])) }; }, () => { nfDone = null; }).then(nfExactAsk);
+  const seq = ++nfSeq; nfQ = nfQ.then(() => seq === nfSeq ? nfPut() : 0).catch(() => { nfDone = null; });
+}
+async function nfPut() {
+  const plan = nfAny() ? nfPlan(NF_DAYS) : [], was = nfExact, [ex, held] = await nfState();
+  if (was && was !== ex) nfDone = null; // allowed (or taken away) since: set again, to the minute
+  nfStateSet(ex, held);
+  if (nfSame(plan)) return;
+  const keep = new Set(plan.map(x => x.id)), s = st.nfSnd;
+  const pend = await nat("LocalNotifications", "getPending").then(r => (r && r.notifications) || [], () => []);
+  const old = pend.filter(x => !keep.has(x.id) && !(plan.length && nfRing.has(x.id))).map(x => ({ id: x.id }));
+  if (old.length) await nat("LocalNotifications", "cancel", { notifications: old }).catch(() => {});
+  if (plan.length) {
+    if (nfChK !== s + st.lang) { nfChK = s + st.lang; nfChannels(); }
+    await nat("LocalNotifications", "schedule", { notifications: plan.map(x => ({ id: x.id, title: x.title, body: x.body, extra: { go: x.go || "today", v: x.v || "" }, largeBody: x.body, channelId: nfCh(x.ch, s), smallIcon: "ic_stat_door", iconColor: "#0E6B5C", sound: s === "default" ? undefined : "ie_" + s + ".wav", isExactNotification: ex !== "denied", schedule: { at: new Date(x.at).toISOString(), allowWhileIdle: true } })) });
+  }
+  natQ("Reminders", "nudge", { at: ex === "denied" ? plan.map(x => x.at) : [] });
+  nfDone = { s, m: new Map(plan.map(x => [x.id, [x.at, nfOne(x)]])) };
 }
 /* Android fixes a channel's sound when the channel is first made, so each sound has its own channels: "pray" keeps the
    phone's sound, "pray_drop" plays the app's water drop, and so on. A channel with the app's sound plays only that file
@@ -3024,14 +3011,14 @@ function nfSet(k, on, b) {
   if (!on) { st.nf[k] = false; save(); nfSync(); flipSw(b, false, redraw); return; }
   flipSw(b, true);
   nfAsk().then(ok => { st.nfAsk = true;
-    if (ok) { if (k === "all") Object.assign(st.nf, { pray: true, forb: true, thu: true }); else st.nf[k] = true; toast(t("nf_done")); } else toast(t(ok === null ? "nf_unsup" : "nf_denied"));
+    if (ok) { if (k === "all") Object.assign(st.nf, { pray: true, forb: true, thu: true }); else st.nf[k] = true; toast(t("nf_done")); if (NATIVE) nfState().then(([ex, held]) => { if (ex === "denied" || held) { nfExact = ex; nfHeld = held; setTimeout(() => openSheet(nfLateSheet(), b && b.isConnected ? b : null, "pop"), 700); } }); } else toast(t(ok === null ? "nf_unsup" : "nf_denied"));
     save(); nfSync(); if (b && !ok) flipSw(b, false, redraw); else setTimeout(redraw, b ? SW_MS : 0); });
 }
 const SELF_FX = new Set(["trk", "xw", "markread", "nwread", "setvib", "snd", "sndk", "nfsnd"]);
 
 /* ---------------- events ---------------- */
 document.addEventListener("click", e => {
-  const tg = tapTarget(e);
+  const tg = e.target;
   if (NATIVE) { const a = tg.closest('a[target="_blank"]'); if (a && /^https?:/.test(a.href)) { const u = new URL(a.href); e.preventDefault(); location.href = u.origin !== location.origin ? a.href : WEB + u.pathname.replace(/^\//, "") + u.search; return; } } // opens in the phone's browser
   const b = tg.closest("[data-act]"); if (!b) { return; }
   const a = b.dataset.act, d = b.dataset;
@@ -3050,8 +3037,11 @@ function act(a, d, b) {
     case "home": go({ tab: "today" }); break;
     case "totop": { const sc = ttSc && ttSc.isConnected ? ttSc : window; sc.scrollTo({ top: 0, behavior: moving() ? "smooth" : "auto" }); const f = $("view"); if (f) f.focus({ preventScroll: true }); break; }
     case "back": if (depth > 0) { try { history.back(); break; } catch (x) {} } go(R.story ? { tab: "quran", sub: R.sub } : { tab: R.tab }, false); break;
-    case "lang": switchLang(() => { st.lang = bn() ? "en" : "bn"; }); break;
-    case "setlang": switchLang(() => { if (d.k === "bn") st.lang = "bn"; else { st.lang = "en"; st.loc = LOC.variant(d.k); } }); break;
+    // 24 Dec 2026 (owner): the language is chosen in Settings only, with one switch between the two (the thumb slides
+    // over while the page fades into the other language). "en" keeps the spelling chosen below it.
+    case "setlang": { const to = d.k === "bn" ? "bn" : "en", same = to === st.lang; if (same && d.k === to) break;
+      switchLang(() => { st.lang = to; if (d.k !== "bn" && d.k !== "en") st.loc = LOC.variant(d.k); });
+      if (!same && moving()) { const v = $("view"); v.classList.remove("lang-in"); void v.offsetWidth; v.classList.add("lang-in"); setTimeout(() => v.classList.remove("lang-in"), 600); } break; }
     // 19 Dec 2026 (owner): light/dark is a button in the top bar; Settings has only "Match phone's theme".
     case "flipmode": { const to = schemeNow() === "dark" ? "light" : "dark"; st.mode = to; save();
       const y = scrollY; render(false); scrollTo(0, y); const nb = document.querySelector(".top .mode-btn"); if (nb && moving()) { nb.classList.remove("spin"); void nb.offsetWidth; nb.classList.add("spin"); } break; }
@@ -3070,7 +3060,9 @@ function act(a, d, b) {
     case "setvib": if (VIBS.includes(d.k)) { st.vib = d.k; save(); b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); buzz(18); } break;
     case "snd": st.snd = !st.snd; save(); flipSw(b, st.snd); sndApply(); if (SND) SND.tap(); break;
     case "sndk": if (SND && SND.TOUCH.includes(d.k)) { st.sndK = d.k; save(); sndApply(); b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); SND.preview(d.k); } break;
-    case "nfexact": nat("LocalNotifications", "changeExactNotificationSetting").then(r => { nfExactSet(r); nfSync(); }, () => {}); break;
+    case "nfexact": if ($("sheet").classList.contains("on")) closeSheet(); nat("LocalNotifications", "changeExactNotificationSetting").then(nfSync, () => {}); break;
+    case "nfphone": if ($("sheet").classList.contains("on")) closeSheet(); natQ("Reminders", "openSettings"); break; // coming back to the app checks again
+    case "nflatelater": st.nfLateAt = Date.now(); save(); { const c = b.closest(".nf-card"); if (c) c.remove(); } break;
     case "nfsnd": if (NF_SND.includes(d.k)) { st.nfSnd = d.k; save(); b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); nfPreview(d.k); nfSync(); } break;
     case "nf": nfSet(d.k, !st.nf[d.k], b); break;
     case "nfon": nfSet("all", true); break;
@@ -3220,7 +3212,7 @@ function act(a, d, b) {
     case "school": st.school = d.k; save(); render(false); break;
     case "zkb": st.zk.basis = d.k === "gold" ? "gold" : "silver"; save(); { const y = scrollY; render(false); scrollTo(0, y); } break;
     case "zkw": st.zk.w = ZK.WEIGHTS[d.k] ? d.k : "tola"; save(); { const y = scrollY; render(false); scrollTo(0, y); } break;
-    case "wipe": if (b.dataset.armed) { try { localStorage.removeItem(KEY); } catch (x) {} st = JSON.parse(JSON.stringify(DEF)); sndApply(); nfSync(); render(true); toast(t("resetdone")); } else { b.dataset.armed = "1"; b.textContent = t("tapagain"); } break;
+    case "wipe": if (b.dataset.armed) { try { localStorage.removeItem(KEY); } catch (x) {} st = JSON.parse(JSON.stringify(DEF)); firstRun(); sndApply(); nfSync(); render(true); toast(t("resetdone")); } else { b.dataset.armed = "1"; b.textContent = t("tapagain"); } break;
   }
 }
 $("scrim").addEventListener("click", closeSheet);
@@ -3358,7 +3350,7 @@ function openGo(g, ref) {
   if ($("sheet").classList.contains("on")) closeSheet();
   const m = /^(\d{1,3}):(\d{1,3})$/.exec(ref || ""), q = m && QM.meta[+m[1] - 1] && +m[2] >= 1 && +m[2] <= QM.meta[+m[1] - 1][3];
   const to = Object.assign({ tab: tg[0], sub: null, surah: 0, ayah: 0, study: 0, story: null }, q ? { sub: "all", surah: +m[1], ayah: +m[2] } : {});
-  if (!sameRoute(R, to)) { go(to); if (vt) pgEnd(); }
+  if (!sameRoute(R, to)) go(to);
   if (splashUp() && openFast) openFast();
   if (q) { holdT++; return; } // the reader goes to the verse itself (ayahTo)
   goHold(tg[1] ? () => document.querySelector("#view " + tg[1]) : null);

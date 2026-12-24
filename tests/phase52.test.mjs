@@ -104,7 +104,7 @@ test("religious texts are never respelled: the variant is applied in t() and the
 test("switching language keeps the page and reading position", () => {
   const f = app.slice(app.indexOf("function switchLang"), app.indexOf("/* ---------------- events"));
   assert.match(f, /render\(false\)/); assert.doesNotMatch(f, /go\(/, "no navigation");
-  assert.match(app, /case "setlang": switchLang/); assert.match(app, /case "lang": switchLang/);
+  assert.match(app, /case "setlang": \{[^\n]*\n\s*switchLang\(/); assert.doesNotMatch(app, /data-act="lang"/, "24 Dec 2026 (owner): only in Settings");
   for (const sel of [".hadith", ".dua", ".ayah", ".name"]) assert.ok(app.includes(`"${sel}"`), sel);
 });
 

@@ -9,8 +9,8 @@ const he = (id, l) => JSON.parse(read(`tools/farewell/hadeethenc/${id}-${l}.json
 
 test("Read on a verse: the page-change callback keeps the verse instead of jumping back to the top", () => {
   // the reader clears R.ayah while painting, so go() must decide from the target it saved before the paint
-  assert.match(app, /const tgt = next\.ayah;[^\n]*\n  paint\(prev, \(\) => \{ if \(!tgt\) window\.scrollTo\(0, 0\); \}\);/);
-  assert.doesNotMatch(app, /paint\(prev, \(\) => \{ if \(!R\.ayah\) window\.scrollTo\(0, 0\); \}\);/);
+  assert.match(app, /const tgt = next\.ayah;[^\n]*\n  paint\(\(\) => \{ if \(!tgt\) window\.scrollTo\(0, 0\); \}\);/);
+  assert.doesNotMatch(app, /paint\(\(\) => \{ if \(!R\.ayah\) window\.scrollTo\(0, 0\); \}\);/);
   assert.match(app, /function ayahTo\(a\) \{/);
   assert.match(app, /else \{ ayahTo\(R\.ayah\); el\.classList\.add\("mark"\); \}/);
   assert.match(app, /\[0, 150, 400, 900\]\.forEach\(ms => setTimeout\(fix, ms\)\)/); // corrects if the page above moved

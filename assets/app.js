@@ -11,7 +11,7 @@ let VE = window.IE_VOTD_EN || null;
 /* Phone speed (Oct 2026): page data that the Today screen does not need is loaded only when its page opens, so a phone
    downloads about a third of the scripts before the first screen appears. LAZY lists each group's files in load order;
    bindLazy() picks up the globals they define. The service worker still precaches all of them for offline use. */
-const LAZY = { remind: ["remind"], names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], farewell: ["farewell"], votden: ["votd-en"], votdh: ["votd-hadith"], zakat: ["zakat", "zakat-text"], desk: ["desk-today"], share: ["share", "share-img"] };
+const LAZY = { remind: ["remind"], names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], farewell: ["farewell"], votden: ["votd-en"], votdh: ["votd-hadith"], zakat: ["zakat", "zakat-text"], words: ["qwords-data", "qwords"], desk: ["desk-today"], share: ["share", "share-img"] };
 let NM, NAMES = [], GD, HD, NW, SD, ST, LG = null, WM = null, HCOLL = {}, NW_N = 0;
 const lazyDone = new Set(), lazyP = {}, lazyFiles = new Set();
 /* Phones (touch screen) get the on-demand loading; computers with a mouse keep the previous behaviour: everything is
@@ -25,12 +25,13 @@ function bindLazy() {
   if (window.IE_QIBLA && window.IE_QIBLA.I18N && !window.IE_QIBLA._in) { const Q = window.IE_QIBLA; Q._in = 1; for (const l in Q.I18N) if (I18N[l]) Object.assign(I18N[l], Q.I18N[l]); }
   // The For women page's words come with its texts (assets/women.js), so the first screen does not carry them.
   { const Z = window.IE_ZAKAT_TEXT; if (Z && !Z._in) { Z._in = 1; for (const l in Z.I18N) Object.assign(I18N[l], Z.I18N[l]); } }
+  { const Q = window.IE_QWORDS; if (Q && !Q._in) { Q._in = 1; for (const l in Q.I18N) Object.assign(I18N[l], Q.I18N[l]); } }
   if (WM && WM.I18N && !WM._in) { WM._in = 1; for (const l in WM.I18N) if (I18N[l]) Object.assign(I18N[l], WM.I18N[l]); }
   HCOLL = Object.assign({}, NW ? NW.COLLECTIONS : {}, HD ? HD.COLLECTIONS : {});
   NW_N = NW ? NW.HADITH.length : 0;
 }
 bindLazy();
-for (const g in LAZY) if ({ names: NM && window.IE_NAME_STORIES, guide: NM && GD, hadith: HD && NW, study: SD, stories: ST, legal: LG, women: WM, qibla: window.IE_QIBLA, remind: window.IE_REMIND, farewell: window.IE_FAREWELL, votden: window.IE_VOTD_EN, votdh: window.IE_VOTD_HADITH }[g]) lazyDone.add(g); // already on the page
+for (const g in LAZY) if ({ names: NM && window.IE_NAME_STORIES, guide: NM && GD, hadith: HD && NW, study: SD, stories: ST, legal: LG, women: WM, qibla: window.IE_QIBLA, remind: window.IE_REMIND, farewell: window.IE_FAREWELL, votden: window.IE_VOTD_EN, votdh: window.IE_VOTD_HADITH, words: window.IE_QWORDS }[g]) lazyDone.add(g); // already on the page
 function need(g) {
   if (!g || lazyDone.has(g)) return Promise.resolve();
   if (!lazyP[g]) lazyP[g] = LAZY[g].reduce((p, n) => p.then(() => lazyFiles.has(n) ? 0 : new Promise((ok, no) => {
@@ -40,7 +41,7 @@ function need(g) {
   return lazyP[g];
 }
 /* Which group a route or a shared link needs (null: nothing extra). */
-const routeGroup = r => r.tab === "quran" ? (r.sub === "stories" ? "stories" : (r.sub === "all" || r.surah) ? null : "study")
+const routeGroup = r => r.tab === "quran" ? (r.sub === "stories" || r.sub === "words" ? r.sub : (r.sub === "all" || r.surah) ? null : "study")
   : r.tab === "hadith" ? "hadith" : r.tab === "more" ? ({ names: "names", guide: "guide", about: "legal", terms: "legal", privacy: "legal", dev: "legal", women: "women", qibla: "qibla", farewell: "farewell" }[r.sub] || null) : null;
 const hashGroup = h => /^story\//.test(h) ? "stories" : /^name\//.test(h) ? "names" : /^(hadith|nawawi)\//.test(h) ? "hadith" : null;
 const PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha"], ROWS = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
@@ -66,7 +67,7 @@ const KEY = "dinsathi.web.v1";
 const NF_SND = ["default", "drop", "ripple", "bubble"]; // Nov 2026: "tap" and "breeze" were replaced
 const NF_OLD = ["tap", "breeze"]; // their channels are removed from the phone
 const DEF = { lang: "en", loc: "en-IN", mode: "system", lightTheme: "sandstone", darkTheme: "teal", glass: "balanced", motion: "subtle", scene: "landscape", sceneAuto: false, heroKind: "anim", photo: "mosque", city: "syd", gps: null, method: "MWL", asr: 1, hadj: 0, ar: 1, tl: true,
-  school: null, vib: "light", snd: true, sndK: "soft", vol: 60, nfSnd: "default", nf: { pray: false, forb: false, thu: false, tahajjud: false, duha: false }, nfAsk: false, pray: null, log: {}, xlog: {}, women: 0, pd: {}, wnf: true, fplan: {}, gloss: false, last: null, read: [], bm: [], fav: [], hfav: [], nfav: [], tab: "today", hcol: "general", nwread: [], hread: [], dread: [], rdAt: {},
+  school: null, vib: "light", snd: true, sndK: "soft", vol: 60, nfSnd: "default", nf: { pray: false, forb: false, thu: false, tahajjud: false, duha: false }, nfAsk: false, pray: null, log: {}, xlog: {}, women: 0, pd: {}, wnf: true, fplan: {}, gloss: false, last: null, read: [], bm: [], fav: [], hfav: [], nfav: [], tab: "today", hcol: "general", nwread: [], hread: [], dread: [], rdAt: {}, qw: {}, qwN: 5,
   zk: { cur: "AUD", basis: "silver", w: "tola", price: "", v: {} } };
 let st = JSON.parse(JSON.stringify(DEF));
 try {
@@ -100,6 +101,9 @@ try {
   st.rdAt = st.rdAt && typeof st.rdAt === "object" && !Array.isArray(st.rdAt) ? Object.fromEntries(Object.entries(st.rdAt).filter(([k, v]) => /^[qhd]:[\w-]{1,40}$/.test(k) && Number.isFinite(v)).slice(-600)) : {};
   st.nwread = Array.isArray(st.nwread) ? [...new Set(st.nwread.filter(n => Number.isInteger(n) && n >= 1 && n <= 42))] : [];
 } catch (e) {}
+// 24 Dec 2026: Qur'an words learned (id → [step, day it comes back]) and how many new ones at a time. On its own, so it runs whatever happens above.
+st.qw = st.qw && typeof st.qw === "object" && !Array.isArray(st.qw) ? Object.fromEntries(Object.entries(st.qw).filter(([k, v]) => /^[a-z-]{1,20}$/.test(k) && Array.isArray(v) && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < 5 && Number.isInteger(v[1])).slice(0, 500).map(([k, v]) => [k, [v[0], v[1]]])) : {};
+if (![3, 5, 10].includes(st.qwN)) st.qwN = 5;
 let saveT = 0;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }, 120); };
 
@@ -180,6 +184,7 @@ const P = {
   more: '<g class="ph" transform="scale(.09375)"><path d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z" opacity="0.2"/><path d="M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z"/></g>', // Phosphor duotone: squares-four
   duas: '<path d="M3.8 7.52V5.34A1.15 1.15 0 0 1 6.11 5.34V3.8A1.15 1.15 0 0 1 8.41 3.8V4.83A1.15 1.15 0 0 1 10.72 4.83V16.87A4.48 4.48 0 0 1 1.75 16.87V10.85A1.02 1.02 0 0 1 3.8 10.85V13.67C5.15 13.67 6.26 15.5 6.26 17"/><path d="M6.11 5.34V9.57"/><path d="M8.41 4.83V9.57"/><path d="M20.2 7.52V5.34A1.15 1.15 0 0 0 17.89 5.34V3.8A1.15 1.15 0 0 0 15.59 3.8V4.83A1.15 1.15 0 0 0 13.28 4.83V16.87A4.48 4.48 0 0 0 22.25 16.87V10.85A1.02 1.02 0 0 0 20.2 10.85V13.67C18.85 13.67 17.74 15.5 17.74 17"/><path d="M17.89 5.34V9.57"/><path d="M15.59 4.83V9.57"/>', // Islamicons: dua
   names: '<rect x="4.4" y="4.4" width="15.2" height="15.2" rx=".8"/><path d="M12 1.25 22.75 12 12 22.75 1.25 12Z"/>', // drawn here: two overlapping squares, the eight-pointed Rub el Hizb star
+  words: '<rect x="2.5" y="2.5" width="19" height="19" rx="3.2"/><path d="M6.75 9.5v1.4a3 3 0 0 0 3 3h4.5a3 3 0 0 0 3-3V9.5"/><circle cx="12" cy="17.4" r=".55"/>', // drawn here: the letter ba on a tile
   guide: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8.5 18v-7c0 -1.6 1.6 -2.8 3.5 -5c1.9 2.2 3.5 3.4 3.5 5v7Z"/><path d="M6 1.75V3"/><path d="M9 1.75V3"/><path d="M12 1.75V3"/><path d="M15 1.75V3"/><path d="M18 1.75V3"/><path d="M6 21v1.25"/><path d="M9 21v1.25"/><path d="M12 21v1.25"/><path d="M15 21v1.25"/><path d="M18 21v1.25"/>', // Islamicons: prayer-mat
   women: '<path d="M3.19 17.12C5.03 16.3 5.95 14.97 5.95 12.51V8.11a6.05 6.05 0 0 1 12.1 0v4.41c0 2.46 0.92 3.79 2.77 4.61"/><path d="M3.19 17.12C5.95 18.97 8.82 19.89 12 19.89s6.05 -0.92 8.81 -2.77"/><path d="M3.19 17.12c-0.92 0.41 -1.33 1.23 -1.33 2.46V22.25h20.3v-2.67c0 -1.23 -0.41 -2.05 -1.33 -2.46"/><path d="M7.39 9.54Q12 7.08 16.61 9.54C16.61 13.85 14.66 16.71 12 16.71s-4.61 -2.87 -4.61 -7.17Z"/><path d="M7.39 9.54Q12 3.6 16.61 9.54"/>', // Islamicons: user-hijab
   farewell: '<path d="M2 20.5h20"/><path d="M3.5 20.5l5.25-7.5 3 3.25 2.25-2.5 6.5 6.75"/><path d="M13.25 4.25h6.5a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3.5l-2.25 1.75v-1.75h-.75a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M15.25 6.75h3"/><path d="M8.75 13V8.5"/>', // drawn here: Mount Arafat with a speech bubble, the sermon given there (17 Dec 2026)
@@ -562,11 +567,12 @@ const SUBS = ["duas", "names", "guide", "farewell", "calendar", "dev", "settings
 /* Links from before Nov 2026: #duas now lives under More, #more/hadith is the Hadith tab. */
 const oldHash = h => h === "duas" ? "more/duas" : h === "more/hadith" ? "hadith" : h;
 const hashSub = h => SUBS.includes(h) ? h : (h.startsWith("more/") && SUBS.includes(h.slice(5)) ? h.slice(5) : null);
+const qSub = h => (h.match(/^(?:quran\/)?(stories|words)$/) || [])[1];
 const h0 = oldHash((location.hash || "").slice(1)), d0 = deepParse(h0); // Face 7.3: a shared link to one item
 if (d0) R = Object.assign({ sub: null, surah: 0, ayah: 0, study: 0, story: null }, d0.r);
 else if (TABS.includes(h0)) R.tab = h0;
 else if (h0 === "quran/all") R = { tab: "quran", sub: "all", surah: 0, ayah: 0 }; // Face 7: link to the full list of 114 surahs
-else if (h0 === "stories" || h0 === "quran/stories") R = { tab: "quran", sub: "stories", surah: 0, ayah: 0 }; // Face 7.1
+else if (qSub(h0)) R = { tab: "quran", sub: qSub(h0), surah: 0, ayah: 0 }; // Face 7.1; words, 24 Dec 2026
 else if (hashSub(h0)) R = { tab: "more", sub: hashSub(h0), surah: 0, ayah: 0 };
 else if (h0.startsWith("more/")) R = { tab: "more", sub: null, surah: 0, ayah: 0 }; // unknown or removed page (e.g. more/zakat) → More
 let depth = 0;
@@ -663,7 +669,7 @@ function paint(prev, then, back) {
   pgT = setTimeout(pgEnd, st.motion === "fade" ? 300 : 500);
 }
 /* A route for a typed or linked hash (#stories, #more/guide, …), or null. */
-const hashRoute = x => { const h = oldHash(x); return TABS.includes(h) ? { tab: h } : h === "quran/all" ? { tab: "quran", sub: "all" } : (h === "stories" || h === "quran/stories") ? { tab: "quran", sub: "stories" }
+const hashRoute = x => { const h = oldHash(x); return TABS.includes(h) ? { tab: h } : h === "quran/all" ? { tab: "quran", sub: "all" } : qSub(h) ? { tab: "quran", sub: qSub(h) }
   : hashSub(h) ? { tab: "more", sub: hashSub(h) } : h.startsWith("more/") ? { tab: "more" } : null; };
 /* A shared link to an item whose page data is not loaded yet: load it, then handle the link again. */
 const deepWait = hh => { const g = hashGroup(hh); if (!g || lazyDone.has(g)) return false;
@@ -924,6 +930,7 @@ function render(anim, viaVT) {
   let f;
   if (R.tab === "today") f = vToday;
   // Face 7: the Qur'an tab opens the curated study library; the full reader (all 114 surahs) is R.sub === "all".
+  else if (R.tab === "quran" && R.sub === "words") f = () => window.IE_QWORDS ? window.IE_QWORDS.view(qwCtx()) : ""; // 24 Dec 2026
   else if (R.tab === "quran" && R.sub === "stories") f = R.story ? vStory : vStories; // Face 7.1 Qur'an Stories
   else if (R.tab === "quran") f = R.sub === "all" || R.surah ? (desk() ? vQuranDesk : (R.surah ? vReader : vQuran)) : (desk() ? vStudyDesk : (R.study ? vStudyDetail : vStudy));
   else if (R.tab === "hadith") f = vHadith;
@@ -1715,7 +1722,10 @@ function refreshStudy() {
    references open the reader, hadith references link to sunnah.com with their grading, and each story says what the
    sources do not tell us. All of it is a draft awaiting qualified review, and says so. */
 let sgGroup = "all", sgQuery = "";
-const quranSwitch = cur => `<div class="seg q-switch" role="group" aria-label="${esc(t("q_switch"))}">${[["study", t("study_nav"), "quran", ""], ["stories", t("stories_nav"), "quran", "stories"]].map(([k, l, tab, sub]) => `<button type="button" data-act="go" data-tab="${tab}"${sub ? ` data-sub="${sub}"` : ""} aria-pressed="${cur === k}">${l}</button>`).join("")}</div>`;
+const quranSwitch = cur => `<div class="seg q-switch" role="group" aria-label="${esc(t("q_switch"))}">${[["study", t("study_nav"), "quran", ""], ["stories", t("stories_nav"), "quran", "stories"], ["words", t("words_nav"), "quran", "words"]].map(([k, l, tab, sub]) => `<button type="button" data-act="go" data-tab="${tab}"${sub ? ` data-sub="${sub}"` : ""} aria-pressed="${cur === k}">${l}</button>`).join("")}</div>`;
+/* Words of the Qur'an (24 Dec 2026): the page is assets/qwords.js; this is what it may use. R.story holds the open word. */
+const goR = (r, push) => { go(r, push); if (push === false) try { history.replaceState(R, ""); } catch (e) {} };
+const qwCtx = () => ({ $, t, esc, num, ic, st, save, go: goR, render, back, sname, lang: st.lang, item: R.story, tabs: quranSwitch, home: () => { if (depth > 0) try { history.back(); return; } catch (e) {} goR({ tab: "quran", sub: "words" }, false); } });
 const srcLabel = k => `<span class="sk sk-${k}">${t("sk_" + k)}</span>`;
 function storyList() {
   if (!ST) return "";
@@ -2644,6 +2654,7 @@ function vAbout() {
     ["বাংলা অনুবাদ", "ড. আবু বকর মুহাম্মাদ যাকারিয়া, সংস্করণ ১.১.১ (২২ মে ২০২১), প্রকাশক QuranEnc.com। অনুবাদ ও টীকা অপরিবর্তিতভাবে দেওয়া হয়েছে। QuranEnc-এর শর্ত: বিষয়বস্তুতে কোনো পরিবর্তন নয়; প্রকাশক ও উৎস উল্লেখ; সংস্করণ নম্বর উল্লেখ; সর্বশেষ সংস্করণে আপডেট; অনুপযুক্ত বিজ্ঞাপন নয়।"],
     ["ইংরেজি অনুবাদ (আজকের আয়াত, আয়াতুল কুরসি)", "রুওয়াদ ট্রান্সলেশন সেন্টার (রাবওয়াহ দাওয়াহ অ্যাসোসিয়েশন, ইসলামিক কনটেন্ট সার্ভিস অ্যাসোসিয়েশন ইন ল্যাঙ্গুয়েজেস ও IslamHouse.com-এর সহযোগিতায়), ইংরেজি অনুবাদ, সংস্করণ ১.০.২২, প্রকাশক QuranEnc.com। সহজ আধুনিক ইংরেজি; আজকের আয়াত ও আয়াতুল কুরসিতে ব্যবহৃত, পাঠ ও অনুবাদকের টীকা QuranEnc-এর শর্ত অনুযায়ী অপরিবর্তিত। কুরআন পাঠকে পিকথল ব্যবহৃত হয়।"],
     ["কুরআন শিখি ও কুরআনের কাহিনি", "এই অ্যাপের জন্য লেখা খসড়া টীকা ও পুনর্কথন, যে আয়াত থেকে এসেছে তার সঙ্গে যুক্ত; মাক্কি/মাদানি শ্রেণিবিন্যাস Tanzil Quran Metadata 1.0 (CC BY 3.0) থেকে; কাহিনির হাদিস সহিহ বুখারি ও সহিহ মুসলিম থেকে, sunnah.com-এ যাচাই করা। প্রতিটি কাহিনির শুরুর পূর্ণ পুনর্কথন শুধু উল্লিখিত অংশগুলো জুড়ে দেয়। এখনো কোনো যোগ্য আলেম যাচাই করেননি।"],
+    ["কুরআনের শব্দ", "বারবার আসা ১৩৯টি শব্দ। বাংলা মানে ড. যাকারিয়ার অনুবাদ থেকে আর ইংরেজি মানে রুওয়াদ অনুবাদ থেকে হুবহু নেওয়া, প্রতিটার সঙ্গে আয়াত দেওয়া আছে। কোন শব্দ কতবার আর কোথায় এসেছে, তা কাইস ডিউকসের Quranic Arabic Corpus 0.4 থেকে (corpus.quran.com, GNU General Public License); শুধু সংখ্যা আর অবস্থান ব্যবহার করা হয়েছে। আরবি শব্দের সঙ্গে অনুবাদের শব্দ মেলানো, উদাহরণের আয়াত বাছাই আর “শুনতে যেমন” লেখা এই অ্যাপের জন্য করা। কোনো যোগ্য আলেম এখনো যাচাই করেননি।"],
     ["৯৯ নাম — গল্প", "প্রতিটি নামের জন্য একটি দৈনন্দিন গল্প, এই অ্যাপের জন্য শেখানোর উদাহরণ হিসেবে লেখা। প্রতিটি গল্প নামটির সূত্রভিত্তিক ব্যাখ্যা অনুসরণ করে এবং উদাহরণ হিসেবে চিহ্নিত, কোনো সূত্র বা ফতোয়া নয়। এখনো কোনো যোগ্য আলেম যাচাই করেননি।"],
     ["আরও দোয়া (Face 7.2)", "বারোটি ছোট দোয়া যোগ করা হয়েছে; আরবি পাঠ ও রেফারেন্স sunnah.com-এ যাচাই করা (দুই সহিহের বাইরের সংকলনের মান দেখানো হয়েছে)। অর্থ ও উচ্চারণ এই অ্যাপের জন্য লেখা।"],
     ["ইংরেজি ব্যাখ্যা (আজকের আয়াত)", "আল-মুখতাসার ফি তাফসিরিল কুরআনিল কারিম, তাফসির সেন্টার ফর কুরআনিক স্টাডিজ, ইংরেজি সংস্করণ, প্রকাশক QuranEnc.com। এই সংস্করণের কোনো সংস্করণ নম্বর QuranEnc দেয়নি; আজকের আয়াতের ২৬৭টি আয়াতের ব্যাখ্যা ১৮ অক্টোবর ২০২৬ তারিখে সংগ্রহ করে অপরিবর্তিতভাবে দেখানো হয় (শুরুর আয়াত নম্বর লুকানো)। এটি প্রকাশিত তাফসির—কুরআনের অনুবাদও নয়। সংবেদনশীল বিষয়ের কয়েকটি ব্যাখ্যার সঙ্গে এই অ্যাপের লেখা ছোট সম্পাদকীয় টীকা আছে। ইংরেজি ভাষা বেছে নিলে দেখা যায়। এই অ্যাপের জন্য কোনো যোগ্য আলেম যাচাই করেননি। একই QuranEnc শর্ত প্রযোজ্য।"],
@@ -2666,6 +2677,7 @@ function vAbout() {
     ["English translation", "Marmaduke Pickthall, The Meaning of the Glorious Koran, 1930 first edition, public domain. Digital base text from Tanzil (tanzil.net) via fawazahmed0/quran-api; 393 verses are restored to the 1930 wording, checked against three copies of the first edition (data/quran/en-corrections.json, docs/translation-audit.md). Modern spellings and the digital text's punctuation are kept. Older words can be explained with Settings → Explain older English words; the explanations are not part of the translation."],
     ["English translation (Verse for today, verses on Today, reminders, Ayat al-Kursi)", "Rowwad Translation Center (with the Rabwah Dawah Association, the Islamic Content Service Association in Languages and IslamHouse.com), English Translation, version 1.0.22, published by QuranEnc.com (quranenc.com/en/browse/english_rwwad). Plain modern English, used for the Verse for today, the verses at the top of Today and the Qur'an page, prayer reminders, widgets and Ayat al-Kursi; text and translators' notes shown unchanged under QuranEnc's terms. The Qur'an reader uses Pickthall."],
     ["Qur'an study and Qur'an Stories", "Draft notes and retellings written for this app, tied to the verses they come from; Meccan/Medinan from Tanzil Quran Metadata 1.0 (CC BY 3.0); story narrations from Sahih al-Bukhari and Sahih Muslim, checked on sunnah.com. The complete retelling at the top of each story only joins its referenced parts. Not yet reviewed by a qualified scholar."],
+    ["Qur'an words", "139 words that come again and again. English meanings are copied from the Rowwad translation and Bangla meanings from Dr. Zakaria's (both above), each with the verse it comes from. How often and where each word comes is from the Quranic Arabic Corpus, version 0.4, by Kais Dukes (corpus.quran.com, GNU General Public License); only counts and positions are used. Matching each Arabic word to its translated word, choosing the example verses and the “sounds like” spellings were done for this app. Not reviewed by a qualified scholar."],
     ["99 Names — stories", "One everyday story for each name, written for this app as a teaching example. Each follows the sourced explanation of its name and is labelled as an illustration, not a source or a ruling. Not yet reviewed by a qualified scholar."],
     ["More duas (Face 7.2)", "Twelve short duas added with their Arabic and references checked on sunnah.com (gradings shown for collections outside the two Sahihs). Meanings and transliterations were written for this app."],
     ["English explanation (Verse for today)", "Al-Mukhtasar in Interpreting the Noble Quran, Tafsir Center for Quranic Studies, English edition, published by QuranEnc.com. QuranEnc lists no version number for this edition; the texts for the 267 verses of the Verse for today were retrieved on 18 October 2026 and are shown unchanged (the leading verse number is hidden). It is published commentary, not a translation of the Qur'an. A few explanations that touch on sensitive matters carry a short editorial note written for this app. Not independently reviewed by a qualified scholar for this app. The same QuranEnc terms apply."],
@@ -2693,7 +2705,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.1.8", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.1.9", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2787,7 +2799,7 @@ function locate() {
 
 /* ---------------- desktop ---------------- */
 let sideNext = null;
-const SIDE = [["today", "today", "today"], ["study_nav", "quran", "quran"], ["stories_nav", "stories", "quran/stories"], ["duas", "duas", "more/duas"], null,
+const SIDE = [["today", "today", "today"], ["study_nav", "quran", "quran"], ["stories_nav", "stories", "quran/stories"], ["words_nav", "words", "quran/words"], ["duas", "duas", "more/duas"], null,
   ["guide", "guide", "more/guide"], ["hadith", "hadith", "hadith"], ["calendar", "hcal", "more/calendar"], ["names99", "names", "more/names"], ["women", "women", "more/women"], null,
   ["settings", "gear", "more/settings"], ["dev", "msg", "more/dev"], ["about", "about", "more/about"], ["feedback", "feedback", "more/feedback"]];
 /* 17 Nov 2026 (owner, Notion): every page in the app's More list is here too (For women and the developer's note were
@@ -2798,7 +2810,7 @@ function side() {
   if (!desk()) { el.innerHTML = ""; sideNext = null; return; }
   const s = snapshot(); sideNext = Object.assign({ day: s.p.day }, s.next);
   el.innerHTML = `<button type="button" class="brand" data-act="home" aria-label="${esc(t("brand"))}">${LOGO}<b>${t("brand")}</b></button>
-  <nav class="side-nav" aria-label="${esc(t("sections"))}">${SIDE.map(x => { if (!x) return "<hr>"; const [tab, sub] = x[2].split("/"); const on = R.tab === tab && (tab === "more" ? (R.sub || null) === (sub || null) : tab === "quran" ? (R.sub === "stories") === (sub === "stories") : true); return `<button type="button" data-act="go" data-tab="${tab}"${sub ? ` data-sub="${sub}"` : ""}${on ? ' aria-current="page"' : ""}>${ic(x[1])}<span>${t(x[0])}</span></button>`; }).join("")}</nav>
+  <nav class="side-nav" aria-label="${esc(t("sections"))}">${SIDE.map(x => { if (!x) return "<hr>"; const [tab, sub] = x[2].split("/"); const on = R.tab === tab && (tab === "more" ? (R.sub || null) === (sub || null) : tab === "quran" ? (/^(stories|words)$/.test(R.sub) ? R.sub : "") === (sub || "") : true); return `<button type="button" data-act="go" data-tab="${tab}"${sub ? ` data-sub="${sub}"` : ""}${on ? ' aria-current="page"' : ""}>${ic(x[1])}<span>${t(x[0])}</span></button>`; }).join("")}</nav>
   <div class="side-next"><p class="eyebrow">${t("next")}</p><b>${pName(s.next.k, isFriD(s.next.tomorrow ? s.d1 : s.d0))}</b><span class="tnum" id="side-count">${clock((s.next.at - (s.next.tomorrow ? s.d1 : s.d0).base) / 36e5)} · ${s.next.tomorrow ? t("tomorrow") : t("todayl")}</span><small class="note">${esc(cname(s.c))}</small></div>
   <p class="side-legal"><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button> · <button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button></p>`;
 }
@@ -3037,7 +3049,7 @@ function act(a, d, b) {
     case "install": if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); (ev.userChoice || Promise.resolve()).then(() => render(false), () => render(false)); } break;
     case "home": go({ tab: "today" }); break;
     case "totop": { const sc = ttSc && ttSc.isConnected ? ttSc : window; sc.scrollTo({ top: 0, behavior: moving() ? "smooth" : "auto" }); const f = $("view"); if (f) f.focus({ preventScroll: true }); break; }
-    case "back": if (depth > 0) { try { history.back(); break; } catch (x) {} } go(R.story ? { tab: "quran", sub: "stories" } : { tab: R.tab }, false); break;
+    case "back": if (depth > 0) { try { history.back(); break; } catch (x) {} } go(R.story ? { tab: "quran", sub: R.sub } : { tab: R.tab }, false); break;
     case "lang": switchLang(() => { st.lang = bn() ? "en" : "bn"; }); break;
     case "setlang": switchLang(() => { if (d.k === "bn") st.lang = "bn"; else { st.lang = "en"; st.loc = LOC.variant(d.k); } }); break;
     // 19 Dec 2026 (owner): light/dark is a button in the top bar; Settings has only "Match phone's theme".
@@ -3129,6 +3141,7 @@ function act(a, d, b) {
       break;
     }
     case "surah": closeSheet(); if (desk() && R.tab === "quran" && R.sub === "all") { openSurahDesk(+d.s, +d.a || 0); break; } go({ tab: "quran", sub: "all", surah: +d.s, ayah: +d.a || 0 }); break;
+    case "qw": window.IE_QWORDS.act(qwCtx(), d); break;
     case "story": go({ tab: "quran", sub: "stories", story: d.k }); break;
     case "sgrp": sgGroup = d.k; refreshStories(); break;
     // 19 Nov 2026: in-page links (Go to the tracker, a calendar day's "more") glide to their section; as #hash links
@@ -3244,6 +3257,7 @@ document.addEventListener("input", e => {
   if (el.id === "glass-lv") { glassSet(+el.value); return; }
   if (el.id === "q-search") { qQuery = el.value; $("surah-list").innerHTML = listRows(); }
   if (el.id === "st-search") { stQuery = el.value; refreshStudy(); }
+  else if (el.id === "qw-search") window.IE_QWORDS.input(el);
   else if (el.id === "sg-search") { sgQuery = el.value; refreshStories(); }
   else if (el.id === "d-search") { dQuery = el.value; $("dua-list").innerHTML = duaList(); fitDuas(); }
   else if (el.id === "n-search") { nQuery = el.value; $("names-list").innerHTML = namesList(); }
@@ -3389,7 +3403,7 @@ if (NATIVE) (() => {
       if (splashUp()) { shut(); return; }
       if ($("sheet").classList.contains("on")) { closeSheet(); return; }
       if (depth > 0) { try { history.back(); return; } catch (e) {} }
-      if (!isRoot(R)) { go(R.story ? { tab: "quran", sub: "stories" } : { tab: R.tab }, false); try { history.replaceState(R, ""); } catch (e) {} return; }
+      if (!isRoot(R)) { go(R.story ? { tab: "quran", sub: R.sub } : { tab: R.tab }, false); try { history.replaceState(R, ""); } catch (e) {} return; }
       if (R.tab !== "today") { go({ tab: "today" }, false); try { history.replaceState(R, ""); } catch (e) {} return; }
       shut();
     });

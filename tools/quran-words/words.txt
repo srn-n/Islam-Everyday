@@ -1,0 +1,142 @@
+# Words of the Qur'an: the word list (24 Dec 2026). build.py checks every line and writes assets/qwords-data.js.
+# chapter | surah:ayah:word (the form shown) | id | how it sounds (en) | (bn) | meaning as printed in English | in Bangla | other verse for en | other verse for bn | translators' note (verse#number)
+# A meaning must stand, letter for letter, in the published translation of the verse it is taken from. Never write one here.
+fatihah|1:1:1|ism|bism|বিসম|name|নামে
+fatihah|1:1:2|allah|Allah|আল্লাহ|Allah|আল্লাহ্‌র|||1:2#1
+fatihah|1:3:1|rahman|ar-rahmān|আর-রহমান|Most Compassionate|দয়াময়|||1:3#1
+fatihah|1:3:2|rahim|ar-raheem|আর-রহীম|Most Merciful|পরম দয়ালু|||1:3#1
+fatihah|1:2:1|hamd|al-hamd|আল-হামদ|praise|প্রশংসা||30:18
+fatihah|1:2:3|rabb|rabb|রব্ব|Lord|রব|||1:2#2
+fatihah|1:2:4|alamin|al-‘ālameen|আল-আলামীন|worlds|সৃষ্টিকুলের|||1:2#3
+fatihah|1:4:1|malik|mālik|মালিক|Master|মালিক|||1:4#1
+fatihah|1:4:2|yawm|yawm|ইয়াওম|Day|দিনের
+fatihah|1:4:3|din|ad-deen|আদ-দীন|Judgment|বিচার
+fatihah|1:5:1|iyyaka|iyyāka|ইয়্যাকা|You alone|শুধু আপনারই
+fatihah|1:5:2|nabudu|na‘budu|না‘বুদু|we worship|ইবাদাত করি
+fatihah|1:5:4|nastain|nasta‘een|নাসতা‘ঈন|we ask for help|সাহায্য প্রার্থনা করি
+fatihah|1:6:1|ihdina|ihdinā|ইহদিনা|Guide us|হিদায়াত দিন
+fatihah|1:6:2|sirat|as-sirāt|আস-সিরাত|path|পথের
+fatihah|1:6:3|mustaqim|al-mustaqeem|আল-মুসতাকীম|straight|সরল
+fatihah|1:7:2|alladhina|alladheena|আল্লাযীনা|those whom|যাদেরকে
+fatihah|1:7:3|anamta|an‘amta|আন‘আমতা|You have blessed|নি‘আমত দিয়েছেন
+fatihah|1:7:4|ala|‘alayhim|আলাইহিম|on|উপর|18:7|18:7
+fatihah|1:7:5|ghayr|ghayr|গাইর|not|হয়নি
+fatihah|1:7:6|maghdub|al-maghdoob|আল-মাগদূব|wrath|ক্রোধ
+fatihah|1:7:8|la|wa lā|ওয়া লা|not|না|20:46|20:46
+fatihah|1:7:9|dallin|ad-dālleen|আদ-দোয়াল্লীন|went astray|পথভ্রষ্ট
+quls|112:1:1|qul|qul|কুল|Say|বলুন
+quls|112:1:2|huwa|huwa|হুওয়া|He|তিনি
+quls|112:1:4|ahad|ahad|আহাদ|One|এক-অদ্বিতীয়|||112:1#1
+quls|112:2:2|samad|as-samad|আস-সামাদ|Eternal Refuge|সকলেই তাঁর মুখাপেক্ষী|||112:2#1
+quls|112:3:1|lam|lam|লাম|not|না|96:5|96:5
+quls|112:3:2|yalid|yalid|ইয়ালিদ|begets|জন্ম
+quls|112:4:2|kana|yakun|ইয়াকুন|was|ছিল|2:213|2:213
+quls|112:4:3|lahu|lahu|লাহূ|to Him|তাঁর
+quls|112:4:4|kufuwan|kufuwan|কুফুওয়ান|comparable|সমতুল্য
+quls|113:1:2|audhu|a‘oodhu|আ‘ঊযু|I seek refuge|আশ্রয় প্রার্থনা করছি
+quls|113:1:4|falaq|al-falaq|আল-ফালাক|daybreak|ঊষার
+quls|113:2:1|min|min|মিন|from|থেকে|114:6|114:6
+quls|113:2:2|sharr|sharr|শার্‌র|harm|অনিষ্ট
+quls|113:2:3|ma|mā|মা|that|যা
+quls|113:2:4|khalaqa|khalaqa|খালাকা|created|সৃষ্টি করেছেন
+quls|113:3:3|ghasiq|ghāsiq|গাসিক|darkening|অন্ধকারের
+quls|113:3:4|idha|idhā|ইযা|when|যখন
+quls|113:3:5|waqab|waqab|ওয়াকাব|spreads around|গভীর হয়
+quls|113:4:3|naffathat|an-naffāthāt|আন-নাফফাসাত|blow|ফুঁক দেয়
+quls|113:4:4|fi|fee|ফী|in|মধ্যে|33:21|33:21
+quls|113:4:5|uqad|al-‘uqad|আল-‘উকাদ|knots|গিরায়
+quls|113:5:3|hasid|hāsid|হাসিদ|envier|হিংসুকের
+quls|113:5:5|hasad|hasad|হাসাদ|envies|হিংসা করে
+quls|114:1:4|nas|an-nās|আন-নাস|mankind|মানুষের
+quls|114:2:1|malikin|malik|মালিক|Sovereign|অধিপতির|||114:2#1
+quls|114:3:1|ilah|ilāh|ইলাহ|God|ইলাহের
+quls|114:4:3|waswas|al-waswās|আল-ওয়াসওয়াস|whisperer|কুমন্ত্রণাদাতার
+quls|114:4:4|khannas|al-khannās|আল-খান্নাস|retreating|আত্মগোপনকারী|||114:4#1
+quls|114:5:2|yuwaswisu|yuwaswisu|ইউওয়াসউইসু|whispers|কুমন্ত্রণা দেয়
+quls|114:5:4|sudur|sudoor|সুদূর|hearts|অন্তরে
+quls|114:6:2|jinnah|al-jinnah|আল-জিন্নাহ|jinn|জিনের
+small|4:58:1|inna|inna|ইন্না|Indeed|নিশ্চয়
+small|89:28:2|ila|ilā|ইলা|to|কাছে
+small|91:9:3|man|man|মান|who|যে
+small|40:39:3|hadhihi|hādhihi|হাযিহি|this|এ
+small|59:22:6|illa|illā|ইল্লা|except|ছাড়া
+small|3:139:7|in|in|ইন|if|যদি
+small|74:38:1|kull|kull|কুল্ল|Every|প্রত্যেক
+small|95:5:1|thumma|thumma|সুম্মা|then|তারপর
+small|50:39:8|qabl|qabl|কাবল|before|আগে
+small|3:8:5|bad|ba‘d|বা‘দ|after|পর
+small|2:153:9|maa|ma‘a|মা‘আ|with|সাথে
+small|49:10:5|bayn|bayn|বাইন|between|মধ্যে
+small|18:46:9|inda|‘inda|ইনদা|with|কাছে
+small|3:8:14|anta|anta|আনতা|You|আপনি
+small|23:96:6|nahnu|nahnu|নাহনু|We|আমরা
+small|73:3:2|aw|aw|আও|or|বা
+small|39:36:1|laysa|alaysa|আলাইসা|not|নন
+faith|95:6:3|amanu|āmanoo|আমানূ|believe|ঈমান এনেছে
+faith|23:1:3|muminun|al-mu’minoon|আল-মু’মিনূন|believers|মুমিনগণ
+faith|38:29:1|kitab|kitāb|কিতাব|Book|কিতাব
+faith|54:17:3|quran|al-Qur’ān|আল-কুরআন|Qur’an|কুরআনকে
+faith|25:30:2|rasul|ar-rasool|আর-রাসূল|Messenger|রাসূল
+faith|10:101:9|ayat|al-āyāt|আল-আয়াত|signs|নিদর্শনাবলী
+faith|103:3:7|haqq|bil-haqq|বিল-হাক্ক|truth|হকের
+faith|11:9:5|rahmah|rahmah|রাহমাহ|mercy|রহমত
+faith|31:20:27|huda|hudā|হুদা|guidance|পথনির্দেশ
+faith|57:28:14|nur|noor|নূর|light|নূর
+faith|20:114:17|ilm|‘ilm|ইলম|knowledge|জ্ঞানে
+faith|8:3:3|salah|as-salāh|আস-সালাহ|prayer|সালাত
+faith|2:110:4|zakah|az-zakāh|আয-যাকাহ|zakah|যাকাত
+faith|103:3:9|sabr|bis-sabr|বিস-সাবর|patience|ধৈর্যের
+faith|33:41:4|udhkuru|udhkuroo|উযকুরূ|remember|স্মরণ
+faith|31:12:6|ushkuru|ushkur|উশকুর|grateful|কৃতজ্ঞতা
+faith|59:18:4|ittaqu|ittaqoo|ইত্তাকূ|fear|তাকওয়া অবলম্বন কর
+faith|40:60:3|udu|ud‘oonee|উদ‘ঊনী|Call|ডাক
+faith|14:41:2|ighfir|ighfir|ইগফির|forgive|ক্ষমা করুন
+faith|25:70:3|taba|tāba|তাবা|repent|তাওবা
+faith|10:58:8|khayr|khayr|খাইর|better|উত্তম
+faith|93:11:2|nimah|ni‘mah|নি‘মাহ|favors|অনুগ্রহের
+faith|95:6:7|ajr|ajr|আজর|reward|পুরস্কার
+faith|3:146:20|yuhibb|yuhibb|ইউহিব্ব|loves|ভালোবাসেন
+faith|39:73:16|salam|salām|সালাম|Peace|সালাম
+faith|89:30:2|jannah|jannatee|জান্নাতী|Paradise|জান্নাতে
+faith|2:201:14|nar|an-nār|আন-নার|Fire|আগুনের
+names|67:2:11|ghafur|al-ghafoor|আল-গাফূর|Forgiving|ক্ষমাশীল
+names|2:115:12|alim|‘aleem|আলীম|All-Knowing|সর্বজ্ঞ
+names|12:83:18|hakim|al-hakeem|আল-হাকীম|All-Wise|প্রজ্ঞাময়
+names|67:2:10|aziz|al-‘azeez|আল-আযীয|All-Mighty|পরাক্রমশালী
+names|67:1:9|qadir|qadeer|কাদীর|Most Capable|ক্ষমতাবান
+names|4:58:24|sami|samee‘|সামী‘|All-Hearing|সর্বশ্রোতা
+names|4:58:25|basir|baseer|বাসীর|All-Seeing|সর্বদ্রষ্টা
+names|2:186:6|qarib|qareeb|কারীব|near|নিকটে
+world|30:18:4|samawat|as-samāwāt|আস-সামাওয়াত|heavens|আসমানে
+world|17:37:4|ard|al-ard|আল-আরদ|earth|যমীনে
+world|73:2:2|layl|al-layl|আল-লাইল|night|রাতে
+world|11:114:4|nahar|an-nahār|আন-নাহার|day|দিনের
+world|17:78:4|shams|ash-shams|আশ-শামস|sun|সূর্য
+world|13:14:16|maa-water|al-mā’|আল-মা’|water|পানি
+world|95:4:3|insan|al-insān|আল-ইনসান|man|মানুষকে
+world|40:39:1|qawm|yā qawmi|ইয়া কাওমি|people|সম্প্রদায়
+world|89:29:3|ibad|‘ibādee|ইবাদী|slaves|বান্দাদের
+world|41:30:10|malaikah|al-malā’ikah|আল-মালাইকাহ|angels|ফেরেশতা
+world|89:27:2|nafs|an-nafs|আন-নাফস|soul|আত্মা
+world|3:8:4|qulub|quloobanā|কুলূবানা|hearts|অন্তরসমূহকে
+world|87:16:3|hayah|al-hayāh|আল-হায়াহ|life|জীবনকে
+world|3:185:4|mawt|al-mawt|আল-মাওত|death|মৃত্যুর
+world|2:201:7|dunya|ad-dunyā|আদ-দুনইয়া|world|দুনিয়াতে
+world|75:21:2|akhirah|al-ākhirah|আল-আখিরাহ|Hereafter|আখেরাতকে
+world|18:46:1|mal|al-māl|আল-মাল|Wealth|সম্পদ
+world|16:125:3|sabil|sabeel|সাবীল|way|পথে
+world|29:20:18|shay|shay’|শাই’|things|কিছুর
+doing|96:1:1|iqra|iqra’|ইকরা’|Read|পড়ুন
+doing|96:4:2|allama|‘allama|আল্লামা|taught|শিক্ষা দিয়েছেন
+doing|96:5:5|yalam|ya‘lam|ইয়া‘লাম|know|জানত
+doing|103:3:4|amilu|wa ‘amiloo|ওয়া আমিলূ|do|করেছে
+doing|99:7:6|yara|yarah|ইয়ারাহ|see|দেখবে
+doing|20:46:6|asmau|asma‘u|আসমা‘উ|hearing|শুনি
+doing|38:29:2|anzalna|anzalnāhu|আনযালনাহু|sent down|নাযিল করেছি
+doing|18:7:2|jaalna|ja‘alnā|জা‘আলনা|made|করেছি
+doing|9:128:2|jaa|jā’akum|জাআকুম|come|এসেছেন
+doing|4:28:1|yuridu|yureedu|ইউরীদু|wants|চান
+doing|2:186:2|saala|sa’alaka|সাআলাকা|ask|জিজ্ঞেস করে
+doing|65:3:1|yarzuq|wa yarzuqhu|ওয়া ইয়ারযুকহু|provide|রিযিক
+doing|2:172:4|kulu|kuloo|কুলূ|eat|খাও
+doing|89:28:1|irjii|irji‘ee|ইরজি‘ঈ|Return|ফিরে

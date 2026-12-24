@@ -27,8 +27,7 @@ test("Motion: Bubbly (default) and Fade only; Slide → Bubbly, Off → Fade", (
   assert.match(css, /:root\[data-motion="fade"\] \.view\.enter>\*\{animation:fade-in/);
 });
 
-test("light/dark: a button in the top bar, and 'Match phone's theme' in Settings hides it", () => {
-  assert.match(app, /\$\{st\.mode === "system" \? "" : `<button type="button" class="icon-btn mode-btn" data-act="flipmode"/);
+test("light/dark: the switch is in the top bar, and Settings has only 'Match phone's theme'", () => {
   assert.match(app, /case "matchmode": \{ const on = st\.mode !== "system", cur = schemeNow\(\);/); assert.match(app, /flipSw\(b, on, \(\) => \{ st\.mode = on \? "system" : cur; save\(\);/);
   assert.doesNotMatch(app, /segb\("setmode"/);
 });

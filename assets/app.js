@@ -626,7 +626,7 @@ const splashUp = () => { const s = $("splash"); return !!s && !s.classList.conta
    app.css). Phones used to move the whole page as one block instead, which read as a blink. The header and the tab bar
    are never touched, and nothing covers the page, so a tap during it simply lands. */
 let enT = 0;
-function paint(then) { render(true); then && then(); }
+function paint(then) { render(true); dnLive(); then && then(); }
 /* A route for a typed or linked hash (#stories, #more/guide, …), or null. */
 const hashRoute = x => { const h = oldHash(x); return TABS.includes(h) ? { tab: h } : h === "quran/all" ? { tab: "quran", sub: "all" } : qSub(h) ? { tab: "quran", sub: qSub(h) }
   : hashSub(h) ? { tab: "more", sub: hashSub(h) } : h.startsWith("more/") ? { tab: "more" } : null; };
@@ -656,6 +656,21 @@ try { history.replaceState(R, ""); } catch (e) {}
 
 /* ---------------- shell ---------------- */
 let headHtml = "";
+/* Day / night switch (24 Dec 2026, owner's design brief): the sun slides over, pulls in its rays and is carved into a
+   crescent while the sky turns; clouds leave, stars come in. The markup never changes, so the button stays in the page and
+   CSS alone moves it from one theme to the other (app.css, .dn), also when it is tapped again half way.
+   dnLive: the clouds and stars move for 20 seconds after a page opens or the switch is used, then rest (battery). */
+const DN = `<button type="button" class="dn" role="switch" data-act="flipmode"><span class="dn-t" aria-hidden="true"><i class="dn-n"></i><span class="dn-c">${'<svg viewBox="0 0 24 14"><path d="M6 13a4.6 4.6 0 0 1-.6-9.1A6.6 6.6 0 0 1 17.6 5 4.1 4.1 0 0 1 18.4 13z"/></svg>'.repeat(3)}</span><span class="dn-s">${"<i></i>".repeat(6)}</span><i class="dn-r"></i><span class="dn-k"><svg class="dn-y" viewBox="0 0 36 36"><path d="M18 2.6v3M18 30.4v3M2.6 18h3M30.4 18h3M7.1 7.1l2.1 2.1M26.8 26.8l2.1 2.1M7.1 28.9l2.1-2.1M26.8 9.2l2.1-2.1"/></svg><span class="dn-d"><i class="dn-m"></i><i class="dn-o"></i></span></span></span></button>`;
+let dnT = 0;
+const dnLive = () => { const n = document.querySelector(".dn"); if (!n) return; n.classList.add("live"); clearTimeout(dnT); dnT = setTimeout(() => n.classList.remove("live"), 2e4); };
+/* The page follows two or three frames later: the switch is already sliding by then (on the graphics chip, so redrawing the
+   page does not hold it up), and several quick taps redraw the page once. */
+let dnP = 0, dnE = 0;
+function dnPage() {
+  const y = scrollY, v = $("view");
+  if (moving() && document.documentElement.getAttribute("data-theme") !== schemeNow()) { const b = document.body; b.classList.remove("dn-in"); void v.offsetWidth; b.classList.add("dn-in"); clearTimeout(dnE); dnE = setTimeout(() => b.classList.remove("dn-in"), 700); }
+  render(false); scrollTo(0, y);
+}
 function header() {
   const c = city();
   // 17 Dec 2026: written only when it changed (the date, the place, the language), not on every page change
@@ -663,9 +678,10 @@ function header() {
     <button type="button" class="brand" data-act="home" aria-label="${esc(t("brand"))}">${LOGO}<b>${t("brand")}</b></button>
     <span class="hdate">${esc(dateLine())}</span>
     <button type="button" class="chip-btn" data-act="loc" aria-label="${esc(cname(c) + ", " + t("chooseloc"))}">${ic("pin")}<span>${esc(cname(c))}</span></button>
-    ${st.mode === "system" ? "" : `<button type="button" class="icon-btn mode-btn" data-act="flipmode" aria-label="${esc(t(schemeNow() === "dark" ? "md_tolight" : "md_todark"))}">${ic(schemeNow() === "dark" ? "moon" : "sun")}</button>`}
+    ${DN}
     <button type="button" class="icon-btn" data-act="go" data-tab="more" data-sub="settings" aria-label="${esc(t("settings"))}">${ic("gear")}</button>`;
-  const el = $("top"); if (h !== headHtml || !el.firstElementChild) { headHtml = h; el.innerHTML = h; }
+  const el = $("top"); if (h !== headHtml || !el.firstElementChild) { headHtml = h; el.innerHTML = h; dnLive(); }
+  const n = el.querySelector(".dn"); if (n) { setA(n, "aria-label", t("md_night")); setA(n, "aria-checked", String(schemeNow() === "dark")); }
 }
 /* Tab bar (Nov 2026): built once and then only updated, so the pill really slides from one section to the next (it used
    to be rebuilt on every page change and simply reappeared in its new place). On the way it stretches a little and
@@ -2664,7 +2680,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.2.0", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.2.1", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -3042,9 +3058,10 @@ function act(a, d, b) {
     case "setlang": { const to = d.k === "bn" ? "bn" : "en", same = to === st.lang; if (same && d.k === to) break;
       switchLang(() => { st.lang = to; if (d.k !== "bn" && d.k !== "en") st.loc = LOC.variant(d.k); });
       if (!same && moving()) { const v = $("view"); v.classList.remove("lang-in"); void v.offsetWidth; v.classList.add("lang-in"); setTimeout(() => v.classList.remove("lang-in"), 600); } break; }
-    // 19 Dec 2026 (owner): light/dark is a button in the top bar; Settings has only "Match phone's theme".
-    case "flipmode": { const to = schemeNow() === "dark" ? "light" : "dark"; st.mode = to; save();
-      const y = scrollY; render(false); scrollTo(0, y); const nb = document.querySelector(".top .mode-btn"); if (nb && moving()) { nb.classList.remove("spin"); void nb.offsetWidth; nb.classList.add("spin"); } break; }
+    // 19 Dec 2026 (owner): light/dark is in the top bar; Settings has only "Match phone's theme" (using the switch ends
+    // the matching). The page changes with the switch: the old background fades away behind the page, which fades in.
+    case "flipmode": { const dark = b.getAttribute("aria-checked") !== "true"; setA(b, "aria-checked", String(dark)); dnLive();
+      st.mode = dark ? "dark" : "light"; save(); clearTimeout(dnP); dnP = setTimeout(dnPage, moving() ? 50 : 0); break; }
     case "matchmode": { const on = st.mode !== "system", cur = schemeNow(); // the switch slides first, like every other switch, then the page follows
       flipSw(b, on, () => { st.mode = on ? "system" : cur; save(); const y = scrollY; render(false); scrollTo(0, y); }); break; }
     case "setmode": if (MODES.includes(d.k)) { st.mode = d.k; save(); const y = scrollY; render(false); scrollTo(0, y); } break;

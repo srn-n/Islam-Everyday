@@ -13,7 +13,7 @@ test("switching sections keeps one history entry above Today, and a repeat tap a
 });
 
 test("page changes: one way for phones, the app and the computer; nothing covers the page while it changes", () => {
-  assert.match(app, /function paint\(then\) \{ render\(true\); then && then\(\); \}/);
+  assert.match(app, /function paint\(then\) \{ render\(true\); dnLive\(\); then && then\(\); \}/);
   assert.doesNotMatch(app, /document\.startViewTransition\(|pgLift|pgGhost|canVT|tapTarget/);
   assert.doesNotMatch(css, /pg-ghost|gh-fade/);
 });

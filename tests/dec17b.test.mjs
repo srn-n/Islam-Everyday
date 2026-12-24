@@ -18,7 +18,7 @@ test("two themes: Sandstone Teal and Kiswah Black, picked by Appearance; the oth
 
 test("switching: the root's attributes are written only when they change, and the header only when it changed", () => {
   assert.match(app, /if \(key === themeKey && r\.getAttribute\("data-theme"\) === sc\) return;/);
-  assert.match(app, /if \(h !== headHtml \|\| !el\.firstElementChild\) \{ headHtml = h; el\.innerHTML = h; \}/);
+  assert.match(app, /if \(h !== headHtml \|\| !el\.firstElementChild\) \{ headHtml = h; el\.innerHTML = h; dnLive\(\); \}/);
 });
 
 test("slides: the page's pictures fade out under the header and the tab bar (no square corners)", () => {

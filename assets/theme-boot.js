@@ -24,7 +24,9 @@
   // A host app (the Android wrapper) may set data-theme before this runs; keep it as the "system" answer.
   var host = r.getAttribute("data-host-theme") || r.getAttribute("data-theme");
   if (host) r.setAttribute("data-host-theme", host);
-  var dark = mode === "dark" || (mode === "system" && (host ? host === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)));
+  // 26 Dec 2026: the Android app asks the phone itself (AppearancePlugin.java); a browser answers by prefers-color-scheme.
+  var phone = null; try { if (window.IEPhone && window.Capacitor) phone = !!IEPhone.dark(); } catch (e) {}
+  var dark = mode === "dark" || (mode === "system" && (host ? host === "dark" : phone !== null ? phone : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)));
   var th = dark ? dt : lt;
   r.setAttribute("data-theme", dark ? "dark" : "light");
   if (th !== "classic" && th !== "jade") r.setAttribute("data-palette", th); else r.removeAttribute("data-palette");

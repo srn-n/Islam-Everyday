@@ -10,12 +10,12 @@ test("day/night: a real switch, always in the top bar, named and with its state"
   assert.equal((data.match(/md_night:"/g) || []).length, 2); assert.doesNotMatch(app, /mode-btn/);
 });
 test("day/night: its markup never depends on the theme, so the button stays in the page and turns round half way", () => {
-  assert.doesNotMatch(dn, /schemeNow|st\.mode/); assert.match(app, /\n    \$\{DN\}\n/);
+  assert.doesNotMatch(dn, /schemeNow|st\.mode/); assert.match(app, /const DN = /);
   for (const k of ["c", "s", "k"]) assert.match(css, new RegExp('\\.dn\\[aria-checked="true"\\] \\.dn-' + k + "[{ ]"), k);
 });
-test("day/night: the switch starts at once and the page follows; quick taps redraw the page once", () => {
-  assert.match(app, /case "flipmode": \{ const dark = b\.getAttribute\("aria-checked"\) !== "true"; setA\(b, "aria-checked", String\(dark\)\);/);
-  assert.match(app, /clearTimeout\(dnP\); dnP = setTimeout\(dnPage,/);
+test("day/night: the switch and the page change together (25 Dec 2026), see dec25b", () => {
+  assert.match(app, /case "flipmode": st\.mode = schemeNow\(\) === "dark" \? "light" : "dark"; save\(\); dnLive\(\); flipLook\(\); break;/);
+  assert.doesNotMatch(app, /dnPage|dn-in"/);
 });
 test("day/night: rests after a while, and has no movement with reduced motion", () => {
   assert.match(css, /\.dn:not\(\.live\) \.dn-c svg[^{]*\{animation-play-state:paused!important\}/);

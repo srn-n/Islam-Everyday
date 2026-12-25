@@ -74,5 +74,7 @@ public class MainActivity extends BridgeActivity {
         // The phone switching light/dark (with System chosen) or turning: SystemBars repaints behind the status bar from
         // the activity theme, so the theme and window take this appearance's ground again (13 Dec 2026).
         AppearancePlugin.paint(this, getBridge());
+        // The page follows at once when it is matching the phone (26 Dec 2026; app.js, phoneLook)
+        if (getBridge() != null) getBridge().triggerWindowJSEvent("iephone");
     }
 }

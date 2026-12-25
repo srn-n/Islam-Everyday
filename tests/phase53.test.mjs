@@ -237,7 +237,7 @@ test("theme boot runs in <head> before the stylesheets, and the app follows syst
   assert.ok(b > 0 && c > 0 && b < c, "boot script before CSS");
   assert.match(head, /<meta name="color-scheme" content="light dark">/);
   assert.match(app, /addEventListener\("change"/); assert.match(app, /prefers-color-scheme: dark/);
-  assert.match(app, /case "setmode"/); assert.match(app, /case "setth"/); // Face 7: setpalette → setth
+  assert.match(app, /case "matchmode"/); assert.match(app, /darkMq\.addEventListener\("change", phoneLook\)/);
 });
 
 /* ---------- zakat ---------- */
@@ -404,7 +404,7 @@ test("interactions: subtle lift by default, Fade moves nothing, Off and reduced 
 });
 
 test("credits list the new sources and every credit row is its own array entry", () => {
-  const f = fn("vAbout");
+  const f = read("assets/legal.js").split("const CREDITS")[1]; // 26 Dec 2026: moved there from vAbout
   assert.doesNotMatch(f, /"\]\s*\n\s*\[/, "a missing comma would turn the next row into an index lookup");
   // Face 7 (intentional): zakat was removed from the UI, so its credit row is gone.
   for (const k of ["An-Nawawi's Forty Hadith", "Prohibited-time notes", "40 narrations"]) assert.ok(f.includes(k), k);

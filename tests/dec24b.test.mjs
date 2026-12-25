@@ -31,5 +31,5 @@ test("the language is one switch in Settings: English or Bangla", () => {
 });
 test("reminders ring on the minute the app shows; My location takes the country's usual calculation", () => {
   assert.match(app, /x\.at = Math\.round\(x\.at \/ 6e4\) \* 6e4;/);
-  assert.match(app, /k = near && near\[1\] < 25 && COUNTRIES\[near\[0\]\.g\];/);
+  assert.match(app, /const gpsCalc = cc => \{ const k = COUNTRIES\[cc\];/); assert.match(app, /gpsCalc\(cc \|\| \(near && near\.g\)\)/); // 26 Dec: the country of the nearest place
 });

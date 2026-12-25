@@ -11,7 +11,7 @@ let VE = window.IE_VOTD_EN || null;
 /* Phone speed (Oct 2026): page data that the Today screen does not need is loaded only when its page opens, so a phone
    downloads about a third of the scripts before the first screen appears. LAZY lists each group's files in load order;
    bindLazy() picks up the globals they define. The service worker still precaches all of them for offline use. */
-const LAZY = { remind: ["remind"], names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], farewell: ["farewell"], votden: ["votd-en"], votdh: ["votd-hadith"], zakat: ["zakat", "zakat-text"], words: ["qwords-data", "qwords"], desk: ["desk-today"], share: ["share", "share-img"] };
+const LAZY = { remind: ["remind"], names: ["names", "name-stories"], guide: ["names", "guide"], hadith: ["hadith", "nawawi"], study: ["study", "study-notes"], stories: ["stories"], legal: ["legal"], women: ["women"], qibla: ["qibla"], farewell: ["farewell"], votden: ["votd-en"], votdh: ["votd-hadith"], places: ["places"], tune: ["tune"], zakat: ["zakat", "zakat-text"], words: ["qwords-data", "qwords"], desk: ["desk-today"], share: ["share", "share-img"] };
 let NM, NAMES = [], GD, HD, NW, SD, ST, LG = null, WM = null, HCOLL = {}, NW_N = 0;
 const lazyDone = new Set(), lazyP = {}, lazyFiles = new Set();
 /* Phones (touch screen) get the on-demand loading; computers with a mouse keep the previous behaviour: everything is
@@ -31,7 +31,7 @@ function bindLazy() {
   NW_N = NW ? NW.HADITH.length : 0;
 }
 bindLazy();
-for (const g in LAZY) if ({ names: NM && window.IE_NAME_STORIES, guide: NM && GD, hadith: HD && NW, study: SD, stories: ST, legal: LG, women: WM, qibla: window.IE_QIBLA, remind: window.IE_REMIND, farewell: window.IE_FAREWELL, votden: window.IE_VOTD_EN, votdh: window.IE_VOTD_HADITH, words: window.IE_QWORDS }[g]) lazyDone.add(g); // already on the page
+for (const g in LAZY) if ({ names: NM && window.IE_NAME_STORIES, guide: NM && GD, hadith: HD && NW, study: SD, stories: ST, legal: LG, women: WM, qibla: window.IE_QIBLA, remind: window.IE_REMIND, farewell: window.IE_FAREWELL, votden: window.IE_VOTD_EN, votdh: window.IE_VOTD_HADITH, places: window.IE_PLACES, tune: window.IE_TUNE, words: window.IE_QWORDS }[g]) lazyDone.add(g); // already on the page
 function need(g) {
   if (!g || lazyDone.has(g)) return Promise.resolve();
   if (!lazyP[g]) lazyP[g] = LAZY[g].reduce((p, n) => p.then(() => lazyFiles.has(n) ? 0 : new Promise((ok, no) => {
@@ -89,6 +89,11 @@ try {
     st.nf = Object.assign({}, DEF.nf, s.nf && typeof s.nf === "object" ? s.nf : {});
     if (!st.pd || typeof st.pd !== "object" || Array.isArray(st.pd)) st.pd = {};
   } else firstRun();
+  // 26 Dec 2026: eight countries now have their authority's own calculation; someone still on the old general one moves to it, once
+  if (!st.mv) { st.mv = 1; const c = CITIES.find(x => x.id === st.city) || (st.gps && CITIES.reduce((a, x) => { const k = Math.hypot(x.lat - st.gps.lat, x.lng - st.gps.lng); return k < a[1] ? [x, k] : a; }, [null, 5])[0]);
+    if (c && { my: "MWL", sg: "MWL", id: "MWL", tr: "MWL", ma: "MWL", ae: "UAQ", qa: "UAQ", kw: "UAQ", om: "UAQ" }[c.g] === st.method) st.method = COUNTRIES[c.g].m; }
+  if (!st.tune || typeof st.tune !== "object" || Array.isArray(st.tune)) st.tune = {};
+  for (const k in st.tune) if (!["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].includes(k) || !(Math.abs(st.tune[k]) <= 60)) delete st.tune[k];
   if (!["off", "light", "medium", "strong"].includes(st.vib)) st.vib = "light";
   // 17 Dec 2026: favourite hadith (ids, and "nw<n>" for An-Nawawi's Forty) and favourite Names of Allah (their index)
   if (!Array.isArray(st.hfav)) st.hfav = []; if (!Array.isArray(st.nfav)) st.nfav = [];
@@ -258,9 +263,18 @@ const wgDayNo = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5);
 })();
 const hostTheme = document.documentElement.getAttribute("data-host-theme");
 const darkMq = (() => { try { return matchMedia("(prefers-color-scheme: dark)"); } catch (e) { return { matches: false }; } })();
-const schemeNow = () => st.mode === "system" ? (hostTheme ? hostTheme : (darkMq.matches ? "dark" : "light")) : st.mode;
+/* 26 Dec 2026 (owner: "my phone is dark but the app stays as it was"). In the Android app the page's own reading of the phone
+   (prefers-color-scheme) is not renewed once the app has chosen light or dark itself, so the phone is asked directly
+   (IEPhone.dark, AppearancePlugin.java) and says when it changes ("iephone"). null: not the app, or an older build. */
+const phoneDark = () => { try { return NATIVE && window.IEPhone ? !!IEPhone.dark() : null; } catch (e) { return null; } };
+let phoneDk = phoneDark();
+const schemeNow = () => st.mode === "system" ? (hostTheme ? hostTheme : ((phoneDk == null ? darkMq.matches : phoneDk) ? "dark" : "light")) : st.mode;
 const themeNow = () => schemeNow() === "dark" ? st.darkTheme : st.lightTheme;
-let barStyle = "", natMode = "";
+let barStyle = "", natMode = "", natT = 0;
+// Android's own light/dark (launch screen, window) makes it restyle the whole page again: sent once the change has played
+// (25 Dec 2026), or when the app is left. At the start, and when matching the phone, at once.
+const natLook = () => { clearTimeout(natT); natT = 0; natQ("Appearance", "set", { mode: st.mode, light: st.lightTheme, dark: st.darkTheme }); };
+document.addEventListener("visibilitychange", () => { if (document.hidden && natT) natLook(); });
 // 17 Dec 2026 (owner: "switching is still not smooth"): every page change called this, and setting the root's attributes
 // and its --ar-scale property again, even to the same values, made the browser restyle the whole page once more right
 // when the slide should start. Now only what really changed is written.
@@ -268,31 +282,37 @@ const setA = (r, k, v) => { if (v == null) { if (r.hasAttribute(k)) r.removeAttr
 let themeKey = "";
 function applyTheme() {
   const r = document.documentElement, sc = schemeNow(), th = themeNow(), lg = bn() ? "bn" : LOC.variant(st.loc);
-  const key = [sc, th, st.glass, st.motion, lg, st.ar].join("|");
+  const key = [sc, th, st.mode, st.glass, st.motion, lg, st.ar].join("|");
   if (key === themeKey && r.getAttribute("data-theme") === sc) return;
   themeKey = key;
   setA(r, "data-theme", sc);
   setA(r, "data-palette", th !== "classic" && th !== "jade" ? th : null);
   setA(r, "data-glass", st.glass); applyGlass();
   setA(r, "data-motion", st.motion);
+  setA(r, "data-match", st.mode === "system" ? "" : null); // matching the phone: no switch, the place by name instead (app.css)
   if (r.style.colorScheme !== sc) r.style.colorScheme = sc;
   if (r.lang !== lg) r.lang = lg;
   if (r.style.getPropertyValue("--ar-scale") !== String(st.ar)) r.style.setProperty("--ar-scale", st.ar);
+  // before the ground is read below: written after it, the browser worked out every style on the page a second time
+  const cs = document.querySelector('meta[name="color-scheme"]'); if (cs && cs.content !== sc) cs.content = sc;
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.content = getComputedStyle(r).getPropertyValue("--ground").trim() || "#F3EADB";
-  const cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.content = sc;
   // Android: the launch screen of the next start follows the app's own choice (Appearance plugin): the mode and, since
   // 14 Nov 2026, the light and dark theme, so the app opens on exactly this ground colour with no shift.
   const nk = st.mode + "|" + st.lightTheme + "|" + st.darkTheme;
-  if (NATIVE && natMode !== nk) { natMode = nk; natQ("Appearance", "set", { mode: st.mode, light: st.lightTheme, dark: st.darkTheme }); }
+  if (NATIVE && natMode !== nk) { const now = !natMode || st.mode === "system"; natMode = nk; clearTimeout(natT); if (now) natLook(); else natT = setTimeout(natLook, 900); }
   if (NATIVE && barStyle !== sc) { barStyle = sc; natQ("SystemBars", "setStyle", { style: sc === "dark" ? "DARK" : "LIGHT" }); } // status bar icons: light on dark themes
 }
 // Following the system: redraw when the OS or browser switches between light and dark.
-try { darkMq.addEventListener("change", () => { if (st.mode === "system") { applyTheme(); render(false); } }); } catch (e) {}
+const phoneLook = () => { phoneDk = phoneDark(); if (st.mode === "system" && schemeNow() !== document.documentElement.getAttribute("data-theme")) flipLook(); };
+try { darkMq.addEventListener("change", phoneLook); } catch (e) {}
+addEventListener("iephone", phoneLook);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && NATIVE) phoneLook(); });
 
 /* ---------------- location ---------------- */
 const city = () => (st.city === "gps" && st.gps) ? st.gps : (CITIES.find(c => c.id === st.city) || CITIES[0]);
-const cname = c => c.id === "gps" ? t("myloc") : L(c);
+/* 26 Dec 2026: "My location" shows its real name (assets/places.js, searched on the device). c.pl: [English, Bangla, km]. */
+const cname = c => c.id !== "gps" ? L(c) : !c.pl || c.pl[2] > 60 ? t("myloc") : c.pl[2] > 15 ? t("nearpl").replace("{p}", c.pl[+bn()]) : c.pl[+bn()];
 
 /* ---------------- astronomy ---------------- */
 const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI, fix = (a, b) => ((a % b) + b) % b;
@@ -303,17 +323,26 @@ function sunPos(jd) {
   const RA = fix(deg(Math.atan2(Math.cos(rad(e)) * Math.sin(rad(Lm)), Math.cos(rad(Lm)))) / 15, 24);
   return { decl: deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(Lm)))), eqt: fix(q / 15 - RA + 12, 24) - 12 };
 }
+const ramadan = (y, m, d) => { try { return +DTF("en-u-ca-islamic-umalqura-nu-latn", { month: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d, 12))).replace(/\D.*$/, "") === 9; } catch (e) { return false; } };
 function prayerTimes(y, m, d, lat, lng, tz, method, asrF) {
   const M = METHODS[method] || METHODS.MWL, jd0 = julian(y, m, d) - lng / 360;
   const mid = h => fix(12 - sunPos(jd0 + h / 24).eqt, 24);
-  const ang = (a, h, dir) => {
-    const s = sunPos(jd0 + h / 24), x = (-Math.sin(rad(a)) - Math.sin(rad(s.decl)) * Math.sin(rad(lat))) / (Math.cos(rad(s.decl)) * Math.cos(rad(lat)));
-    return mid(h) + dir * deg(Math.acos(Math.max(-1, Math.min(1, x)))) / 15;
+  /* 26 Dec 2026: the sun is worked out again at the time just found, until it settles (it used to be taken once, at a guessed
+     hour). Within 10 seconds of a full ephemeris everywhere; near the northern limit Fajr and Isha were minutes off. */
+  const ang = (a, h, dir) => { let x;
+    for (let n = 0; n < 5; n++) {
+      const s = sunPos(jd0 + h / 24), al = typeof a === "function" ? a(s.decl) : a; x = (-Math.sin(rad(al)) - Math.sin(rad(s.decl)) * Math.sin(rad(lat))) / (Math.cos(rad(s.decl)) * Math.cos(rad(lat)));
+      const v = mid(h) + dir * deg(Math.acos(Math.max(-1, Math.min(1, x)))) / 15, d = Math.abs(v - h); h = v; if (d < 5e-4) break;
+    }
+    return a > 1 && Math.abs(x) > 1 ? NaN : h; // Fajr and Isha on nights that never get that dark: no time (a dash), rather than an invented one
   };
-  const asrT = h => { const s = sunPos(jd0 + h / 24); return ang(-deg(Math.atan(1 / (asrF + Math.tan(rad(Math.abs(lat - s.decl)))))), h, 1); };
-  const adj = h => h + tz - lng / 15;
+  const asrT = h => ang(dec => -deg(Math.atan(1 / (asrF + Math.tan(rad(Math.abs(lat - dec)))))), h, 1);
+  // the authority's own minutes, as in its printed timetable (METHODS in data.js)
+  const adj = h => h + tz - lng / 15, own = (k, v) => v + (M.o ? M.o[k] : 0) / 60;
   const o = { fajr: adj(ang(M.f, 5, -1)), sunrise: adj(ang(0.833, 6, -1)), dhuhr: adj(mid(12)), asr: adj(asrT(13)), maghrib: adj(ang(0.833, 18, 1)) };
-  o.isha = M.im ? o.maghrib + M.im / 60 : adj(ang(M.i, 18, 1));
+  ["fajr", "sunrise", "dhuhr", "asr", "maghrib"].forEach((k, i) => { o[k] = own(i, o[k]); });
+  // Umm al-Qura: Isha is 90 minutes after Maghrib, 120 in Ramadan
+  o.isha = M.im ? o.maghrib + (M.rm && ramadan(y, m, d) ? M.rm : M.im) / 60 : own(5, adj(ang(M.i, 18, 1)));
   return o;
 }
 /* Date formatters are cached (Nov 2026): building an Intl.DateTimeFormat is slow, and the Today page alone asked for
@@ -332,6 +361,7 @@ function shiftDay(y, m, d, n) { const u = new Date(Date.UTC(y, m - 1, d + n)); r
 function dayTimes(c, y, m, d) {
   const tz = tzOffset(c.zone, new Date(Date.UTC(y, m - 1, d, 12) - c.lng / 15 * 36e5));
   const tm = prayerTimes(y, m, d, c.lat, c.lng, tz, st.method, +st.asr), base = Date.UTC(y, m - 1, d) - tz * 36e5;
+  for (const k in st.tune) if (tm[k] != null) tm[k] += st.tune[k] / 60; // the person's own minutes, to match their mosque (assets/tune.js)
   return { tm, base, tz, abs: k => base + tm[k] * 36e5 };
 }
 function snapshot() {
@@ -427,6 +457,7 @@ function extras(s) {
     forb: [["fsun", tm.sunrise, tm.sunrise + 0.25], ["fzaw", tm.dhuhr - 1 / 6, tm.dhuhr], ["fset", tm.maghrib - 0.25, tm.maghrib]] };
 }
 function clock(h) {
+  if (!Number.isFinite(h)) return "–";
   let m = Math.round(h * 60); m = ((m % 1440) + 1440) % 1440;
   const H = Math.floor(m / 60), mm = pad2(m % 60), h12 = H % 12 || 12;
   // Bangla (Nov 2026): the time of day as people say it ("বিকাল ৪:২৩"), not a transliterated "পিএম".
@@ -663,22 +694,29 @@ const DN = (() => { const g = d => `<svg viewBox="0 0 24 24">${d}</svg>`, c = g(
   return `<button type="button" class="dn" role="switch" data-act="flipmode"><span class="dn-t" aria-hidden="true"><span class="dn-c">${c + c}</span><span class="dn-s">${z + z + z}<i></i><i></i></span><span class="dn-k">${g('<circle cx="12" cy="12" r="4.4"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"/>') + g('<path d="M20.4 14.2A8.8 8.8 0 1 1 9.8 3.6a7 7 0 0 0 10.6 10.6Z"/>')}</span></span></button>`; })();
 let dnT = 0;
 const dnLive = () => { const n = document.querySelector(".dn"); if (!n) return; n.classList.add("live"); clearTimeout(dnT); dnT = setTimeout(() => n.classList.remove("live"), 2e4); };
-/* The page follows two or three frames later: the switch is already sliding by then (on the graphics chip, so redrawing the
-   page does not hold it up), and several quick taps redraw the page once. */
-let dnP = 0, dnE = 0;
-function dnPage() {
-  const y = scrollY, v = $("view");
-  if (moving() && document.documentElement.getAttribute("data-theme") !== schemeNow()) { const b = document.body; b.classList.remove("dn-in"); void v.offsetWidth; b.classList.add("dn-in"); clearTimeout(dnE); dnE = setTimeout(() => b.classList.remove("dn-in"), 700); }
-  render(false); scrollTo(0, y);
+/* Light <-> dark (25 Dec 2026, owner: "sluggish"). The page is not drawn again: only the colours change, in one go, under a
+   plain sheet of the old ground (.dn-v) that fades off on the graphics chip while the switch slides. Only Settings has words
+   that depend on the mode. No View Transition here: its picture of the page held everything still for a tenth of a second
+   on a mid-range phone, and swallowed taps. */
+function flipLook() {
+  const r = document.documentElement;
+  if (moving() && !document.hidden && r.getAttribute("data-theme") !== schemeNow()) { document.querySelector(".dn-v")?.remove();
+    const v = document.createElement("div"); v.className = "dn-v"; v.style.background = getComputedStyle(r).getPropertyValue("--ground");
+    v.onanimationend = () => v.remove(); document.body.append(v); }
+  applyTheme(); header(); widgetSync();
+  if (R.sub === "settings") { const y = scrollY; render(false); scrollTo(0, y); }
+  // about a hundred buttons and cards would each fade their own colours as well, repainted frame by frame
+  if (document.getAnimations) document.getAnimations().forEach(a => { const e = a.effect && a.effect.target; if (/color|shadow|image|fill|stroke/.test(a.transitionProperty) && e && !e.closest(".dn")) a.cancel(); });
 }
 function header() {
   const c = city();
+  // 25 Dec 2026 (owner): in the app the light/dark switch stands left of the place, on the website right of it.
   // 17 Dec 2026: written only when it changed (the date, the place, the language), not on every page change
   const h = `
     <button type="button" class="brand" data-act="home" aria-label="${esc(t("brand"))}">${LOGO}<b>${t("brand")}</b></button>
     <span class="hdate">${esc(dateLine())}</span>
-    <button type="button" class="chip-btn" data-act="loc" aria-label="${esc(cname(c) + ", " + t("chooseloc"))}">${ic("pin")}<span>${esc(cname(c))}</span></button>
-    ${DN}
+    ${NATIVE ? DN : ""}<button type="button" class="chip-btn" data-act="loc" aria-label="${esc(cname(c) + ", " + t("chooseloc"))}">${ic("pin")}<span>${esc(cname(c))}</span></button>
+    ${NATIVE ? "" : DN}
     <button type="button" class="icon-btn" data-act="go" data-tab="more" data-sub="settings" aria-label="${esc(t("settings"))}">${ic("gear")}</button>`;
   const el = $("top"); if (h !== headHtml || !el.firstElementChild) { headHtml = h; el.innerHTML = h; dnLive(); }
   const n = el.querySelector(".dn"); if (n) { setA(n, "aria-label", t("md_night")); setA(n, "aria-checked", String(schemeNow() === "dark")); }
@@ -946,12 +984,6 @@ function render(anim) {
   if (!vtBandK) requestAnimationFrame(vtBands);
   if (fd) { const el = [...v.querySelectorAll("[data-act]")].find(x => x.dataset.act === fd.act && x.dataset.k === fd.k && x.dataset.i === fd.i && x.dataset.s === fd.s); if (el) el.focus({ preventScroll: true }); }
 }
-/* 17 Dec 2026 (owner: "going back to a section I had scrolled, square corners flash at the top and bottom for a
-   second"). During a slide the header and the tab bar are pictures, and a picture cannot blur what is behind it, so the
-   sliding page showed sharp through and around the two glass bars: the square corners of the cards under them. The
-   page's pictures are now faded out where the bars sit (app.css: --vt-t, --vt-b), so only the plain ground shows
-   behind the bars until the slide ends. The two heights change only with the window, so they are set then, not on
-   every page change (a property on the root restyles the whole page). */
 /* 24 Dec 2026: the stars and the pulsing dot in Today's sky rest while the sky is scrolled out of sight. */
 let skyIO = null, skyEl = null;
 function skyWatch() {
@@ -959,6 +991,8 @@ function skyWatch() {
   if (!skyIO) skyIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("sky-off", !e.isIntersecting)));
   if (skyEl) skyIO.unobserve(skyEl); skyEl = el; if (el) skyIO.observe(el);
 }
+/* The room round the header, for the website's edge fades (app.css). Set only when the window changes: a property on the
+   root restyles the whole page. */
 let vtBandK = "";
 function vtBands() {
   const tp = $("top"), nb = document.querySelector("nav.tabs"); if (!tp) return;
@@ -1372,6 +1406,7 @@ function votdHadith(e, head) {
   return `${head}
     <p class="ar verse-ar" lang="ar" dir="rtl">${esc(unPUA(x.ar))}</p>
     <p class="verse-tr" lang="${st.lang}">${escS(unPUA(L(x)))}</p>
+    ${hadithExpl(e, x)}
     <p class="note">${esc(L(x.att))} · ${esc(L(x.grade))} · <a href="${x.url}" target="_blank" rel="noopener noreferrer">HadeethEnc.com</a></p>
     <p class="note">${t("vd_h_src")}</p>
     ${shActs("vhadith", e.id, L(x.att))}`;
@@ -1431,6 +1466,15 @@ function votdExpl(e, many) {
     <button type="button" class="linkish clamp-more" data-act="vxmore" data-id="${e.id}" aria-expanded="${open}" aria-controls="vx-body">${t(open ? "readless" : "readmore")}</button>
     ${fl.map(f => `<p class="ex-flag" role="note"><b>${t("vd_flag")}</b> ${esc(sp(f.en))}</p>`).join("")}
     <p class="ex-src">${t("vd_expl_src")}</p>
+  </aside>`;
+}
+/* 26 Dec 2026 (owner): HadeethEnc's own explanation of the day's hadith, unchanged, in the same box as a verse's. */
+function hadithExpl(e, x) {
+  const o = x.ex && (x.ex[st.lang] || x.ex.en); if (!o) return ""; const open = vxOpen === e.id;
+  return `<aside class="tafsir en-ex clamp${open ? " open" : ""}" lang="${st.lang}" aria-labelledby="vx-h">
+    <p class="tf-h" id="vx-h"><b>${t("vd_expl")}</b> <span>${t("vd_h_expl")}</span></p>
+    <div class="clamp-body" id="vx-body">${unPUA(o).split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => `<p>${escS(p)}</p>`).join("")}</div>
+    <button type="button" class="linkish clamp-more" data-act="vxmore" data-id="${e.id}" aria-expanded="${open}" aria-controls="vx-body">${t(open ? "readless" : "readmore")}</button>
   </aside>`;
 }
 /* Generic "Read more": a .clamp box shows a preview of its .clamp-body; when the content (nearly) fits, it is shown whole
@@ -2613,6 +2657,7 @@ function vSettings() {
   <p class="eyebrow">${t("ptimes")}</p>
   <ul class="card set">
     <li><label for="method">${t("method")}<select id="method" class="field" style="margin-top:6px">${Object.entries(METHODS).map(([k, m]) => `<option value="${k}"${k === st.method ? " selected" : ""}>${esc(L(m).name)}</option>`).join("")}</select></label></li>
+    <li><span class="lb">${t("tune")}<small>${t("tune_h")}</small></span><button type="button" class="btn ghost" data-act="tune">${t("change")}</button></li>
     <li><span class="lb">${t("asrm")}</span><div style="width:100%">${segb("setasr", st.asr, [["1", t("std")], ["2", t("hanafi")]])}</div></li>
     <li><span class="lb">${t("hadj")}<small>${t("hadjh")}</small></span><button type="button" class="icon-btn" data-act="hadj" data-d="-1" aria-label="−1">−</button><b class="tnum" style="min-width:2.5ch;text-align:center">${num((st.hadj > 0 ? "+" : "") + st.hadj)}</b><button type="button" class="icon-btn" data-act="hadj" data-d="1" aria-label="+1">+</button></li>
   </ul>
@@ -2626,63 +2671,19 @@ function vSettings() {
   <ul class="card set"><li><span class="lb">${t("resetall")}<small>${t("resetallh")}</small></span><button type="button" class="btn ghost warn" data-act="wipe" id="wipe">${t("reset")}</button></li></ul>`;
 }
 function vAbout() {
-  const E = bn() ? [
-    ["আরবি পাঠ", "উসমানি লিপি, নোবেল কুরআন এনসাইক্লোপিডিয়া (quranenc.com), quran-json প্যাকেজের মাধ্যমে (CC BY-SA 4.0)।"],
-    ["বাংলা অনুবাদ", "ড. আবু বকর মুহাম্মাদ যাকারিয়া, সংস্করণ ১.১.১ (২২ মে ২০২১), প্রকাশক QuranEnc.com। অনুবাদ ও টীকা অপরিবর্তিতভাবে দেওয়া হয়েছে। QuranEnc-এর শর্ত: বিষয়বস্তুতে কোনো পরিবর্তন নয়; প্রকাশক ও উৎস উল্লেখ; সংস্করণ নম্বর উল্লেখ; সর্বশেষ সংস্করণে আপডেট; অনুপযুক্ত বিজ্ঞাপন নয়।"],
-    ["ইংরেজি অনুবাদ (আজকের আয়াত, আয়াতুল কুরসি)", "রুওয়াদ ট্রান্সলেশন সেন্টার (রাবওয়াহ দাওয়াহ অ্যাসোসিয়েশন, ইসলামিক কনটেন্ট সার্ভিস অ্যাসোসিয়েশন ইন ল্যাঙ্গুয়েজেস ও IslamHouse.com-এর সহযোগিতায়), ইংরেজি অনুবাদ, সংস্করণ ১.০.২২, প্রকাশক QuranEnc.com। সহজ আধুনিক ইংরেজি; আজকের আয়াত ও আয়াতুল কুরসিতে ব্যবহৃত, পাঠ ও অনুবাদকের টীকা QuranEnc-এর শর্ত অনুযায়ী অপরিবর্তিত। কুরআন পাঠকে পিকথল ব্যবহৃত হয়।"],
-    ["কুরআন শিখি ও কুরআনের কাহিনি", "এই অ্যাপের জন্য লেখা খসড়া টীকা ও পুনর্কথন, যে আয়াত থেকে এসেছে তার সঙ্গে যুক্ত; মাক্কি/মাদানি শ্রেণিবিন্যাস Tanzil Quran Metadata 1.0 (CC BY 3.0) থেকে; কাহিনির হাদিস সহিহ বুখারি ও সহিহ মুসলিম থেকে, sunnah.com-এ যাচাই করা। প্রতিটি কাহিনির শুরুর পূর্ণ পুনর্কথন শুধু উল্লিখিত অংশগুলো জুড়ে দেয়। এখনো কোনো যোগ্য আলেম যাচাই করেননি।"],
-    ["কুরআনের শব্দ", "বারবার আসা ১৩৯টি শব্দ। বাংলা মানে ড. যাকারিয়ার অনুবাদ থেকে আর ইংরেজি মানে রুওয়াদ অনুবাদ থেকে হুবহু নেওয়া, প্রতিটার সঙ্গে আয়াত দেওয়া আছে। কোন শব্দ কতবার আর কোথায় এসেছে, তা কাইস ডিউকসের Quranic Arabic Corpus 0.4 থেকে (corpus.quran.com, GNU General Public License); শুধু সংখ্যা আর অবস্থান ব্যবহার করা হয়েছে। আরবি শব্দের সঙ্গে অনুবাদের শব্দ মেলানো, উদাহরণের আয়াত বাছাই আর “শুনতে যেমন” লেখা এই অ্যাপের জন্য করা। কোনো যোগ্য আলেম এখনো যাচাই করেননি।"],
-    ["৯৯ নাম — গল্প", "প্রতিটি নামের জন্য একটি দৈনন্দিন গল্প, এই অ্যাপের জন্য শেখানোর উদাহরণ হিসেবে লেখা। প্রতিটি গল্প নামটির সূত্রভিত্তিক ব্যাখ্যা অনুসরণ করে এবং উদাহরণ হিসেবে চিহ্নিত, কোনো সূত্র বা ফতোয়া নয়। এখনো কোনো যোগ্য আলেম যাচাই করেননি।"],
-    ["আরও দোয়া (Face 7.2)", "বারোটি ছোট দোয়া যোগ করা হয়েছে; আরবি পাঠ ও রেফারেন্স sunnah.com-এ যাচাই করা (দুই সহিহের বাইরের সংকলনের মান দেখানো হয়েছে)। অর্থ ও উচ্চারণ এই অ্যাপের জন্য লেখা।"],
-    ["ইংরেজি ব্যাখ্যা (আজকের আয়াত)", "আল-মুখতাসার ফি তাফসিরিল কুরআনিল কারিম, তাফসির সেন্টার ফর কুরআনিক স্টাডিজ, ইংরেজি সংস্করণ, প্রকাশক QuranEnc.com। এই সংস্করণের কোনো সংস্করণ নম্বর QuranEnc দেয়নি; আজকের আয়াতের ২৬৭টি আয়াতের ব্যাখ্যা ১৮ অক্টোবর ২০২৬ তারিখে সংগ্রহ করে অপরিবর্তিতভাবে দেখানো হয় (শুরুর আয়াত নম্বর লুকানো)। এটি প্রকাশিত তাফসির—কুরআনের অনুবাদও নয়। সংবেদনশীল বিষয়ের কয়েকটি ব্যাখ্যার সঙ্গে এই অ্যাপের লেখা ছোট সম্পাদকীয় টীকা আছে। ইংরেজি ভাষা বেছে নিলে দেখা যায়। এই অ্যাপের জন্য কোনো যোগ্য আলেম যাচাই করেননি। একই QuranEnc শর্ত প্রযোজ্য।"],
-    ["বাংলা সংক্ষিপ্ত তাফসির", "আল-মুখতাসার ফি তাফসিরিল কুরআনিল কারিম, তাফসির সেন্টার ফর কুরআনিক স্টাডিজ, বাংলা সংস্করণ ১.০.০ (১৫ অক্টোবর ২০২০), প্রকাশক QuranEnc.com। এটি ব্যাখ্যা, কুরআনের অনুবাদ নয়; প্রকাশিত রূপেই দেওয়া হয়েছে। পুরোনো বাংলা ফন্ট-এনকোডিংয়ের কিছু অক্ষর শুধু দেখানোর সময় ঠিক করা হয়। একই শর্ত প্রযোজ্য।"],
-    ["ইংরেজি অনুবাদ", "মারমাডিউক পিকথল, The Meaning of the Glorious Koran, ১৯৩০ সালের প্রথম সংস্করণ, পাবলিক ডোমেইন। ডিজিটাল ভিত্তি-পাঠ Tanzil (tanzil.net) থেকে, fawazahmed0/quran-api-এর মাধ্যমে; ৩৯৩টি আয়াত প্রথম সংস্করণের তিনটি কপির সঙ্গে মিলিয়ে ১৯৩০ সালের শব্দে ফেরানো হয়েছে (data/quran/en-corrections.json, docs/translation-audit.md)। আধুনিক বানান ও ডিজিটাল পাঠের যতিচিহ্ন রাখা হয়েছে।"],
-    ["আল্লাহর ৯৯ নাম", "তাফসিরে সাদি, তাফসিরে ইবনে কাসির (সংক্ষিপ্ত ইংরেজি), সহিহ বুখারি, সহিহ মুসলিম, তিরমিযি, আবু দাউদ, ইবনে মাজাহ এবং একটি গবেষণা প্রবন্ধ থেকে। প্রতিটি নামের ব্যাখ্যার শেষে ব্যবহৃত সূত্র ও পর্যালোচনার অবস্থা দেওয়া আছে। কোনো ব্যাখ্যাই এখনো কোনো যোগ্য আলেম যাচাই করেননি।"],
-    ["হাদিস", "৪০টি হাদিস, সবগুলো সহিহ বুখারি বা সহিহ মুসলিম থেকে। আরবি পাঠ, ইংরেজি ও বাংলা অনুবাদ, মান ও সূত্রনির্দেশ HadeethEnc.com (Encyclopedia of Translated Prophetic Hadiths) থেকে অপরিবর্তিতভাবে নেওয়া; প্রতিটি সূত্র sunnah.com-এ মিলিয়ে দেখা হয়েছে। HadeethEnc-এর শর্ত: বিষয়বস্তুতে কোনো পরিবর্তন নয়; প্রকাশক ও উৎস উল্লেখ; সর্বশেষ সংস্করণে আপডেট; অনুপযুক্ত বিজ্ঞাপন নয়। বিভাগগুলো এই অ্যাপের বাছাই।"],
-    ["ইমাম নববীর চল্লিশ হাদিস", "ইমাম নববীর ৪২টি হাদিস, তাঁর নিজের ক্রমানুসারে, সাধারণ সংগ্রহ থেকে আলাদা। আরবি পাঠ, অনুবাদ, তাখরিজ ও মান HadeethEnc.com থেকে অপরিবর্তিত (১৮ অক্টোবর ২০২৬ সংগৃহীত); নম্বর ও আরবি পাঠ sunnah.com/nawawi40-এর সাথে মিলিয়ে দেখা হয়েছে। হাসান বা শুধু ইমাম নববীর দেওয়া মানের ৯টি হাদিস পর্যালোচনার জন্য চিহ্নিত। কোনো যোগ্য আলেম যাচাই করেননি।"],
-    ["নিষিদ্ধ সময়ের সতর্কতা", "সহিহ মুসলিম ৮৩১, সহিহ বুখারি ৫৮৬ এবং শাইখ ইবনে বাযের ফতোয়া ১৮৪৯৫ (binbaz.org.sa) অনুযায়ী; সূর্যোদয়, মধ্যাহ্ন ও সূর্যাস্তের সময় এই অ্যাপ আপনার অবস্থান থেকে হিসাব করে। মিনিটের সীমাগুলো আনুমানিক।"],
-    ["আজকের আয়াত", "১৮০ দিনের একটি নির্দিষ্ট তালিকা (১ জানুয়ারি ২০২৬ থেকে গণনা), প্রতিটি আয়াত আগের আয়াত ও আল-মুখতাসার তাফসিরের সঙ্গে মিলিয়ে বাছাই করা; প্রয়োজনে প্রেক্ষাপট টীকা দেওয়া আছে। কোনো যোগ্য আলেম এখনো যাচাই করেননি।"],
-    ["নামাজ শিক্ষা", "sunnah.com-এ যাচাই করা হাদিস এবং হানাফি ও শাফিই ফতোয়া উত্তর (IslamQA.org), ইসলামওয়েব ও ইসলামকিউএ থেকে সংক্ষেপিত। এটি ফতোয়া নয়, এবং এখনো কোনো যোগ্য আলেম যাচাই করেননি।"],
-    ["আজকের কার্ডের ছবি", "বারোটা ছবি (সেটিংস → নামাজের ছবি → ছবি) এই অ্যাপের জন্য নভেম্বর ২০২৬-এ বানানো: সাতটা Figma-য়, পাঁচটা Picsart-এ। এগুলো কোনো আসল জায়গার ছবি নয়।"],
-    ["উইজেটের ছবি", "Android হোম স্ক্রিন উইজেটের পেছনের ২১টা ছবি (প্রতিটা উইজেটের নিজের সাতটা) এই অ্যাপের জন্য নভেম্বর ২০২৬-এ Picsart-এ বানানো। এগুলো কোনো আসল জায়গার ছবি নয়।"],
-    ["লোগো", "মিহরাব-আকৃতির খোলা দরজায় উদীয়মান সূর্য—এই অ্যাপের জন্য আঁকা মৌলিক ভেক্টর ছবি (brand/ ফোল্ডার)।"],
-    ["ফন্ট", "হিন্দ শিলিগুড়ি, শেহেরাজাদ নিউ ও তিরো বাংলা, SIL Open Font License 1.1, এই অ্যাপের সঙ্গেই সংযুক্ত।"],
-    ["আইকন", "সেকশনের আইকন Islamicons (নুরেদ্দিন হাজি) আর Phosphor Icons থেকে, দুটোই MIT লাইসেন্স, অ্যাপের সঙ্গেই সংযুক্ত।"]
-  ] : [
-    ["Arabic text", "Uthmani script from the Noble Qur'an Encyclopedia (quranenc.com), via the quran-json package (CC BY-SA 4.0)."],
-    ["Bangla translation", "Dr. Abu Bakr Muhammad Zakaria, version 1.1.1 (22 May 2021), published by QuranEnc.com. Translation and footnotes are included unchanged. QuranEnc's terms: no change to the content; credit the publisher and source; state the version; update to the latest version; no inappropriate advertising."],
-    ["English translation", "Marmaduke Pickthall, The Meaning of the Glorious Koran, 1930 first edition, public domain. Digital base text from Tanzil (tanzil.net) via fawazahmed0/quran-api; 393 verses are restored to the 1930 wording, checked against three copies of the first edition (data/quran/en-corrections.json, docs/translation-audit.md). Modern spellings and the digital text's punctuation are kept. Older words can be explained with Settings → Explain older English words; the explanations are not part of the translation."],
-    ["English translation (Verse for today, verses on Today, reminders, Ayat al-Kursi)", "Rowwad Translation Center (with the Rabwah Dawah Association, the Islamic Content Service Association in Languages and IslamHouse.com), English Translation, version 1.0.22, published by QuranEnc.com (quranenc.com/en/browse/english_rwwad). Plain modern English, used for the Verse for today, the verses at the top of Today and the Qur'an page, prayer reminders, widgets and Ayat al-Kursi; text and translators' notes shown unchanged under QuranEnc's terms. The Qur'an reader uses Pickthall."],
-    ["Qur'an study and Qur'an Stories", "Draft notes and retellings written for this app, tied to the verses they come from; Meccan/Medinan from Tanzil Quran Metadata 1.0 (CC BY 3.0); story narrations from Sahih al-Bukhari and Sahih Muslim, checked on sunnah.com. The complete retelling at the top of each story only joins its referenced parts. Not yet reviewed by a qualified scholar."],
-    ["Qur'an words", "139 words that come again and again. English meanings are copied from the Rowwad translation and Bangla meanings from Dr. Zakaria's (both above), each with the verse it comes from. How often and where each word comes is from the Quranic Arabic Corpus, version 0.4, by Kais Dukes (corpus.quran.com, GNU General Public License); only counts and positions are used. Matching each Arabic word to its translated word, choosing the example verses and the “sounds like” spellings were done for this app. Not reviewed by a qualified scholar."],
-    ["99 Names — stories", "One everyday story for each name, written for this app as a teaching example. Each follows the sourced explanation of its name and is labelled as an illustration, not a source or a ruling. Not yet reviewed by a qualified scholar."],
-    ["More duas (Face 7.2)", "Twelve short duas added with their Arabic and references checked on sunnah.com (gradings shown for collections outside the two Sahihs). Meanings and transliterations were written for this app."],
-    ["English explanation (Verse for today)", "Al-Mukhtasar in Interpreting the Noble Quran, Tafsir Center for Quranic Studies, English edition, published by QuranEnc.com. QuranEnc lists no version number for this edition; the texts for the 267 verses of the Verse for today were retrieved on 18 October 2026 and are shown unchanged (the leading verse number is hidden). It is published commentary, not a translation of the Qur'an. A few explanations that touch on sensitive matters carry a short editorial note written for this app. Not independently reviewed by a qualified scholar for this app. The same QuranEnc terms apply."],
-    ["Bangla short explanation", "Al-Mukhtasar in Interpreting the Noble Quran, Tafsir Center for Quranic Studies, Bengali version 1.0.0 (15 October 2020), published by QuranEnc.com. It is an explanation, not a translation of the Qur'an, and is shown as published; some characters left over from an old Bangla font encoding are repaired on display only. The same QuranEnc terms apply."],
-    ["99 Names", "From Tafsir al-Sa'di, Tafsir Ibn Kathir (abridged English), Sahih al-Bukhari, Sahih Muslim, at-Tirmidhi, Abu Dawud, Ibn Majah and one journal article. Each explanation ends with the sources it used and its review status. None has yet been independently reviewed by a qualified scholar."],
-    ["Hadith", "40 narrations, all from Sahih al-Bukhari or Sahih Muslim. Arabic text, English and Bangla translations, grading and attribution are reproduced unchanged from HadeethEnc.com (Encyclopedia of Translated Prophetic Hadiths); every reference was checked on sunnah.com. HadeethEnc's terms: no change to the content; credit the publisher and source; update to the latest version; no inappropriate advertising. The categories were chosen for this app."],
-    ["An-Nawawi's Forty Hadith", "All 42 narrations of Imam an-Nawawi's collection, in his own numbering and kept apart from the general library. Arabic text, translations, takhrij and grades are reproduced unchanged from HadeethEnc.com (retrieved 18 October 2026); numbers and Arabic were checked against sunnah.com/nawawi40. Nine narrations with a Hasan grade or an-Nawawi's own grade are flagged for review. Not reviewed by a qualified scholar."],
-    ["Prohibited-time notes", "Based on Sahih Muslim 831, Sahih al-Bukhari 586 and Shaykh Ibn Baz's fatwa 18495 (binbaz.org.sa); sunrise, solar noon and sunset are calculated by the app for your location. The minute margins are approximations."],
-    ["Verse for today", "A fixed 180-day schedule (counted from 1 January 2026). Each passage was read with the verses before it and the Al-Mukhtasar tafsir, and a context note is shown where the passage needs one. Not yet reviewed by a qualified scholar."],
-    ["Prayer guide", "Summarised from hadith checked on sunnah.com and from Hanafi and Shafi'i fatwa answers (IslamQA.org), IslamWeb and IslamQA.info. It is not a fatwa and has not yet been independently reviewed by a qualified scholar."],
-    ["Pictures for the Today card", "The twelve pictures (Settings → Picture behind the prayer → Pictures) were made for this app in November 2026: seven in Figma and five in Picsart. They are not photographs of real places."],
-    ["Pictures for the widgets", "The 21 pictures behind the Android home-screen widgets (seven for each widget) were made for this app in Picsart in November 2026. They are not photographs of real places."],
-    ["Logo", "A mihrab-shaped open doorway framing a rising sun: original vector artwork drawn for this app (brand/ folder)."],
-    ["Fonts", "Hind Siliguri, Scheherazade New and Tiro Bangla, SIL Open Font License 1.1, bundled with the app."],
-    ["Icons", "Section icons from Islamicons by Nureddin Haji and Phosphor Icons, both MIT License, bundled with the app (licences in assets/icons-licenses)."]
-  ];
+  const E = LG ? LG.CREDITS[bn() ? "bn" : "en"] : []; // 26 Dec 2026: the list lives in assets/legal.js, loaded with this page
   return `<div class="page-head">${back()}<h2>${t("about")}</h2></div>
   <section class="card pad" style="display:grid;gap:10px">${t("aboutbody").split("\n").map(p => `<p>${esc(p)}</p>`).join("")}</section>
   <section class="card pad"><h3 class="sec-title">${t("qcredit")}</h3><dl class="credits">${E.map(([k, v]) => `<div><dt>${esc(sp(k))}</dt><dd>${esc(sp(v))}</dd></div>`).join("")}</dl>
-  <p class="note" style="margin-top:8px"><a href="data/quran/editions.json" target="_blank" rel="noopener">editions.json</a> · <a href="https://quranenc.com/en/browse/bengali_zakaria" target="_blank" rel="noopener noreferrer">QuranEnc.com</a> · <a href="https://quranenc.com/en/browse/bengali_mokhtasar" target="_blank" rel="noopener noreferrer">Al-Mukhtasar</a> · <a href="https://tanzil.net/trans/" target="_blank" rel="noopener noreferrer">Tanzil</a></p></section>
-  <p class="note">Islam Everyday · ${t("version")} ${num(APPV)}</p>`;
+  <p class="note" style="margin-top:8px"><a href="data/quran/editions.json" target="_blank" rel="noopener">editions.json</a> · <a href="https://quranenc.com/en/browse/bengali_zakaria" target="_blank" rel="noopener noreferrer">QuranEnc.com</a> · <a href="https://quranenc.com/en/browse/bengali_mokhtasar" target="_blank" rel="noopener noreferrer">Al-Mukhtasar</a> · <a href="https://tanzil.net/trans/" target="_blank" rel="noopener noreferrer">Tanzil</a></p></section>`;
 }
 /* Terms of Use and Privacy Policy (assets/legal.js). Plain sections; the contact link is the public GitHub Issues page. */
 /* Footer on every page: copyright and the legal links, so the policies are always one tap away. */
-const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
+/* 25 Dec 2026 (owner): the version shows in the Android app only, last on More and on About; never on the website. */
+const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button>${NATIVE && R.tab === "more" && (!R.sub || R.sub === "about") ? `<span class="ver">${t("version")} ${num(APPV)}</span>` : ""}</footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.2.2", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.2.3", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -2691,7 +2692,7 @@ function fbMail(type, item) {
   const L = { mistake: "Mistake", problem: "Problem", idea: "Idea", other: "Message" }[type];
   const lines = [];
   if (item) { lines.push("Item: " + item.what + " - " + item.title); if (item.ref) lines.push("Reference: " + item.ref); if (item.link) lines.push("Link: " + item.link); }
-  lines.push("Language: " + (st.lang === "bn" ? "Bangla" : "English"), "App version: " + APPV, "Device: " + fbDevice(), "", "----", t("fb_ask_" + type), "", "");
+  lines.push("Language: " + (st.lang === "bn" ? "Bangla" : "English"), NATIVE ? "App version: " + APPV : "Website", "Device: " + fbDevice(), "", "----", t("fb_ask_" + type), "", "");
   const subj = "[Islam Everyday] " + L + (item ? ": " + item.title : "");
   return `mailto:${FB_TO()}?subject=${encodeURIComponent(subj.slice(0, 140))}&body=${encodeURIComponent(lines.join("\r\n"))}`;
 }
@@ -2744,7 +2745,7 @@ function saveQuranOffline(b) {
 /* Nov 2026: grouped by region, then country. Search matches the city or the country, in either language. The region
    with the chosen city comes first. */
 function locSheet(filter = "") {
-  const raw = filter.trim(), q = raw.toLowerCase(), cur = city(), here = COUNTRIES[cur.g] ? COUNTRIES[cur.g].r : null;
+  const raw = filter.trim(), q = raw.toLowerCase(), cur = city(), here = (COUNTRIES[cur.cc] || COUNTRIES[cur.g] || {}).r;
   const hit = c => { if (!q) return true; const k = COUNTRIES[c.g] || { en: "", bn: "" }; return c.en.toLowerCase().includes(q) || c.bn.includes(raw) || k.en.toLowerCase().includes(q) || k.bn.includes(raw); };
   const regs = REGIONS.slice().sort((a, b) => (b[0] === here) - (a[0] === here));
   const opts = regs.map(([r, en, bnn]) => {
@@ -2759,24 +2760,42 @@ function locSheet(filter = "") {
 function openLoc() {
   openSheet(`<h3>${t("chooseloc")}</h3>
   <div style="display:grid;gap:10px;margin-top:12px"><button type="button" class="btn soft" data-act="gps">${ic("locate")}${t("usegps")}</button>
-  <div class="search">${ic("search")}<input id="c-search" class="field" type="search" autocomplete="off" placeholder="${esc(t("csearch"))}" aria-label="${esc(t("csearch"))}"></div></div>
+  ${st.city === "gps" && st.gps ? `<p class="note">✓ ${esc(cname(st.gps))}${st.gps.acc ? " · " + t("geoacc").replace("{m}", num(st.gps.acc)) : ""}</p>` : ""}<div class="search">${ic("search")}<input id="c-search" class="field" type="search" autocomplete="off" placeholder="${esc(t("csearch"))}" aria-label="${esc(t("csearch"))}"></div></div>
   <div id="city-list">${locSheet()}</div>`);
 }
-function locate() {
+/* 26 Dec 2026 (owner: "make the location more precise"): the phone's exact position first, and its rough one only if that
+   fails. The name and the country come from the nearest of 69,000 places, looked up on the device. */
+const geo = high => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, high ? { enableHighAccuracy: true, timeout: 15000, maximumAge: 3e4 } : { enableHighAccuracy: false, timeout: 12000, maximumAge: 6e5 }));
+const kmTo = (a, b) => Math.hypot(a.lat - b.lat, (((a.lng - b.lng) % 360 + 540) % 360 - 180) * Math.cos(rad(a.lat))) * 111.2;
+const gpsCalc = cc => { const k = COUNTRIES[cc]; if (k && METHODS[k.m]) { st.method = k.m; st.asr = k.a; } }; // the country's usual calculation and Asr
+async function placeName(g) { // g: st.gps; the name goes on it, and its country is given back
+  await need("places"); const p = IE_PLACES.near(g.lat, g.lng); g.pl = [p.en, p.bn, Math.round(p.km)]; g.cc = p.km < 100 ? p.cc : ""; save(); return g.cc;
+}
+async function geoSet(p, quiet) {
+  const old = st.city === "gps" && st.gps, g = { id: "gps", lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), acc: Math.round(p.coords.accuracy) || 0, at: Date.now(), zone: Intl.DateTimeFormat().resolvedOptions().timeZone || city().zone, en: "My location", bn: "আমার অবস্থান", g: "gps" };
+  if (quiet && old && old.zone === g.zone && kmTo(old, g) < 2) { old.at = g.at; save(); return; } // still here
+  // the nearest city of the app's own list gives the country until the place names have loaded
+  const near = CITIES.reduce((a, x) => { const k = kmTo(x, g); return k < a[1] ? [x, k] : a; }, [null, 550])[0];
+  const late = placeName(g).catch(() => ""), cc = await Promise.race([late, new Promise(r => setTimeout(r, 2500, null))]);
+  if (!quiet || (old && old.cc !== undefined && cc && old.cc !== cc)) gpsCalc(cc || (near && near.g));
+  st.gps = g; st.city = "gps"; save(); if (!quiet) closeSheet();
+  const y = scrollY; render(!quiet); if (quiet) scrollTo(0, y); toast(t("locset") + (g.pl ? ": " + cname(g) : "")); nfSync();
+  if (cc === null) late.then(c => { if (st.gps !== g) return; if (c && !quiet && c !== (near && near.g)) gpsCalc(c); const y = scrollY; render(false); scrollTo(0, y); nfSync(); });
+}
+async function locate() {
   if (!navigator.geolocation) { toast(t("nogeo")); return; }
   toast(t("locating"));
-  try {
-    navigator.geolocation.getCurrentPosition(p => {
-      const zone = (Intl.DateTimeFormat().resolvedOptions().timeZone) || city().zone;
-      st.gps = { id: "gps", lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), zone, en: "My location", bn: "আমার অবস্থান", g: "gps" };
-      // 24 Dec 2026: the usual calculation and Asr of the country, as when a city is chosen from the list (someone in
-      // Bangladesh who tapped "My location" kept the settings of the city before it)
-      const near = CITIES.map(x => [x, (x.lat - st.gps.lat) ** 2 + ((((x.lng - st.gps.lng) % 360 + 540) % 360 - 180) * Math.cos(rad(st.gps.lat))) ** 2]).sort((a, b) => a[1] - b[1])[0], k = near && near[1] < 25 && COUNTRIES[near[0].g];
-      if (k && METHODS[k.m]) { st.method = k.m; st.asr = k.a; }
-      st.city = "gps"; save(); closeSheet(); render(true); toast(t("locset")); nfSync();
-    }, () => toast(t("nogeo")), { enableHighAccuracy: false, timeout: 12000, maximumAge: 6e5 });
-  } catch (e) { toast(t("nogeo")); }
+  try { let p; try { p = await geo(true); } catch (e) { if (e && e.code === 1) throw e; p = await geo(false); } await geoSet(p); } catch (e) { toast(t("nogeo")); }
 }
+/* Someone who uses "My location" and travels: the place follows them when the app is opened again, if they have already
+   given permission (it never asks by itself). Rough position, at most every 20 minutes. */
+async function geoFollow() {
+  const g = st.gps; if (st.city !== "gps" || !g || document.hidden || !navigator.geolocation) return;
+  if (!g.pl) placeName(g).then(() => header(), () => {});
+  if (Date.now() - (g.at || 0) < 12e5) return;
+  try { const ok = NATIVE ? !!(window.IEPhone && IEPhone.located()) : (await navigator.permissions.query({ name: "geolocation" })).state === "granted"; if (ok) await geoSet(await geo(false), true); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(geoFollow, 1500); });
 
 /* ---------------- desktop ---------------- */
 let sideNext = null;
@@ -3061,20 +3080,11 @@ function act(a, d, b) {
       switchLang(() => { st.lang = to; if (d.k !== "bn" && d.k !== "en") st.loc = LOC.variant(d.k); });
       if (!same && moving()) { const v = $("view"); v.classList.remove("lang-in"); void v.offsetWidth; v.classList.add("lang-in"); setTimeout(() => v.classList.remove("lang-in"), 600); } break; }
     // 19 Dec 2026 (owner): light/dark is in the top bar; Settings has only "Match phone's theme" (using the switch ends
-    // the matching). The page changes with the switch: the old background fades away behind the page, which fades in.
-    case "flipmode": { const dark = b.getAttribute("aria-checked") !== "true"; setA(b, "aria-checked", String(dark)); dnLive();
-      st.mode = dark ? "dark" : "light"; save(); clearTimeout(dnP); dnP = setTimeout(dnPage, moving() ? 50 : 0); break; }
+    // the matching). See flipLook.
+    case "flipmode": st.mode = schemeNow() === "dark" ? "light" : "dark"; save(); dnLive(); flipLook(); break;
     case "matchmode": { const on = st.mode !== "system", cur = schemeNow(); // the switch slides first, like every other switch, then the page follows
-      flipSw(b, on, () => { st.mode = on ? "system" : cur; save(); const y = scrollY; render(false); scrollTo(0, y); }); break; }
-    case "setmode": if (MODES.includes(d.k)) { st.mode = d.k; save(); const y = scrollY; render(false); scrollTo(0, y); } break;
-    case "setth": {
-      const lightG = d.g === "light", ok = lightG ? LIGHT_TH.includes(d.k) : DARK_TH.includes(d.k);
-      if (!ok) break;
-      if (lightG) st.lightTheme = d.k; else st.darkTheme = d.k;
-      // Picking from the other group switches the appearance so the choice is visible at once.
-      if (schemeNow() !== (lightG ? "light" : "dark")) st.mode = lightG ? "light" : "dark";
-      save(); const y = scrollY; render(false); scrollTo(0, y); break; }
-    case "setglass": if (GLASS.includes(d.k)) { st.glass = d.k; st.glassLv = GLASS_AT[d.k]; save(); const y = scrollY; render(false); scrollTo(0, y); } break;
+      flipSw(b, on, () => { phoneDk = phoneDark(); st.mode = on ? "system" : cur; save(); flipLook();
+        if (on && NATIVE) setTimeout(phoneLook, 700); }); break; } // Android takes the app's own choice off a moment later
     case "setmotion": if (MOTION.includes(d.k)) { st.motion = d.k; save(); const y = scrollY; render(false); scrollTo(0, y); } break;
     case "setvib": if (VIBS.includes(d.k)) { st.vib = d.k; save(); b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); buzz(18); } break;
     case "snd": st.snd = !st.snd; save(); flipSw(b, st.snd); sndApply(); if (SND) SND.tap(); break;
@@ -3101,6 +3111,7 @@ function act(a, d, b) {
     case "gdet": if (GDET[d.k]) openSheet(GDET[d.k], b, "pop"); break;
     case "sceneauto": st.sceneAuto = !st.sceneAuto; save(); flipSw(b, st.sceneAuto, () => { const y = scrollY; render(false); scrollTo(0, y); }); break;
     case "setasr": st.asr = +d.k; save(); render(false); nfSync(); break;
+    case "tune": need("tune").then(() => IE_TUNE.open({ st, d, t, num, esc, bn, pName, clock, snapshot, openSheet, save, render, nfSync, sheet: $("sheet") }), () => toast(t("fail"))); break;
     case "hadj": st.hadj = Math.max(-2, Math.min(2, st.hadj + +d.d)); save(); render(false); nfSync(); break;
     case "gloss": st.gloss = !st.gloss; save(); flipSw(b, st.gloss, (R.tab === "quran" || R.tab === "today") ? () => { const y = scrollY; render(false); scrollTo(0, y); } : null); break;
     case "tl": st.tl = !st.tl; save(); flipSw(b, st.tl, (R.tab === "quran" || R.sub === "duas") ? () => { const y = scrollY; render(false); scrollTo(0, y); } : null); break;
@@ -3305,6 +3316,7 @@ else if (!(navigator.connection && navigator.connection.saveData)) {
   const idle = fn => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 300);
   const pre = ["study", "hadith"], nextPre = () => { const g = pre.shift(); if (g) idle(() => need(g).then(nextPre, () => {})); };
   setTimeout(afterSplash(() => setTimeout(nextPre, 2500)), 600);
+  setTimeout(afterSplash(geoFollow), 3000);
 }
 /* Sound: starts on the first touch or key (browsers require one), pauses when the app or tab is hidden. In the Android
    app it follows the phone's sound profile through the small Ringer plugin (MainActivity): silent or vibrate mutes it. */

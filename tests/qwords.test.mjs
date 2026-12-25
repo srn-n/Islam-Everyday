@@ -28,7 +28,7 @@ test("the prayer surahs are covered word by word", () => { const ids = new Set(D
   for (const s in D.VV) for (const [r, l] of D.VV[s]) { assert.equal(l.length, words(r).length, r); l.forEach(i => assert.ok(ids.has(i), r)); } });
 test("it says where it comes from and that no scholar has reviewed it, in both languages", () => {
   for (const x of ["hasn't been reviewed by a scholar", "not tafsir or rulings", "কোনো আলেম এখনো যাচাই করেননি", "Rowwad Translation Center", "Kais Dukes", "corpus.quran.com"]) assert.ok(js.includes(x), x);
-  assert.ok(app.includes('["Qur\'an words", "139 words') && app.includes('["কুরআনের শব্দ", "বারবার আসা ১৩৯টি')); });
+  const about = read("assets/legal.js"); assert.ok(about.includes('["Qur\'an words", "139 words') && about.includes('["কুরআনের শব্দ", "বারবার আসা ১৩৯টি')); });
 test("no claim of understanding, and no points, timers or streaks", () => { const text = js.slice(js.indexOf("const I18N"), js.indexOf("if (!D) return"));
   assert.doesNotMatch(text, /\bunderstand\b|\bstreak|\bscore|\bpoints\b|\d+ ?%/i); assert.doesNotMatch(js, /setInterval|new Audio|\bfx\(|burst\(/); });
 test("both languages have the same strings", () => { const g = { window: { IE_QWORDS_DATA: D } }; new Function("window", js)(g.window); const I = g.window.IE_QWORDS.I18N; assert.deepEqual(Object.keys(I.en).sort(), Object.keys(I.bn).sort()); });

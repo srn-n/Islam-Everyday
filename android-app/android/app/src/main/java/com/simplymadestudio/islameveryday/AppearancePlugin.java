@@ -6,7 +6,10 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Build;
+import android.os.SystemClock;
+import android.webkit.JavascriptInterface;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Plugin;
@@ -49,7 +52,54 @@ public class AppearancePlugin extends Plugin {
         String m = saved(c);
         if ("light".equals(m)) return false;
         if ("dark".equals(m)) return true;
-        try { return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; } catch (Exception e) { return false; }
+        return phoneDark(c);
+    }
+
+    /**
+     * Whether the PHONE is dark, whatever this app has chosen for itself (26 Dec 2026, owner: "my phone is dark, but Match
+     * phone's theme does not follow it"). The page used to find out from prefers-color-scheme, which the WebView takes from
+     * the activity's theme and does not renew when that changes under a running app.
+     * On Android 12 and later the app's own light or dark also shows in its configuration (setApplicationNightMode) and is
+     * taken off a moment after it is asked for; until then the phone's own setting is read. On a schedule (sunset to
+     * sunrise) that setting does not say which it is, and the configuration answers as soon as it is renewed (then
+     * MainActivity.onConfigurationChanged tells the page).
+     */
+    static boolean phoneDark(Context c) {
+        try {
+            int nm = prefs(c).getInt("nm", -1);
+            boolean own = nm == UiModeManager.MODE_NIGHT_NO || nm == UiModeManager.MODE_NIGHT_YES;
+            if (Build.VERSION.SDK_INT >= 31 && (own || SystemClock.elapsedRealtime() - lifted < 1500)) {
+                UiModeManager ui = (UiModeManager) c.getSystemService(Context.UI_MODE_SERVICE);
+                int m = ui == null ? -1 : ui.getNightMode();
+                if (m == UiModeManager.MODE_NIGHT_YES) return true;
+                if (m == UiModeManager.MODE_NIGHT_NO) return false;
+            }
+        } catch (Exception ignored) {}
+        try {
+            Context a = c.getApplicationContext() == null ? c : c.getApplicationContext();
+            return (a.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        } catch (Exception e) { return false; }
+    }
+    /** When this app's own light or dark was last taken off (elapsedRealtime). */
+    private static volatile long lifted = -10000;
+
+    /** What the page may ask at any time, answered at once: two yes-or-no facts, nothing else. */
+    static final class Phone {
+        private final Context c;
+        Phone(Context c) { this.c = c; }
+        @JavascriptInterface
+        public boolean dark() { return phoneDark(c); }
+        /** Whether the location permission has already been given (the page then refreshes the place without asking). */
+        @JavascriptInterface
+        public boolean located() {
+            try { return ContextCompat.checkSelfPermission(c, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED; } catch (Exception e) { return false; }
+        }
+    }
+
+    /** Capacitor registers its plugins before it loads the page, so the page can ask from its first line. */
+    @Override
+    public void load() {
+        try { getBridge().getWebView().addJavascriptInterface(new Phone(getContext().getApplicationContext()), "IEPhone"); } catch (Exception ignored) {}
     }
 
     /** The page's ground colour for this start: what is behind the page, so the first frame already matches it. */
@@ -124,7 +174,7 @@ public class AppearancePlugin extends Plugin {
                 int m = light ? UiModeManager.MODE_NIGHT_NO : dark ? UiModeManager.MODE_NIGHT_YES : UiModeManager.MODE_NIGHT_AUTO;
                 // Android keeps this between starts; it is set again only when the choice changes ("nm" remembers it).
                 SharedPreferences p = prefs(c);
-                if (ui != null && p.getInt("nm", -1) != m) { ui.setApplicationNightMode(m); p.edit().putInt("nm", m).apply(); }
+                if (ui != null && p.getInt("nm", -1) != m) { if (m == UiModeManager.MODE_NIGHT_AUTO) lifted = SystemClock.elapsedRealtime(); ui.setApplicationNightMode(m); p.edit().putInt("nm", m).apply(); }
             } catch (Exception ignored) {}
         }
     }

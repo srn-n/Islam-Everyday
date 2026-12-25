@@ -50,7 +50,7 @@ test("source, provenance and review status are recorded for the published explan
   assert.match(S.status, /not independently reviewed by a qualified scholar/);
   assert.match(I18N.en.vd_expl_src, /QuranEnc\.com/); assert.match(I18N.en.vd_expl_src, /Not independently reviewed/);
   assert.match(I18N.en.vd_expl_label, /not the Qur'an text/);
-  assert.match(app, /English explanation \(Verse for today\)/, "About lists the source");
+  assert.match(read("assets/legal.js"), /English explanation \(Verse for today\)/, "About lists the source");
 });
 
 test("grouped explanations are shown once for the verses they cover", () => {

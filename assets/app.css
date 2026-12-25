@@ -651,7 +651,10 @@ details.fn>div{font-size:.9rem;line-height:1.7;padding-bottom:12px;color:var(--i
 .g-terms .g-btn b{flex:1;min-width:0}
 
 /* ---- Phase 4: Bangla short tafsir (shown apart from the translation) ---- */
-.tafsir{margin-top:10px;padding:8px 12px 10px;border-left:3px solid var(--gold);border-radius:4px 12px 12px 4px;background:var(--gold-soft);font-size:.93rem;line-height:1.75}
+/* 26 Dec 2026 (owner): the verse's card has the solid gold bar; the explanation inside it is the same colour in a softer shade,
+   its bar and its background both fading, so the two do not run together (light and dark). */
+.tafsir{position:relative;overflow:hidden;margin-top:10px;padding:10px 14px 12px 16px;border-radius:14px;background:linear-gradient(105deg,color-mix(in srgb,var(--gold) 15%,transparent),color-mix(in srgb,var(--gold) 3%,transparent) 85%);font-size:.93rem;line-height:1.75}
+.tafsir::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 52%,var(--surface)),color-mix(in srgb,var(--gold) 14%,transparent))}
 .tafsir .tf-h{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin-bottom:2px}
 .tafsir .tf-h b{font-size:.85rem;font-weight:600;color:var(--gold)}
 .tafsir .tf-h span{font-size:.78rem;color:var(--muted)}
@@ -739,7 +742,9 @@ details.fn>div{font-size:.9rem;line-height:1.7;padding-bottom:12px;color:var(--i
 .clamp.open .clamp-body::after,.clamp.fits .clamp-body::after,.clamp.fits .clamp-more{display:none}
 .clamp-more{justify-self:start;min-height:40px;font-weight:600;text-decoration:none}
 .clamp-more:hover,.clamp-more:focus-visible{text-decoration:underline}
-.en-ex{--clamp-fade:var(--gold-soft);margin-top:0}
+.en-ex{margin-top:0}
+.en-ex .clamp-body::after{display:none} /* the text itself fades: the box behind it is no longer one flat colour */
+.en-ex.clamp:not(.open):not(.fits) .clamp-body{-webkit-mask-image:linear-gradient(#000 calc(100% - 2.6rem),transparent);mask-image:linear-gradient(#000 calc(100% - 2.6rem),transparent)}
 .en-ex .clamp-body p{margin:0}
 .en-ex .ex-v{font-size:.8rem;font-weight:600;color:var(--gold);margin-right:2px;font-variant-numeric:tabular-nums}
 .en-ex .ex-src{font-size:.78rem;line-height:1.5;color:var(--muted)}
@@ -1213,6 +1218,7 @@ ul.sg-legend li{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .legal .sec-title{margin-top:8px}
 .legal p,.legal h3{overflow-wrap:anywhere;max-width:72ch}
 .site-foot{grid-column:1/-1;width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;margin:28px 0 8px;padding:14px 4px 0;border-top:1px solid var(--line,rgba(127,127,127,.2));font-size:.85rem;color:var(--muted)}
+.site-foot .ver{flex:0 0 100%;text-align:center}
 .site-foot .linkish{font-size:inherit;padding:6px 2px;min-height:32px}
 .side-legal{margin:10px 4px 0;font-size:.8rem;color:var(--muted);text-align:center}
 .side-legal .linkish{font-size:inherit}
@@ -2275,15 +2281,19 @@ html.away :is(.gs-blob,.stars,.sky,.hero){filter:none!important}
 
 /* Day / night switch (25 Dec 2026, owner: in the style of the section icons). The frame is its neighbours' (the place and
    settings buttons), the knob a section tile; the sky is a breath of the theme's own colour. app.js, DN. */
-.dn{--dt:.5s;--de:cubic-bezier(.3,.7,.2,1);--tc:var(--accent);flex:none;display:grid;place-items:center;min-height:44px;padding:0;border:0;background:none;border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:root[data-theme="dark"] .dn{--tc:color-mix(in srgb,var(--accent) 82%,var(--ground))}
+.dn{--dt:.5s;--de:cubic-bezier(.3,.7,.2,1);flex:none;display:grid;place-items:center;min-height:44px;padding:0;border:0;background:none;border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .dn:focus-visible{outline:none}
 .dn:focus-visible .dn-t{outline:3px solid var(--accent);outline-offset:3px}
 .dn-t{position:relative;display:block;width:78px;height:40px;border-radius:14px;overflow:hidden;isolation:isolate;border:1px solid var(--glass-edge,var(--line));box-shadow:var(--glass-hi),var(--shadow);
-  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--surface) 60%,transparent)) color-mix(in srgb,var(--accent) 22%,#fff);transition:background-color var(--dt) var(--de),transform .32s var(--bounce)}
-:root[data-theme="dark"] .dn-t{background-color:color-mix(in srgb,#20304A 55%,var(--ground))}
+  background:linear-gradient(180deg,transparent,rgba(252,247,238,.6)) #CADBDD;transition:transform .32s var(--bounce)}
+/* Night lies over day (sky and tile) and only its opacity changes: animating the colours themselves repainted, and on the
+   Qur'an page re-sorted, the page on every frame. Fixed colours, so the two sides do not swap with the theme half way. */
+.dn-t::before,.dn-k::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity var(--dt) var(--de)}
+.dn-t::before{background:linear-gradient(180deg,transparent,rgba(27,25,22,.6)) #1A2230}
+.dn-k::before{background:linear-gradient(180deg,rgba(255,255,255,.14),transparent) #B0975E}
+.dn[aria-checked="true"] :is(.dn-t,.dn-k)::before{opacity:1}
 @media (pointer:coarse){.dn-t{height:44px}}
-.dn:active .dn-t{transform:scale(.96);transition-duration:var(--dt),.1s}
+.dn:active .dn-t{transform:scale(.96);transition-duration:.1s}
 .dn-c,.dn-s{position:absolute;inset:0;transition:transform var(--dt) var(--de),opacity .3s var(--de)}
 .dn svg,.dn-s i{position:absolute;display:block}
 .dn svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -2296,7 +2306,7 @@ html.away :is(.gs-blob,.stars,.sky,.hero){filter:none!important}
 .dn-s svg:nth-child(3){width:9px;height:9px;left:25px;top:calc(50% + 4px);stroke-width:2.4}
 .dn-s i{width:2px;height:2px;border-radius:50%;background:var(--gold);left:13px;top:calc(50% - 13px);opacity:.8}
 .dn-s i:last-child{left:16px;top:calc(50% + 11px)}
-.dn-k{position:absolute;left:3px;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:11px;color:var(--on-accent);background:linear-gradient(180deg,rgba(255,255,255,.14),transparent) var(--tc);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.22),0 1px 3px rgba(0,0,0,.16);transition:transform var(--dt) var(--bounce),background-color var(--dt) var(--de)}
+.dn-k{position:absolute;left:3px;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:11px;color:var(--on-accent);background:linear-gradient(180deg,rgba(255,255,255,.14),transparent) #0F5C66;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.22),0 1px 3px rgba(0,0,0,.16);transition:transform var(--dt) var(--bounce)}
 @media (pointer:coarse){.dn-k{width:36px;height:36px;margin-top:-18px;border-radius:12px}}
 .dn-k svg{inset:0;margin:auto;width:23px;height:23px;stroke:currentColor;stroke-width:1.6;transition:transform var(--dt) var(--de),opacity .26s var(--de)}
 .dn-k svg:nth-child(1) circle,.dn-k svg:nth-child(2){fill:color-mix(in srgb,currentColor 26%,transparent)}
@@ -2306,19 +2316,33 @@ html.away :is(.gs-blob,.stars,.sky,.hero){filter:none!important}
 .dn[aria-checked="true"] .dn-k svg:nth-child(2){opacity:1;transform:none}
 .dn[aria-checked="true"] .dn-c{opacity:0;transform:translateX(22px)}
 .dn[aria-checked="true"] .dn-s{opacity:1;transform:none}
-.dn[aria-checked="true"] .dn-s svg{transform:none;transition-delay:.12s;animation:dn-tw 2.6s ease-in-out .8s infinite alternate}
-.dn[aria-checked="true"] .dn-s svg:nth-child(2){transition-delay:.2s;animation-delay:1.6s}
-.dn[aria-checked="true"] .dn-s svg:nth-child(3){transition-delay:.28s;animation-delay:1.2s}
+/* the stars come out one after another by their durations: with delays the browser redrew the page on every frame */
+.dn[aria-checked="true"] .dn-s svg{transform:none;animation:dn-tw 2.6s ease-in-out infinite alternate}
+.dn[aria-checked="true"] .dn-s svg:nth-child(2){transition-duration:.6s;animation-duration:3.7s}
+.dn[aria-checked="true"] .dn-s svg:nth-child(3){transition-duration:.75s;animation-duration:3.1s}
 .dn:not(.live) .dn-c svg,.dn[aria-checked="true"] .dn-c svg,.dn:not(.live) .dn-s svg{animation-play-state:paused!important}
 @keyframes dn-drift{to{transform:translateX(3px)}}
-@keyframes dn-tw{0%{opacity:1;transform:none}100%{opacity:.4;transform:scale(.78)}}
-body.dn-in{transition:background-color .55s cubic-bezier(.4,0,.2,1)}
-.dn-in .view{animation:dn-in .55s cubic-bezier(.4,0,.2,1)}
-@keyframes dn-in{from{opacity:.25}to{opacity:1}}
+@keyframes dn-tw{to{opacity:.4}}
+/* The change itself (flipLook): a sheet of the old ground over the page, under the two bars, fades off. */
+.dn-v{position:fixed;inset:0;z-index:18;pointer-events:none;will-change:opacity;animation:dn-v .3s cubic-bezier(.2,.6,.3,1) both}
+@keyframes dn-v{from{opacity:.72}to{opacity:0}}
 @media (prefers-contrast:more){.dn-t{outline:2px solid var(--ink);outline-offset:-2px}}
-@media (prefers-reduced-motion:reduce){.dn *{transition:none!important;animation:none!important}.dn-in .view{animation:none}body.dn-in{transition:none}}
-:root[data-motion="off"] .dn *{transition:none!important;animation:none!important}
-@media (max-width:360px){.top .chip-btn span{display:none}.top .chip-btn{padding-inline:10px}}
+@media (prefers-reduced-motion:reduce){.dn *{transition:none!important;animation:none!important}.dn ::before{transition:none!important}}
+:root[data-motion="off"] .dn :is(*,::before){transition:none!important;animation:none!important}
+/* 26 Dec 2026 (owner): on every phone the place is only its icon. When the app matches the phone's theme the switch is not
+   needed: it folds away and the place opens to its name in that room. Tablets and computers always show the name. */
+.top .chip-btn{transition:transform .22s var(--ease),gap .42s var(--ease)}
+.top .chip-btn span{max-width:46vw;transition:max-width .42s var(--ease),opacity .3s ease}
+@media (max-width:599px),(max-height:480px) and (pointer:coarse){
+  html:not([data-match]) .top .chip-btn{gap:0}
+  html:not([data-match]) .top .chip-btn span{max-width:0;opacity:0}
+}
+.tn-v{min-width:3.4em;text-align:center;line-height:1.25}.tn-v small{display:block;font-weight:400;font-size:.74rem;color:var(--muted)}
+.top .dn{transition:margin .42s var(--ease),opacity .25s ease,visibility .42s}
+html[data-match] .dn{margin-left:-86px;opacity:0;visibility:hidden;pointer-events:none}
+@media (min-width:1024px){html[data-match] .dn{margin-left:-88px}}
+:root[data-motion="off"] .top :is(.chip-btn,.chip-btn span,.dn){transition:none}
+@media (prefers-reduced-motion:reduce){.top :is(.chip-btn,.chip-btn span,.dn){transition:none}}
 
 /* 24 Dec 2026: out-of-sight sky rests (skyWatch); a copy button's tick */
 .sky.sky-off *{animation-play-state:paused!important}

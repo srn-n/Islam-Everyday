@@ -28,6 +28,6 @@ test("Motion: Bubbly (default) and Fade only; Slide → Bubbly, Off → Fade", (
 });
 
 test("light/dark: the switch is in the top bar, and Settings has only 'Match phone's theme'", () => {
-  assert.match(app, /case "matchmode": \{ const on = st\.mode !== "system", cur = schemeNow\(\);/); assert.match(app, /flipSw\(b, on, \(\) => \{ st\.mode = on \? "system" : cur; save\(\);/);
+  assert.match(app, /case "matchmode": \{ const on = st\.mode !== "system", cur = schemeNow\(\);/); assert.match(app, /flipSw\(b, on, \(\) => \{ phoneDk = phoneDark\(\); st\.mode = on \? "system" : cur; save\(\);/);
   assert.doesNotMatch(app, /segb\("setmode"/);
 });

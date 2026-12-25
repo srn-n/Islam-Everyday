@@ -12,7 +12,7 @@ test("page data is loaded on demand, not before the first screen", () => {
   for (const f of lazyFiles) {
     assert.ok(exists(f), f);
     assert.ok(!html.includes(`src="${f}"`), `${f} must not block the first screen`);
-    assert.ok(sw.includes(`"${f}"`), `${f} still precached for offline`);
+    if (f !== "assets/places.js") assert.ok(sw.includes(`"${f}"`), `${f} still precached for offline`); // 26 Dec: 1.2 MB, kept only once the location is used
   }
   for (const g of ["names", "guide", "hadith", "study", "stories", "legal"]) assert.ok(lazy[g], g);
   assert.ok(lazy.guide.includes("names"), "the Prayer guide uses the 99 Names citation list");

@@ -85,7 +85,7 @@ test("widget pictures (16 Nov): each widget its own seven local WebP files, othe
   assert.match(app, /\$\{NATIVE \? `<li class="set-block" id="set-wg">/, "Settings section only in the Android app");
   assert.doesNotMatch(app, /data-act="wg(kind|auto|pic)"|st\.wgMode =|st\.wgPic =/, "no picture choice in Settings");
   assert.match(app, /bg: \{ mode: "auto", sets: WG_SETS \}/);
-  assert.match(app, /Pictures for the widgets/); assert.match(app, /উইজেটের ছবি/);
+  assert.match(read("assets/legal.js"), /Pictures for the widgets/); assert.match(read("assets/legal.js"), /উইজেটের ছবি/);
   assert.match(read(".gitattributes"), /\*\.webp binary/);
 });
 

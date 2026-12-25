@@ -24,12 +24,12 @@ test("Bubbly motion: a springier glide and the More sections floating up in a wa
   assert.match(data, /mo_bubbly:"Bubbly"/); assert.match(data, /mo_bubbly:"বাবলি"/);
 });
 
-test("glass slider: 0 solid to 100 liquid; exact old look at the old steps; the bend follows it", () => {
+test("glass slider: 0 solid to 100 liquid; the bend follows it", () => {
   assert.match(app, /const GLASS_AT = \{ solid: 0, subtle: 30, balanced: 62, high: 100 \};/);
   assert.match(app, /const glassOf = lv => lv <= 0 \? "solid" : lv < 40 \? "subtle" : lv < 80 \? "balanced" : "high";/);
   assert.match(app, /<input type="range" id="glass-lv" min="0" max="100"/);
   
-  assert.match(app, /<div class="gs-stage" aria-hidden="true">/); assert.match(css, /\.gs-bar\{[^}]*backdrop-filter:blur\(calc\(var\(--v\) \* \.08px\)\)/); assert.match(css, /\.gs-mv\{[^}]*transform:translate3d\(calc\(var\(--v\) \* 1%\),0,0\);\n  transition:transform \.42s/); assert.match(app, /glassSet\(\+el\.value, true\); save\(\);/);
+  assert.match(app, /<div class="gs-stage" aria-hidden="true">/); assert.match(css, /\.gs-bar\{[^}]*backdrop-filter:blur\(calc\(1px \+ \(100 - var\(--v\)\) \* \.045px\)\)/); assert.match(css, /\.gs-mv\{[^}]*transform:translate3d\(calc\(var\(--v\) \* 1%\),0,0\);\n  transition:transform \.42s/); assert.match(app, /glassSet\(\+el\.value, true\); save\(\);/);
   assert.match(data, /gl_liquid:"Liquid"/);
 });
 

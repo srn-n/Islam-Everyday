@@ -38,10 +38,12 @@ test("For the believing women: its own rose design (tulips and four-petal lattic
   assert.match(css, /\.dev-card\.dev-card::before\{[^}]*var\(--art-khatam\) center\/36px 36px repeat/);
 });
 
-test("website: back to top on long pages only", () => {
-  assert.match(app, /const longPage = \(\) => !NATIVE && \(R\.tab === "hadith" \|\| R\.sub === "names" \|\| \(R\.tab === "quran" && !R\.story\)\);/);
+test("back to top on the long pages, on the website and in the app", () => {
+  assert.match(app, /const longPage = \(\) => R\.tab === "hadith" \|\| R\.sub === "names" \|\| R\.sub === "duas" \|\| \(R\.tab === "quran" && !R\.story\);/);
+  assert.doesNotMatch(app.slice(app.indexOf("const longPage"), app.indexOf("/* Today on the website at desktop widths")), /NATIVE/);
   assert.match(app, /case "totop":/); assert.match(css, /\.to-top\.on\{opacity:1/);
   assert.match(data, /to_top:"Back to top"/); assert.match(data, /to_top:"ওপরে ফিরে যান"/);
+  assert.match(data, /tt_top:"Top"/); assert.match(data, /tt_top:"ওপরে"/);
 });
 
 test("calendar: a tapped day opens its pop-up below or above it; the page does not jump", () => {

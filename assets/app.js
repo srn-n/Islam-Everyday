@@ -656,11 +656,11 @@ try { history.replaceState(R, ""); } catch (e) {}
 
 /* ---------------- shell ---------------- */
 let headHtml = "";
-/* Day / night switch (24 Dec 2026, owner's design brief): the sun slides over, pulls in its rays and is carved into a
-   crescent while the sky turns; clouds leave, stars come in. The markup never changes, so the button stays in the page and
-   CSS alone moves it from one theme to the other (app.css, .dn), also when it is tapped again half way.
-   dnLive: the clouds and stars move for 20 seconds after a page opens or the switch is used, then rest (battery). */
-const DN = `<button type="button" class="dn" role="switch" data-act="flipmode"><span class="dn-t" aria-hidden="true"><i class="dn-n"></i><span class="dn-c">${'<svg viewBox="0 0 24 14"><path d="M6 13a4.6 4.6 0 0 1-.6-9.1A6.6 6.6 0 0 1 17.6 5 4.1 4.1 0 0 1 18.4 13z"/></svg>'.repeat(3)}</span><span class="dn-s">${"<i></i>".repeat(6)}</span><i class="dn-r"></i><span class="dn-k"><svg class="dn-y" viewBox="0 0 36 36"><path d="M18 2.6v3M18 30.4v3M2.6 18h3M30.4 18h3M7.1 7.1l2.1 2.1M26.8 26.8l2.1 2.1M7.1 28.9l2.1-2.1M26.8 9.2l2.1-2.1"/></svg><span class="dn-d"><i class="dn-m"></i><i class="dn-o"></i></span></span></span></button>`;
+/* Day / night switch (25 Dec 2026, owner: "like our section icons"): a section tile with a line-drawn sun or moon, clouds by
+   day, stars by night (app.css, .dn). The markup never changes, so CSS alone turns it round, also half way. Only whole boxes
+   move: they stay smooth while the page is redrawn. dnLive: clouds and stars rest after 20 seconds (battery). */
+const DN = (() => { const g = d => `<svg viewBox="0 0 24 24">${d}</svg>`, c = g('<path d="M5.4 18.6h13a4.1 4.1 0 0 0 .6-8.15 6.1 6.1 0 0 0-11.6-1.1A4.7 4.7 0 0 0 5.4 18.6Z"/>'), z = g('<path d="M12 3.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2Z"/>');
+  return `<button type="button" class="dn" role="switch" data-act="flipmode"><span class="dn-t" aria-hidden="true"><span class="dn-c">${c + c}</span><span class="dn-s">${z + z + z}<i></i><i></i></span><span class="dn-k">${g('<circle cx="12" cy="12" r="4.4"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"/>') + g('<path d="M20.4 14.2A8.8 8.8 0 1 1 9.8 3.6a7 7 0 0 0 10.6 10.6Z"/>')}</span></span></button>`; })();
 let dnT = 0;
 const dnLive = () => { const n = document.querySelector(".dn"); if (!n) return; n.classList.add("live"); clearTimeout(dnT); dnT = setTimeout(() => n.classList.remove("live"), 2e4); };
 /* The page follows two or three frames later: the switch is already sliding by then (on the graphics chip, so redrawing the
@@ -735,6 +735,9 @@ function nav() {
    material stays without the bending. The map is drawn once per bar size: red/green hold the x/y shift (128 = none);
    inside a band along the rim the shift grows towards the edge (a squared curve, like a thick glass edge) and points
    inward, so the edge magnifies what is under it. Cheap: one small canvas per resize, no work while scrolling. */
+/* How far the rim bends the page behind it, in px (25 Dec 2026). The rim is wide and the bend stays gentler than the rim is
+   wide, so the page swells there like under a drop of water; any stronger and it folds over itself into streaks. */
+const lgBend = (lv, more) => lv < 40 ? 0 : Math.round(9 + lv * .16) + more;
 const LGL = { on: false, sz: {} };
 function lgMap(w, h, r, band) {
   const k = 2, W = Math.max(2, Math.round(w / k)), H = Math.max(2, Math.round(h / k)), c = document.createElement("canvas");
@@ -773,8 +776,8 @@ function liquidGlass() {
     f.innerHTML = `<feImage href="${lgMap(w, h, r, band)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>` +
       `<feDisplacementMap in="SourceGraphic" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>`;
   };
-  const L = st.glassLv / 100; // 18 Dec 2026: the bend follows the glass slider (62 → 22 and 28, the old Balanced)
-  one("lg-top", document.querySelector(".top"), 14, st.glassLv < 40 ? 0 : Math.round(L * 35.5)); one("lg-tabs", document.querySelector("nav.tabs"), 16, st.glassLv < 40 ? 0 : Math.round(L * 45));
+  // the bend follows the glass slider (lgBend)
+  one("lg-top", document.querySelector(".top"), 28, lgBend(st.glassLv, 0)); one("lg-tabs", document.querySelector("nav.tabs"), 32, lgBend(st.glassLv, 3));
   if (!LGL.on) { LGL.on = true; document.documentElement.classList.add("lg-refract"); addEventListener("resize", () => requestAnimationFrame(liquidGlass), { passive: true }); }
 }
 /* Glass slider (18 Dec 2026, owner: "make the glass a slider, and let the slider itself show how liquid the glass is").
@@ -788,12 +791,12 @@ function applyGlass() {
   const st0 = r.style, L = lv / 100, exact = lv in { 0: 1, 30: 1, 62: 1, 100: 1 };
   if (exact) { r.removeAttribute("data-glk"); for (const p of ["--lg-tint-p", "--lg-blur", "--lg-sat", "--gl-a", "--gl-b", "--gl-top", "--gl-blur", "--gl-sat"]) st0.removeProperty(p); }
   else {
-    st0.setProperty("--lg-tint-p", (95 - 67 * L).toFixed(1) + "%"); st0.setProperty("--lg-blur", (14 - 10 * L).toFixed(1) + "px"); st0.setProperty("--lg-sat", Math.round(130 + 70 * L) + "%");
+    st0.setProperty("--lg-tint-p", (3 + 92 * (1 - L) ** 2.4).toFixed(1) + "%"); st0.setProperty("--lg-blur", (1 + 14 * (1 - L) ** 2.4).toFixed(1) + "px"); st0.setProperty("--lg-sat", Math.round(125 + 30 * L) + "%");
     st0.setProperty("--gl-a", (102 - 48 * L).toFixed(1) + "%"); st0.setProperty("--gl-b", (100 - 28 * L).toFixed(1) + "%"); st0.setProperty("--gl-top", (101 - 57 * L).toFixed(1) + "%");
     st0.setProperty("--gl-blur", (4 + 18 * L).toFixed(1) + "px"); st0.setProperty("--gl-sat", Math.round(120 + 60 * L) + "%"); r.setAttribute("data-glk", "");
   }
-  // how far the glass bends the page behind it grows with the slider (the old Balanced step: 22 and 28)
-  const sc = lv < 40 ? 0 : Math.round(L * 35.5), sc2 = Math.round(L * 45);
+  // how far the glass bends the page behind it grows with the slider
+  const sc = lgBend(lv, 0), sc2 = lgBend(lv, 3);
   const a = document.querySelector("#lg-top feDisplacementMap"), b = document.querySelector("#lg-tabs feDisplacementMap");
   if (a) a.setAttribute("scale", sc); if (b) b.setAttribute("scale", sc ? sc2 : 0);
 }
@@ -966,23 +969,22 @@ function vtBands() {
   const r = document.documentElement.style; r.setProperty("--vt-t", tb + "px"); r.setProperty("--vt-b", bb + "px"); r.setProperty("--bar-l", bl + "px"); r.setProperty("--bar-r", br + "px"); r.setProperty("--bar-t", Math.round(sticky) + "px");
 }
 addEventListener("resize", () => requestAnimationFrame(vtBands), { passive: true });
-/* Back to top (17 Dec 2026, owner: "on the long pages — the 99 Names, the Hadith, the Qur'an — after scrolling a while,
-   an arrow in the middle that takes you back up"). Website only. It rises into view once the page (or, on a wide screen,
-   the scrolling list column) is about a screen and a half down, and sinks away again near the top. */
-const longPage = () => !NATIVE && (R.tab === "hadith" || R.sub === "names" || (R.tab === "quran" && !R.story));
-let ttEl = null, ttSc = null, ttOn = false, ttRaf = 0;
+/* Back to top on the long pages, website and app (redrawn 25 Dec 2026). It comes up out of the tab bar about a screen and a half
+   down the page (or the scrolling list column on a wide screen); turning back up opens its name beside the arrow (.up). */
+const longPage = () => R.tab === "hadith" || R.sub === "names" || R.sub === "duas" || (R.tab === "quran" && !R.story);
+let ttEl = null, ttSc = null, ttOn = false, ttRaf = 0, ttY = 0;
 function toTop(sc) {
-  if (NATIVE) return;
   if (!ttEl) { ttEl = document.createElement("button"); ttEl.type = "button"; ttEl.className = "to-top"; ttEl.dataset.act = "totop"; document.body.appendChild(ttEl); ttOn = true; }
-  if (ttEl.dataset.l !== st.lang) { ttEl.dataset.l = st.lang; ttEl.innerHTML = ic("chev"); ttEl.setAttribute("aria-label", t("to_top")); }
+  if (ttEl.dataset.l !== st.lang) { ttEl.dataset.l = st.lang; ttEl.innerHTML = `<i class="tt-i"><svg viewBox="0 0 24 24"><path d="M12 19.5V5M5.8 11.2 12 5l6.2 6.2"/></svg></i><span class="tt-l"><b>${t("tt_top")}</b></span>`; ttEl.setAttribute("aria-label", t("to_top")); }
   if (sc === null) ttSc = null; // a new page: the window is the scroller until a list column scrolls
   const y = sc ? sc.scrollTop : scrollY, on = longPage() && y > Math.max(900, innerHeight * 1.5);
   if (sc !== undefined && sc && on) ttSc = sc;
+  if (Math.abs(y - ttY) > 8) { ttEl.classList.toggle("up", on && y < ttY); ttY = y; }
   if (on === ttOn) return;
-  ttOn = on; ttEl.classList.toggle("on", on); ttEl.tabIndex = on ? 0 : -1; ttEl.setAttribute("aria-hidden", on ? "false" : "true");
+  ttOn = on; if (on) ttEl.classList.remove("fly"); ttEl.classList.toggle("on", on); ttEl.tabIndex = on ? 0 : -1; ttEl.setAttribute("aria-hidden", on ? "false" : "true");
 }
 document.addEventListener("scroll", e => {
-  if (NATIVE || ttRaf) return;
+  if (ttRaf) return;
   const tg = e.target, sc = tg && tg.nodeType === 1 && tg !== document.documentElement && tg !== document.body ? (tg.closest && tg.closest("#view") ? tg : undefined) : 0;
   if (sc === undefined) return; // a scrolling box outside the page (a sheet, the side menu)
   ttRaf = requestAnimationFrame(() => { ttRaf = 0; toTop(sc || (ttSc && ttSc.isConnected && ttSc.scrollTop > 0 ? ttSc : 0)); });
@@ -2680,7 +2682,7 @@ function vAbout() {
 const siteFoot = () => `<footer class="site-foot"><span>© ${num(2026)} Simply Made Studio</span><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="privacy">${t("privacy")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="terms">${t("terms")}</button><button type="button" class="linkish" data-act="go" data-tab="more" data-sub="about">${t("about")}</button></footer>`;
 /* Feedback (Oct 2026): by email, no server. Each link opens the user's email app with a message ready to send; nothing
    leaves the device until they press Send. The message carries only what is listed in fb_privacy: never location or records. */
-const APPV = "1.2.1", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
+const APPV = "1.2.2", FB_TO = () => ["samiiiur", "yahoo.com"].join("@"); // used only inside the mailto link, never shown
 const fbDevice = () => { const u = navigator.userAgent || "";
   const os = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || (/macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : /linux|cros/i.test(u) ? "Linux" : "";
   const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
@@ -3051,7 +3053,7 @@ function act(a, d, b) {
     case "go": go({ tab: d.tab, sub: d.sub || null }); break;
     case "install": if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); (ev.userChoice || Promise.resolve()).then(() => render(false), () => render(false)); } break;
     case "home": go({ tab: "today" }); break;
-    case "totop": { const sc = ttSc && ttSc.isConnected ? ttSc : window; sc.scrollTo({ top: 0, behavior: moving() ? "smooth" : "auto" }); const f = $("view"); if (f) f.focus({ preventScroll: true }); break; }
+    case "totop": { b.classList.add("fly"); const sc = ttSc && ttSc.isConnected ? ttSc : window; sc.scrollTo({ top: 0, behavior: moving() ? "smooth" : "auto" }); const f = $("view"); if (f) f.focus({ preventScroll: true }); break; }
     case "back": if (depth > 0) { try { history.back(); break; } catch (x) {} } go(R.story ? { tab: "quran", sub: R.sub } : { tab: R.tab }, false); break;
     // 24 Dec 2026 (owner): the language is chosen in Settings only, with one switch between the two (the thumb slides
     // over while the page fades into the other language). "en" keeps the spelling chosen below it.
